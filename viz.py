@@ -468,7 +468,7 @@ def bracket(trace: StepTrace, candidate_text: list[str], width: int = 880) -> st
             parts.append(
                 f'<g opacity="{opacity}"><title>{esc(tip)}</title>'
                 f'<rect x="{x:.1f}" y="{y - node_h/2:.1f}" width="{node_w:.1f}" height="{node_h}" '
-                f'rx="7" fill="{fill}" stroke="{stroke}" stroke-width="{2 if is_final or alive else 1}"/>'
+                f'rx="2" fill="{fill}" stroke="{stroke}" stroke-width="{2 if is_final or alive else 1}"/>'
                 f'<text x="{x + 9:.1f}" y="{y + 4:.1f}" font-size="12" '
                 f'font-family="ui-monospace,SFMono-Regular,Menlo,monospace" '
                 f'fill="var(--wm-ink)">{esc(token_label(piece, 11))}</text>'
@@ -509,3 +509,136 @@ def bracket_table(trace: StepTrace, candidate_text: list[str]) -> str:
         f"<thead><tr><th>candidate</th><th>model p</th>{head}</tr></thead>"
         f"<tbody>{''.join(rows)}</tbody></table></div>"
     )
+
+
+# ---------------------------------------------------------------- explainer
+
+def mechanism_diagram(width: int = 880) -> str:
+    """Schematic of the whole scheme: how a token is chosen, and how it is read back."""
+    height, top, ph = 372, 34, 200
+    pad, gap = 8, 18
+    pw = (width - 2 * pad - 2 * gap) / 3
+
+    def panel(i: int, n: str, title: str) -> tuple[float, str]:
+        x = pad + i * (pw + gap)
+        return x, (
+            f'<rect x="{x:.1f}" y="{top}" width="{pw:.1f}" height="{ph}" rx="2" '
+            f'fill="var(--wm-surface)" stroke="var(--wm-border)"/>'
+            f'<rect x="{x:.1f}" y="{top}" width="{pw:.1f}" height="3" fill="var(--wm-ink)"/>'
+            f'<text x="{x + 14:.1f}" y="{top + 26}" font-size="10.5" font-weight="700" '
+            f'fill="var(--wm-muted)">{n}</text>'
+            f'<text x="{x + 30:.1f}" y="{top + 26}" font-size="11.5" font-weight="600" '
+            f'fill="var(--wm-ink)">{esc(title)}</text>'
+        )
+
+    def line(x, y, txt, size=10.5, fill="var(--wm-ink2)"):
+        return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}">'
+                f'{esc(txt)}</text>')
+
+    p = [f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="How tournament '
+         f'sampling embeds the watermark and how a detector reads it back">']
+
+    # ---- 1. the model proposes -------------------------------------------
+    x1, m = panel(0, "1", "The model proposes")
+    p.append(m)
+    p.append(line(x1 + 14, top + 50, "Its next-token distribution."))
+    bars = [0.95, 0.72, 0.58, 0.44, 0.37, 0.29, 0.22, 0.14]
+    bw, base = 15, top + 132
+    for i, h in enumerate(bars):
+        bx = x1 + 22 + i * (bw + 7)
+        p.append(
+            f'<rect x="{bx:.1f}" y="{base - h * 58:.1f}" width="{bw}" height="{h * 58:.1f}" '
+            f'rx="1" fill="var(--wm-s1)" opacity="{0.32 + 0.5 * h:.2f}"/>'
+        )
+    p.append(line(x1 + 14, top + 158, "Draw 2\u1d39 candidates from it \u2014"))
+    p.append(line(x1 + 14, top + 172, "every one already plausible."))
+
+    # ---- 2. the key referees ---------------------------------------------
+    x2, m = panel(1, "2", "The key referees")
+    p.append(m)
+    p.append(line(x2 + 14, top + 50, "key + the last H tokens \u2192 one fair"))
+    p.append(line(x2 + 14, top + 64, "coin per candidate: its g-value."))
+    p.append(line(x2 + 14, top + 78, "A 1 beats a 0. Ties go to a coin."))
+
+    bx0, by0, nh, ngap = x2 + 22, top + 92, 9, 3
+    cols = [8, 4, 2, 1]
+    span = cols[0] * (nh + ngap)
+    colw = (pw - 62) / 3
+    for c, cnt in enumerate(cols):
+        for i in range(cnt):
+            cy = by0 + (i + 0.5) * span / cnt - nh / 2
+            cx = bx0 + c * colw
+            one = (i + c) % 2 == 0
+            col = "var(--wm-div_hi)" if one else "var(--wm-div_lo)"
+            p.append(
+                f'<rect x="{cx:.1f}" y="{cy:.1f}" width="26" height="{nh}" rx="1" '
+                f'fill="{col}" opacity="{0.95 if c == 3 else 0.36 + 0.14 * c:.2f}"/>'
+            )
+            if c < 3:
+                nx = bx0 + (c + 1) * colw
+                ny = by0 + ((i // 2) + 0.5) * span / cols[c + 1]
+                p.append(
+                    f'<path d="M{cx + 26:.1f} {cy + nh/2:.1f} H{cx + 26 + (colw-26)/2:.1f} '
+                    f'V{ny:.1f} H{nx:.1f}" fill="none" stroke="var(--wm-axis)" '
+                    f'stroke-width="1" opacity="0.6"/>'
+                )
+
+    # ---- 3. the winner carries it ----------------------------------------
+    x3, m = panel(2, "3", "The winner carries it")
+    p.append(m)
+    p.append(
+        f'<rect x="{x3 + 22:.1f}" y="{top + 54}" width="118" height="36" rx="2" '
+        f'fill="color-mix(in srgb, var(--wm-div_hi) 16%, var(--wm-surface))" '
+        f'stroke="var(--wm-div_hi)" stroke-width="2"/>'
+        f'<text x="{x3 + 81:.1f}" y="{top + 77}" text-anchor="middle" font-size="13.5" '
+        f'font-family="ui-monospace,SFMono-Regular,Menlo,monospace" '
+        f'fill="var(--wm-ink)">\u00b7the</text>'
+        f'<text x="{x3 + 152:.1f}" y="{top + 77}" font-size="11" '
+        f'fill="var(--wm-muted)">g = 1</text>'
+    )
+    for i, t in enumerate([
+        "Emitted. The model\u2019s beliefs were",
+        "never altered, so the prose stays",
+        "fluent \u2014 but its g-values now lean",
+        "toward 1 wherever there was a choice.",
+    ]):
+        p.append(line(x3 + 14, top + 120 + i * 14, t))
+
+    # ---- arrows between panels -------------------------------------------
+    for i in range(2):
+        ax = pad + (i + 1) * pw + i * gap + gap / 2
+        p.append(
+            f'<path d="M{ax - 5:.1f} {top + ph/2:.1f} l7 0 m-7 -4 l5 4 l-5 4" '
+            f'fill="none" stroke="var(--wm-muted)" stroke-width="1.5" '
+            f'stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+
+    # ---- detection strip --------------------------------------------------
+    sy = top + ph + 34
+    p.append(
+        f'<line x1="{pad}" y1="{sy - 22:.1f}" x2="{width - pad}" y2="{sy - 22:.1f}" '
+        f'stroke="var(--wm-ink)" stroke-width="1"/>'
+    )
+    p.append(line(pad + 2, sy, "Detection needs only the text and the key", 12, "var(--wm-ink)"))
+    p.append(line(pad + 2, sy + 17,
+                  "Recompute every g-value from the tokens themselves, and average them.", 10.5))
+    ly, lx0, lx1 = sy + 50, pad + 8, width - pad - 8
+    p.append(
+        f'<line x1="{lx0}" y1="{ly}" x2="{lx1}" y2="{ly}" stroke="var(--wm-axis)" '
+        f'stroke-width="2" stroke-linecap="round"/>'
+    )
+    for frac, label, color, sub in (
+        (0.26, "0.500", "var(--wm-s1)", "any text written without the key"),
+        (0.76, "above 0.5", "var(--wm-div_hi)", "text this key generated"),
+    ):
+        mx = lx0 + frac * (lx1 - lx0)
+        p.append(
+            f'<circle cx="{mx:.1f}" cy="{ly}" r="5.5" fill="{color}" '
+            f'stroke="var(--wm-surface)" stroke-width="2"/>'
+            f'<text x="{mx:.1f}" y="{ly - 13}" text-anchor="middle" font-size="12" '
+            f'font-weight="700" fill="{color}">{esc(label)}</text>'
+            f'<text x="{mx:.1f}" y="{ly + 21}" text-anchor="middle" font-size="10.5" '
+            f'fill="var(--wm-muted)">{esc(sub)}</text>'
+        )
+    p.append("</svg>")
+    return "".join(p)

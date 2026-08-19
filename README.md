@@ -80,6 +80,23 @@ false-positive rate under the null, and the entropy/length/editing effects above
 python -m pytest tests/ -q
 ```
 
+## Design
+
+The page is set as a newspaper: cream stock, warm black ink, a serif display
+face, hairline and double rules, square corners. That is a design-system swap,
+not a coat of paint — the categorical inks were re-validated against the paper
+surface rather than inherited, because the usual screen palette fails contrast on
+cream. Both modes clear every gate:
+
+| | worst adjacent CVD ΔE | normal-vision ΔE | contrast vs surface |
+|---|---|---|---|
+| paper `#f5efe2` | 8.0 | 23.3 | all ≥ 3:1 |
+| night `#1c1a17` | 8.5 | 23.5 | all ≥ 3:1 |
+
+Every chart is hand-built inline SVG driven by CSS custom properties, so one
+markup string renders correctly in both themes without a re-render. Gradio only
+supplies the controls.
+
 ## Layout
 
 ```

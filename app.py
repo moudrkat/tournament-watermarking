@@ -303,12 +303,32 @@ at temperature 1.0, M = 1 gives z = +5.2 and M = 4 gives z = +9.7.
   outputs*, **Nature** 634 (2024) — the SynthID-Text paper this implements.
 """
 
-INTRO = """
-# Tournament Watermarking
-
-An interactive simulation of the **SynthID-Text** scheme now used to watermark
-Claude's output. Generate text twice — once through the watermark bracket, once
-normally — and watch a detector that has only the text and a key tell them apart.
+MASTHEAD = """
+<div class="wm-masthead">
+  <h1>Tournament Watermarking</h1>
+  <div class="wm-dateline">
+    <span>Vol. I &middot; No. 1</span>
+    <span>A working simulation of SynthID-Text</span>
+    <span>Price: one g-value</span>
+  </div>
+</div>
+<div class="wm-rule-double"></div>
+<div class="wm-standfirst">
+Anthropic now embeds a machine-detectable watermark in Claude&rsquo;s output,
+Claude Code included. It is <strong>not</strong> metadata and <strong>not</strong>
+hidden Unicode &mdash; the mark lives in the statistical fingerprint of the token
+sequence itself, through a variant of Google DeepMind&rsquo;s
+<strong>SynthID-Text</strong> called <em>tournament sampling</em>.
+</div>
+<div class="wm-standfirst" style="margin-top:12px">
+The whole idea in one breath: a language model rarely has one right next word, it
+has dozens of near-equally good ones &mdash; and that freedom is the hiding place.
+A secret key becomes a coin flip for every candidate word, generation quietly
+prefers the words whose coin came up heads, and the prose reads exactly as it
+would have anyway. Anyone holding the key can then measure the bias and recover
+the signal. Below, the mechanism in full &mdash; and nothing here is mocked: the
+brackets you see are the brackets that wrote the text.
+</div>
 """
 
 with gr.Blocks(title="Tournament Watermarking") as demo:
@@ -316,7 +336,7 @@ with gr.Blocks(title="Tournament Watermarking") as demo:
     # launch() in Gradio 6 -- this works on both major versions.
     gr.HTML(f"<style>{theme.CSS}</style>", padding=False)
     state = gr.State(None)
-    gr.Markdown(INTRO)
+    gr.HTML(viz.wrap(MASTHEAD + viz.mechanism_diagram()), padding=False)
 
     with gr.Tabs():
         # ------------------------------------------------ generate
