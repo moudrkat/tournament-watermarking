@@ -14,13 +14,13 @@ these print inks clear every gate in both modes.
 from __future__ import annotations
 
 LIGHT = {
-    "surface": "#ece0c0",   # aged newsprint, yellowed and foxed
-    "plane": "#33322c",     # the ground the sheet is lying on
+    "surface": "#e9d9ae",   # aged newsprint, yellowed and foxed
+    "plane": "#2b2924",     # the ground the sheet is lying on
     "ink": "#14120c",       # press black
     "ink2": "#2a2721",
     "muted": "#6a6252",
-    "grid": "#cbbc98",
-    "axis": "#a2957a",
+    "grid": "#c6b48a",
+    "axis": "#9c8a68",
     "border": "rgba(20,18,12,0.34)",
     "spot": "#a8231b",      # the one spot colour a cheap press could afford
     "spot2": "#1f4f86",     # the second, for table rules
@@ -28,28 +28,15 @@ LIGHT = {
     "s2": "#b8482a",        # vermilion
     "s3": "#1a7f5a",        # ink green
     "div_lo": "#1f5f9e",
-    "div_mid": "#ece0c0",
+    "div_mid": "#e9d9ae",
     "div_hi": "#a02c22",
 }
 
-DARK = {
-    "surface": "#1b1813",   # the late edition
-    "plane": "#0a0908",
-    "ink": "#f4ead2",
-    "ink2": "#cfc2a4",
-    "muted": "#8d8168",
-    "grid": "#302a20",
-    "axis": "#4b4133",
-    "border": "rgba(244,234,210,0.20)",
-    "spot": "#e06a5e",
-    "spot2": "#6fa4dd",
-    "s1": "#4f92d2",
-    "s2": "#d9714a",
-    "s3": "#1f9b86",
-    "div_lo": "#4f92d2",
-    "div_mid": "#1c1a17",
-    "div_hi": "#d9614f",
-}
+# The sheet is a physical object, so it does not invert. A dark-mode viewer gets
+# the same aged paper and the same black ink -- only the ground it lies on
+# darkens. This is a deliberate single-look commitment, not a missing dark theme.
+DARK = dict(LIGHT)
+DARK["plane"] = "#141310"
 
 # Status roles: distinct from the categorical inks, and never carried by colour
 # alone -- every badge ships a glyph and a word.
@@ -59,12 +46,7 @@ STATUS_LIGHT = {
     "serious": "#a85a24",
     "critical": "#a02c22",
 }
-STATUS_DARK = {
-    "good": "#4f9d5e",
-    "warning": "#d3a72c",
-    "serious": "#d8874a",
-    "critical": "#e0685c",
-}
+STATUS_DARK = dict(STATUS_LIGHT)
 
 VERDICT_STYLE = {
     "watermarked":        ("critical", "◉", "Watermark detected"),
@@ -91,7 +73,7 @@ def mix(a: str, b: str, t: float) -> str:
     return f"#{f(ra,rb):02x}{f(ga,gb):02x}{f(ba,bb):02x}"
 
 
-def diverging(value: float, mode: str = "light", strength: float = 0.46) -> str:
+def diverging(value: float, mode: str = "light", strength: float = 0.30) -> str:
     """Map a g-score in [0,1] to a tint. 0.5 -> bare paper, 0 -> blue, 1 -> red.
 
     Tints blend toward the stock so the text on top stays fully legible --
@@ -111,6 +93,115 @@ def bucket(value: float) -> int:
     return min(N_BUCKETS - 1, int(round(t * (N_BUCKETS - 1))))
 
 
+
+# ---------------------------------------------------------------- ageing
+
+def _aging_layers(mode: str = "light") -> str:
+    """Deterministic stains and foxing, as CSS gradient layers.
+
+    Real aged newsprint is blotchy in an irregular way no repeating texture can
+    fake, so the blooms and specks are drawn from a fixed seed: same page every
+    load, different every place on the page. Stains are pushed toward the edges
+    and margins, where they fall on real paper -- and where they will not sit
+    under a column of text.
+    """
+    import random
+
+    rnd = random.Random(20260819)
+    warm = (110, 74, 26) if mode == "light" else (150, 120, 70)
+    layers = []
+
+    # large water blooms: a diffuse body with a darker tide-line rim
+    for _ in range(9):
+        x = rnd.choice([rnd.uniform(-4, 26), rnd.uniform(74, 104)])
+        y = rnd.uniform(-4, 104)
+        w, h = rnd.uniform(16, 46), rnd.uniform(10, 30)
+        a = rnd.uniform(0.08, 0.20) * (1.0 if mode == "light" else 0.55)
+        layers.append(
+            f"radial-gradient(ellipse {w:.0f}% {h:.0f}% at {x:.0f}% {y:.0f}%, "
+            f"rgba({warm[0]},{warm[1]},{warm[2]},{a:.3f}) 0%, "
+            f"rgba({warm[0]},{warm[1]},{warm[2]},{a * 1.5:.3f}) 62%, "
+            f"transparent 74%)"
+        )
+
+    # a few blooms that stray into the middle, fainter
+    for _ in range(5):
+        x, y = rnd.uniform(20, 80), rnd.uniform(8, 96)
+        w, h = rnd.uniform(10, 26), rnd.uniform(6, 16)
+        a = rnd.uniform(0.04, 0.10) * (1.0 if mode == "light" else 0.5)
+        layers.append(
+            f"radial-gradient(ellipse {w:.0f}% {h:.0f}% at {x:.0f}% {y:.0f}%, "
+            f"rgba({warm[0]},{warm[1]},{warm[2]},{a:.3f}), transparent 70%)"
+        )
+
+    # foxing: the small rust-coloured specks that bloom on old stock
+    for _ in range(120):
+        x, y = rnd.uniform(0, 100), rnd.uniform(0, 100)
+        r = rnd.uniform(0.5, 2.6)
+        a = rnd.uniform(0.14, 0.38) * (1.0 if mode == "light" else 0.4)
+        layers.append(
+            f"radial-gradient(circle {r:.2f}px at {x:.2f}% {y:.2f}%, "
+            f"rgba(120,70,24,{a:.3f}), transparent 100%)"
+        )
+
+    # crumple: long soft bands of light and shade across the sheet
+    for angle, pos, width, a in (
+        (93, 21, 1.1, 0.075), (88, 57, 0.9, 0.06), (91, 78, 1.3, 0.05),
+        (2, 34, 1.0, 0.055), (3, 66, 1.2, 0.045),
+    ):
+        aa = a * (1.0 if mode == "light" else 0.45)
+        layers.append(
+            f"linear-gradient({angle}deg, transparent {pos - width:.1f}%, "
+            f"rgba(70,48,16,{aa:.3f}) {pos:.1f}%, "
+            f"rgba(255,250,235,{aa * 0.7:.3f}) {pos + width * 0.6:.1f}%, "
+            f"transparent {pos + width:.1f}%)"
+        )
+
+    # the fold this page was kept in for years
+    layers.append(
+        "linear-gradient(91deg, transparent 47.2%, "
+        f"rgba(60,40,12,{0.16 if mode == 'light' else 0.16:.2f}) 48.4%, "
+        f"rgba(255,252,240,{0.20:.2f}) 49.3%, "
+        f"rgba(60,40,12,{0.10:.2f}) 50.2%, transparent 51.6%)"
+    )
+    # soiled corners, where hands and damp got at it
+    for x, y, w, h, a in ((2, 2, 22, 14, .20), (98, 3, 18, 12, .17),
+                          (3, 98, 20, 13, .19), (97, 97, 24, 15, .22)):
+        layers.append(
+            f"radial-gradient(ellipse {w}% {h}% at {x}% {y}%, "
+            f"rgba(86,56,16,{a:.2f}), transparent 72%)"
+        )
+
+    # edges darken with age
+    layers.append(
+        "radial-gradient(ellipse 86% 90% at 50% 48%, transparent 48%, "
+        f"rgba(96,64,18,{0.22 if mode == 'light' else 0.34:.2f}) 100%)"
+    )
+    return ",\n    ".join(layers)
+
+
+_AGING_LIGHT = _aging_layers("light")
+_AGING_DARK = _aging_layers("dark")
+
+# The sheet's outline: a rectangle chewed by turbulence, with a few worn-through
+# holes punched near the margins. White shows the paper, black eats it away.
+_DECKLE = (
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' "
+    "width='1200' height='1700' preserveAspectRatio='none'%3E"
+    "%3Cfilter id='d'%3E"
+    "%3CfeTurbulence type='fractalNoise' baseFrequency='0.009 0.026' numOctaves='5' seed='17'/%3E"
+    "%3CfeDisplacementMap in='SourceGraphic' scale='42' xChannelSelector='R' yChannelSelector='G'/%3E"
+    "%3C/filter%3E"
+    "%3Cg filter='url(%23d)'%3E"
+    "%3Crect x='22' y='22' width='1156' height='1656' fill='%23fff'/%3E"
+    # worn-through holes, kept to the margins and the gutter
+    "%3Cellipse cx='58' cy='690' rx='16' ry='27' fill='%23000'/%3E"
+    "%3Cellipse cx='1148' cy='1180' rx='19' ry='22' fill='%23000'/%3E"
+    "%3Cellipse cx='612' cy='1672' rx='34' ry='15' fill='%23000'/%3E"
+    "%3Cellipse cx='1132' cy='300' rx='13' ry='18' fill='%23000'/%3E"
+    "%3C/g%3E%3C/svg%3E\")"
+)
+
 def _vars(pal: dict, status: dict) -> str:
     return (
         "".join(f"--wm-{k}:{v};" for k, v in pal.items())
@@ -129,15 +220,15 @@ _LIGHT_VARS = _vars(LIGHT, STATUS_LIGHT)
 _DARK_VARS = _vars(DARK, STATUS_DARK)
 
 CSS = f"""
-:root, .wmv {{ color-scheme: light; {_LIGHT_VARS}
+:root, .wmv {{ color-scheme: light only; {_LIGHT_VARS}
   --wm-serif: {SERIF}; --wm-sans: {SANS};
 }}
 @media (prefers-color-scheme: dark) {{
-  :root:where(:not([data-theme="light"])), 
-  :root:where(:not([data-theme="light"])) .wmv {{ color-scheme: dark; {_DARK_VARS} }}
+  :root:where(:not([data-theme="light"])),
+  :root:where(:not([data-theme="light"])) .wmv {{ color-scheme: light only; {_DARK_VARS} }}
 }}
 :root[data-theme="dark"], :root[data-theme="dark"] .wmv,
-.dark, .dark .wmv, .dark.wmv {{ color-scheme: dark; {_DARK_VARS} }}
+.dark, .dark .wmv, .dark.wmv {{ color-scheme: light only; {_DARK_VARS} }}
 
 /* --- the page is a sheet of stock ------------------------------------- */
 body, gradio-app, .gradio-container {{
@@ -161,30 +252,107 @@ body, gradio-app, .gradio-container {{
 }}
 
 /* --- the sheet itself -------------------------------------------------- */
-/* Stains, foxing and fold-creases are painted with gradients; the grain is a
-   single inline SVG turbulence. No external assets, so it survives any CSP. */
+/* An object, not a background: torn edges, water blooms, foxing, crumple
+   shading and press grain. Every layer is generated or inline, so the page
+   stays self-contained. */
+.wm-paper {{
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)) drop-shadow(0 22px 50px rgba(0,0,0,.55));
+  transform: rotate(-0.32deg);
+}}
 .wmv .wm-sheet, .wm-sheet {{
   position: relative;
   background-color: var(--wm-surface);
   background-image:
-    radial-gradient(ellipse 42% 30% at 8% 4%,   rgba(122,86,32,.16), transparent 70%),
-    radial-gradient(ellipse 34% 26% at 94% 18%, rgba(110,76,28,.14), transparent 70%),
-    radial-gradient(ellipse 46% 22% at 30% 97%, rgba(128,92,36,.15), transparent 70%),
-    radial-gradient(ellipse 20% 14% at 68% 52%, rgba(104,72,26,.10), transparent 70%),
-    linear-gradient(93deg, transparent 21%, rgba(88,62,22,.07) 22%, transparent 23%),
-    linear-gradient(88deg, transparent 57%, rgba(88,62,22,.06) 58%, transparent 59%),
-    linear-gradient(180deg, rgba(80,56,20,.10), transparent 12%, transparent 88%, rgba(80,56,20,.12));
-  box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 18px 46px rgba(0,0,0,.45);
+    {_AGING_LIGHT};
+  -webkit-mask-image: {_DECKLE}; mask-image: {_DECKLE};
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }}
+@media (prefers-color-scheme: dark) {{
+  :root:where(:not([data-theme="light"])) .wm-sheet {{ background-image: {_AGING_DARK}; }}
+}}
+:root[data-theme="dark"] .wm-sheet, .dark .wm-sheet {{ background-image: {_AGING_DARK}; }}
+
+/* press grain, multiplied over everything */
 .wmv .wm-sheet::before, .wm-sheet::before {{
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  opacity: .5; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.42'/%3E%3C/svg%3E");
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  opacity: .34; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
 }}
 .wm-sheet > * {{ position: relative; z-index: 1; }}
 
+/* halftone: the dot screen a cheap press leaves on any plate */
+.wmv .wm-figure {{ position: relative; }}
+.wmv .wm-figure::after {{
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle at 50% 50%, rgba(20,18,12,.42) 0.6px, transparent 1.05px);
+  background-size: 3.1px 3.1px; mix-blend-mode: multiply; opacity: .40;
+}}
+
+/* words arriving on the page, as ink soaking in */
+@keyframes wm-ink {{
+  from {{ opacity: 0; filter: blur(2.5px); }}
+  60%  {{ opacity: .82; filter: blur(.5px); }}
+  to   {{ opacity: 1; filter: blur(0); }}
+}}
+.wmv .wm-ink-in {{ animation: wm-ink .42s ease-out both; }}
+@media (prefers-reduced-motion: reduce) {{ .wmv .wm-ink-in {{ animation: none; }} }}
+.wmv .wm-caret {{
+  display: inline-block; width: .48em; height: 1.02em; margin-bottom: -.18em;
+  background: var(--wm-ink); opacity: .72; animation: wm-blink 1s steps(2) infinite;
+}}
+@keyframes wm-blink {{ 50% {{ opacity: 0; }} }}
+
+/* --- the mark in the paper -------------------------------------------- */
+.wmv .wm-emblem {{
+  position: absolute; left: 50%; top: 46%; width: min(64vw, 560px);
+  transform: translate(-50%, -50%) rotate(-7deg); pointer-events: none; z-index: 0;
+  color: rgba(96,66,20,.055); transition: color .55s ease, transform .55s ease;
+}}
+.wmv .wm-emblem svg {{ width: 100%; height: auto; }}
+
+/* Held to the light: the ink recedes into the stock and the mark comes up. */
+.wm-lit .wm-sheet {{ background-color: #fdf3d4; }}
+.wm-lit .wm-emblem {{
+  color: rgba(120,84,26,.30); transform: translate(-50%, -50%) rotate(-7deg) scale(1.03);
+}}
+.wm-lit .wm-article, .wm-lit .wm-slug, .wm-lit .wm-dateline,
+.wm-lit .wm-tabs, .wm-lit .wm-panel > *:not(#streams):not(#evidence),
+.wm-lit .wm-colophon, .wm-lit .wm-orn, .wm-lit .wm-section-rule {{
+  opacity: .13; transition: opacity .55s ease;
+}}
+.wm-lit .wm-story h3, .wm-lit .wm-storyline {{ opacity: .18; transition: opacity .55s ease; }}
+.wm-lit .wm-stream {{ color: rgba(20,18,12,.14); column-rule-color: transparent; }}
+.wm-lit .wm-tok {{ filter: saturate(2.1) contrast(1.35); }}
+.wm-lit .wm-tok.wm-skip {{ opacity: .06; }}
+.wm-lit .wm-figure--live {{ opacity: .22; transition: opacity .55s ease; }}
+.wmv .wm-sheet, .wm-sheet {{ transition: background-color .55s ease; }}
+
+/* the switch itself, set like a small standing head */
+.wmv .wm-light-btn {{
+  position: relative; z-index: 7; order: 3;
+  margin: -2px 0 0 12px; cursor: pointer; background: transparent;
+  border: 1px solid var(--wm-ink); border-radius: 0; padding: 4px 10px;
+  font-family: var(--wm-sans); font-size: 9.5px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--wm-ink);
+}}
+.wmv .wm-light-btn:hover {{ background: var(--wm-ink); color: var(--wm-surface); }}
+.wm-lit .wm-light-btn {{ opacity: 1 !important; background: var(--wm-ink); color: var(--wm-surface); }}
+
+/* the ink sits in the fibre, not on top of it */
+/* the live plate: a picture that develops while the press runs */
+.wmv .wm-figure--live {{ margin: 20px 0 24px; }}
+.wmv .wm-figure--live .wm-figure-body {{ transition: opacity .2s; }}
+
+/* printer's ornament */
+.wmv .wm-orn {{
+  text-align: center; color: var(--wm-ink); font-size: 26px;
+  font-family: var(--wm-serif); margin: 20px 0 12px; opacity: .8; line-height: 1;
+}}
+
 /* --- the strip that runs above every page ------------------------------ */
 .wmv .wm-slug {{
+  position: relative; z-index: 6;
   display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
   border-bottom: 1px solid var(--wm-ink); padding-bottom: 3px; margin-bottom: 10px;
   font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
@@ -195,10 +363,13 @@ body, gradio-app, .gradio-container {{
 /* --- nameplate, in the one colour the press could afford --------------- */
 .wmv .wm-masthead {{ margin: 0 0 4px; }}
 .wmv .wm-masthead h1 {{
+  position: relative; z-index: 1;
   font-family: var(--wm-serif); font-weight: 700; color: var(--wm-spot);
   font-size: clamp(34px, 8.2vw, 92px); line-height: .88; margin: 0;
   letter-spacing: -0.035em; text-transform: uppercase; transform: scaleY(1.14);
-  transform-origin: bottom left; text-shadow: 0 1px 0 rgba(20,18,12,.18);
+  transform-origin: bottom left;
+  text-shadow: 0.6px 0 0 rgba(168,35,27,.42), -0.5px 0.4px 0 rgba(120,20,14,.30),
+               0 1px 1.5px rgba(20,18,12,.20);
 }}
 .wmv .wm-dateline {{
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -350,6 +521,7 @@ CSS += """
   font-family: var(--wm-serif); font-weight: 700; color: var(--wm-ink);
   font-size: clamp(30px, 6.4vw, 68px); line-height: .96; letter-spacing: -0.032em;
   margin: 0 0 12px; transform: scaleY(1.06); transform-origin: bottom left;
+  text-shadow: 0.45px 0.3px 0 rgba(20,18,12,.45), -0.35px 0 0 rgba(20,18,12,.22);
 }
 .wm-deck {
   font-family: var(--wm-serif); font-size: clamp(15.5px, 1.9vw, 19px); line-height: 1.42;
@@ -367,6 +539,8 @@ CSS += """
 .wm-columns p {
   font-family: var(--wm-serif); font-size: 14px; line-height: 1.42;
   color: var(--wm-ink); margin: 0 0 9px; text-align: justify; hyphens: auto;
+  text-shadow: 0.28px 0.18px 0.35px rgba(20,18,12,.32);
+  font-variant-numeric: oldstyle-nums;
 }
 .wm-columns h3 {
   font-family: var(--wm-serif); font-size: 15px; font-weight: 700; color: var(--wm-spot);
@@ -409,9 +583,13 @@ CSS += """
   border-bottom: 1px solid var(--wm-ink); padding-bottom: 5px; margin-bottom: 9px;
 }
 .wm-story .wm-stream {
-  columns: 2 210px; column-gap: 22px; column-rule: 1px solid var(--wm-axis);
-  font-size: 13.5px; line-height: 1.5; text-align: justify; hyphens: auto;
+  columns: 2 230px; column-gap: 24px; column-rule: 1px solid var(--wm-axis);
+  font-size: 14.5px; line-height: 1.58; text-align: justify; hyphens: auto;
+  min-height: 8.5em;
 }
+.wm-story--lead .wm-stream { columns: 3 220px; font-size: 15.5px; }
+.wm-story--lead h3 { font-size: clamp(24px, 3.4vw, 38px); }
+.wm-columns-lede { columns: 2 320px; }
 """
 
 CSS += _bucket_rules("light", ".wmv ")

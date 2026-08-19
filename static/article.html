@@ -4,47 +4,27 @@
     Claude&rsquo;s text now carries a watermark. It survives copy-and-paste, leaves
     the prose untouched, and identifies nobody.
   </p>
-  <div class="wm-byline"><b>By the Simulation Desk</b> &nbsp;&middot;&nbsp; Typeset from live output</div>
+  <div class="wm-byline"><b>By the Simulation Desk</b> &nbsp;&middot;&nbsp; Set from live output</div>
 
-  <div class="wm-columns">
+  <div class="wm-columns wm-columns-lede">
     <p class="wm-lede">
-      A language model rarely has one right next word. It has dozens of
-      near-equally good ones, and that freedom is the hiding place.
+      A model rarely has one right next word. It has dozens of near-equally good
+      ones &mdash; and that freedom is the hiding place. A secret key becomes a coin
+      for every candidate; generation quietly prefers the words whose coin came up
+      heads. The sentence reads as it always would have.
     </p>
     <p>
-      A secret key is turned into a coin. For every candidate word the key, plus
-      the handful of words just before it, produces a single bit &mdash; a
-      <em>g-value</em>. Nobody without the key can predict it. Anybody with the key
-      can recompute it from the finished text.
-    </p>
-    <h3>The tournament</h3>
-    <p>
-      Instead of drawing one word, the model draws several and runs them through a
-      knockout bracket refereed by those coins: heads beats tails, and a tie is
-      settled honestly. The survivor is printed. Every contestant was already
-      plausible, so the sentence reads as it always would have.
-    </p>
-    <h3>Reading it back</h3>
-    <p>
-      A detector recomputes every g-value and takes the average. Unmarked text sits
-      at 0.500, because fair coins do. Marked text sits above it, and the p-value is
-      simply the chance that honest coins drifted this far.
-    </p>
-    <h3>Where it fails</h3>
-    <p>
-      Its currency is entropy. Where the model is certain what comes next, every slot
-      in the bracket holds the same word, every match ties, and nothing is left
-      behind &mdash; so terse or rote passages carry little mark. Nor is it a lock:
-      evidence that accrues one word at a time also erodes one word at a time.
+      To read it back, recompute every coin and take the average. Unmarked text sits
+      at <b>0.500</b>, because fair coins do. Marked text sits above it. Below, the
+      press runs: watch the words arrive, and the mark arrive with them.
     </p>
   </div>
 
   <figure class="wm-figure">
     <div class="wm-figure-body" id="diagram"></div>
     <figcaption>
-      <b>Fig.&nbsp;1</b> &mdash; One word, start to finish. The model proposes;
-      the key referees; the survivor carries the mark. Detection, at the foot of the
-      plate, needs nothing but the finished text and the same key.
+      <b>Fig.&nbsp;1</b> &mdash; One word, start to finish. The model proposes; the
+      key referees; the survivor carries the mark.
     </figcaption>
   </figure>
 </article>

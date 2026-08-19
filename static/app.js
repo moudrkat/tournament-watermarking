@@ -6,7 +6,7 @@ import {
   AutoTokenizer, AutoModelForCausalLM, LogitsProcessor, LogitsProcessorList,
 } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6";
 
-import { tournamentStep, plainStep, detect, rng } from "./synthid.js";
+import { tournamentStep, plainStep, detect, rng, contextHash, gValues } from "./synthid.js";
 import * as viz from "./viz.js";
 
 const $ = (id) => document.getElementById(id);
@@ -144,14 +144,23 @@ class TournamentProcessor extends LogitsProcessor {
       token = plainStep(ids, probs, this.rand);
     }
 
+    // The g-values of the emitted token -- exactly what a detector will later
+    // recompute, so the ink that appears now is the evidence, not a preview.
+    if (this.sink.onToken) {
+      const g = gValues(contextHash(this.cfg.key, context), token, this.cfg.depth);
+      let ones = 0;
+      for (const bit of g) ones += bit;
+      this.sink.onToken(token, ones / this.cfg.depth, context, g);
+    }
+
     for (let i = 0; i < vocab; i++) data[i] = -Infinity;
     data[token] = 0;
     return logits;
   }
 }
 
-async function runOnce(bundle, promptIds, cfg, watermark, rand) {
-  const sink = { traces: [], entropy: [] };
+async function runOnce(bundle, promptIds, cfg, watermark, rand, onToken) {
+  const sink = { traces: [], entropy: [], onToken };
   const processor = new LogitsProcessorList();
   processor.push(new TournamentProcessor(cfg, watermark, rand, sink));
   const out = await bundle.model.generate({
@@ -190,17 +199,116 @@ async function generate() {
     const bundle = await getModel($("model").value);
     const cfg = readCfg(bundle.tokenizer);
     state.tokenizer = bundle.tokenizer;
-
-    setStatus("Generating with tournament sampling…", 0.35);
     const promptIds = await bundle.tokenizer($("prompt").value || " ");
-    const wm = await runOnce(bundle, promptIds, cfg, true, rng(cfg.seed));
 
-    setStatus("Generating the un-watermarked control…", 0.7);
-    const pl = await runOnce(bundle, promptIds, cfg, false, rng(cfg.seed));
+    // The stories are built empty, then printed into, word by word, as the
+    // model emits them. The press running is the point of the page.
+    const modelName = $("model").value.split("/")[1];
+    $("cards").innerHTML = "";
+    $("evidence").innerHTML = "";
+    $("streams").innerHTML = `
+      <div class="wm-section-rule" style="margin-bottom:14px">Printed as filed &mdash; the machine's own words</div>
+      <div class="wm-story wm-story--lead" id="storyWm">
+        <h3>Under the Key</h3>
+        <div class="wm-storyline">By ${viz.esc(modelName)} &middot; tournament sampling
+          &middot; key ${cfg.key} &middot; <span id="lineWm">setting&hellip;</span></div>
+        <div class="wm-stream" id="stmWm"></div>
+      </div>
+      <div class="wm-story" id="storyPl" style="margin-top:22px">
+        <h3>The Same Model, Unmarked</h3>
+        <div class="wm-storyline">By ${viz.esc(modelName)} &middot; ordinary sampling
+          &middot; no key &middot; <span id="linePl">waiting for the press&hellip;</span></div>
+        <div class="wm-stream" id="stmPl"></div>
+      </div>${viz.streamLegend()}`;
 
-    setStatus("Scoring…", 0.92);
+    // Running evidence, tallied exactly as the detector will: a (context, token)
+    // pair seen before carries no independent evidence and is not counted twice.
+    const live = { wm: [], pl: [] };
+    const PACE_MS = 72;               // how fast the press sets type
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    const printer = (streamId, lineId, series) => {
+      const el = $(streamId), line = $(lineId);
+      const caret = document.createElement("span");
+      caret.className = "wm-caret";
+      el.appendChild(caret);
+      const seen = new Set();
+      let n = 0, successes = 0, scored = 0;
+      const queue = [];
+      let closed = false;
+
+      const set = (piece, gFrac, context, g) => {
+          const span = document.createElement("span");
+          span.className = `wm-tok wm-ink-in wm-g${viz.bucket(gFrac)}`;
+          span.textContent = piece;
+          span.title = `g = ${Math.round(gFrac * cfg.depth)}/${cfg.depth}`;
+          el.insertBefore(span, caret);
+          n += 1;
+
+          const ngram = context.join(",") + ">" + piece;
+          if (!seen.has(ngram)) {
+            seen.add(ngram);
+            for (const bit of g) successes += bit;
+            scored += cfg.depth;
+            live[series].push((successes - 0.5 * scored) / Math.sqrt(0.25 * scored));
+          } else {
+            live[series].push(NaN);
+          }
+          if (n % 3 === 0) {
+            line.textContent = `mean g ${(successes / scored).toFixed(3)} over ${n} words`;
+            drawPlate();
+          }
+      };
+
+      // Drains the queue at a steady cadence, so the words arrive at reading
+      // speed however fast the model actually ran.
+      const press = (async () => {
+        for (;;) {
+          if (queue.length) { set(...queue.shift()); await sleep(PACE_MS); }
+          else if (closed) return;
+          else await sleep(12);
+        }
+      })();
+
+      return {
+        token(...args) { queue.push(args); },
+        async done(score) {
+          closed = true;
+          await press;
+          caret.remove();
+          line.textContent = `mean g ${score.toFixed(3)}`;
+          drawPlate();
+        },
+      };
+    };
+
+    const drawPlate = () => {
+      $("evidence").innerHTML = `<figure class="wm-figure wm-figure--live">
+        <div class="wm-figure-body">${viz.evidenceChart([
+          { label: "under the key", values: live.wm, color: "var(--wm-s1)" },
+          { label: "unmarked", values: live.pl, color: "var(--wm-s2)" }])}</div>
+        <figcaption><b>Fig.&nbsp;2</b> &mdash; The evidence, as it accumulates. Every
+        word nudges the running score. The marked line walks out of the band an
+        unmarked text stays inside; the shaded band is where fair coins spend
+        95 per cent of their time.</figcaption></figure>`;
+    };
+    drawPlate();
+
+    setStatus("The press is running — watermarked edition…", 0.3);
+    const pWm = printer("stmWm", "lineWm", "wm");
+    const wm = await runOnce(bundle, promptIds, cfg, true, rng(cfg.seed),
+      (t, gf, ctx, g) => pWm.token(bundle.tokenizer.decode([t]), gf, ctx, g));
+
+    setStatus("Now the same model, unmarked…", 0.65);
+    const pPl = printer("stmPl", "linePl", "pl");
+    const pl = await runOnce(bundle, promptIds, cfg, false, rng(cfg.seed),
+      (t, gf, ctx, g) => pPl.token(bundle.tokenizer.decode([t]), gf, ctx, g));
+
+    setStatus("Reading the coins back…", 0.92);
     const rWm = detect(wm.tokens, cfg.key, cfg.depth, cfg.contextWidth, wm.promptTokens);
     const rPl = detect(pl.tokens, cfg.key, cfg.depth, cfg.contextWidth, pl.promptTokens);
+    await pWm.done(rWm.score);
+    await pPl.done(rPl.score);
 
     const dec = (ids) => ids.map((t) => bundle.tokenizer.decode([t]));
     const wmPieces = dec(wm.tokens), plPieces = dec(pl.tokens);
@@ -210,38 +318,21 @@ async function generate() {
       promptTokens: wm.promptTokens, cfg,
     });
 
+    // Re-set both stories from the detector, which greys the tokens whose
+    // context repeated and therefore carry no independent evidence.
+    $("stmWm").outerHTML = viz.tokenStream(wmPieces, rWm.perToken, cfg.depth)
+      .replace('class="wm-stream"', 'class="wm-stream" id="stmWm"');
+    $("stmPl").outerHTML = viz.tokenStream(plPieces, rPl.perToken, cfg.depth)
+      .replace('class="wm-stream"', 'class="wm-stream" id="stmPl"');
+
     $("cards").innerHTML = `<div class="wm-grid2">
       ${viz.verdictCard("Watermarked run", "Generated with tournament sampling under this key.", rWm)}
       ${viz.verdictCard("Control run", "Same model, same prompt, ordinary sampling.", rPl)}
     </div>`;
 
-    $("evidence").innerHTML = `<div class="wm-card">
-      <div class="wm-eyebrow">Evidence as the text grows</div>
-      ${viz.legend([["watermarked", "var(--wm-s1)"], ["control", "var(--wm-s2)"]])}
-      ${viz.evidenceChart([
-        { label: "watermarked", values: rWm.cumulativeZ, color: "var(--wm-s1)" },
-        { label: "control", values: rPl.cumulativeZ, color: "var(--wm-s2)" }])}
-      <div class="wm-note">The detector is not looking for a phrase, it is accumulating
-      small biases. Each token nudges the running z-score; the watermarked line walks
-      out of the band a keyless text stays inside.</div></div>`;
-
-    const model = $("model").value.split("/")[1];
-    $("streams").innerHTML = `
-      <div class="wm-section-rule" style="margin-bottom:14px">Printed as filed &mdash; the machine's own words</div>
-      <div class="wm-grid2">
-        <div class="wm-story">
-          <h3>Under the Key</h3>
-          <div class="wm-storyline">By ${viz.esc(model)} &middot; tournament sampling &middot; key ${cfg.key}
-            &middot; mean g ${rWm.score.toFixed(3)}</div>
-          ${viz.tokenStream(wmPieces, rWm.perToken, cfg.depth)}
-        </div>
-        <div class="wm-story">
-          <h3>The Same Model, Unmarked</h3>
-          <div class="wm-storyline">By ${viz.esc(model)} &middot; ordinary sampling
-            &middot; no key &middot; mean g ${rPl.score.toFixed(3)}</div>
-          ${viz.tokenStream(plPieces, rPl.perToken, cfg.depth)}
-        </div>
-      </div>${viz.streamLegend()}`;
+    live.wm = Array.from(rWm.cumulativeZ);
+    live.pl = Array.from(rPl.cumulativeZ);
+    drawPlate();
 
     $("entropy").innerHTML = viz.entropyChart(wm.entropy)
       + `<div class="wm-note">Entropy is the watermark's raw material. Where the model
@@ -367,6 +458,12 @@ async function boot() {
   $("scoreGo").addEventListener("click", scoreText);
   $("robustGo").addEventListener("click", robustness);
   $("stepIdx").addEventListener("input", showBracket);
+
+  $("emblem").innerHTML = viz.watermarkEmblem();
+  $("lightBtn").addEventListener("click", () => {
+    const lit = document.body.classList.toggle("wm-lit");
+    $("lightBtn").innerHTML = lit ? "\u25D5 Lay it back down" : "\u25D1 Hold to the light";
+  });
 
   $("article").innerHTML = await (await fetch("static/article.html")).text();
   $("diagram").innerHTML = viz.mechanismDiagram();

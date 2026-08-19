@@ -9,9 +9,12 @@
 <link rel="stylesheet" href="static/controls.css">
 </head>
 <body class="wmv">
+<div class="wm-paper">
 <div class="wm-sheet">
+  <div class="wm-emblem" id="emblem"></div>
 
   <div class="wm-slug">
+    <button class="wm-light-btn" id="lightBtn">&#9681; Hold to the light</button>
     <span>Page 1</span>
     <b>Science &amp; Provenance</b>
     <span>Late edition</span>
@@ -26,6 +29,7 @@
 
   <div id="article"></div>
 
+  <div class="wm-orn">&#8258;</div>
   <div class="wm-section-rule">The experiment &mdash; run it yourself</div>
 
   <nav class="wm-tabs" role="tablist">
@@ -144,6 +148,7 @@
     <span>Set in the browser &middot; no server, no telemetry</span>
     <span>An independent educational reimplementation</span>
   </div>
+</div>
 </div>
 <script type="module" src="static/app.js"></script>
 </body>

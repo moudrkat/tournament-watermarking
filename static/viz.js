@@ -402,3 +402,45 @@ export function mechanismDiagram(width = 880) {
   }
   return s + "</svg>";
 }
+
+/* ------------------------------------------------------- paper emblem */
+
+/**
+ * The mark in the paper itself: a coin seal with the bracket etched into it,
+ * laid into the stock at almost nothing. Hold the page to the light and it
+ * comes up -- which is the whole conceit of a watermark.
+ */
+export function watermarkEmblem(size = 520) {
+  const c = size / 2, r = size * 0.42;
+  let s = `<svg viewBox="0 0 ${size} ${size}" role="presentation" aria-hidden="true">`;
+  s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
+  s += `<circle cx="${c}" cy="${c}" r="${r * 0.93}" fill="none" stroke="currentColor" stroke-width="1"/>`;
+  // rim ticks, one per degree of a coin's milling
+  for (let i = 0; i < 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    const r1 = r * 0.955, r2 = r * (i % 6 === 0 ? 0.90 : 0.925);
+    s += `<line x1="${(c + Math.cos(a) * r1).toFixed(1)}" y1="${(c + Math.sin(a) * r1).toFixed(1)}"`
+      + ` x2="${(c + Math.cos(a) * r2).toFixed(1)}" y2="${(c + Math.sin(a) * r2).toFixed(1)}"`
+      + ` stroke="currentColor" stroke-width="1"/>`;
+  }
+  // the bracket, etched across the face
+  const cols = [8, 4, 2, 1], colW = r * 0.36, x0 = c - r * 0.56, nodeW = r * 0.17;
+  const span = r * 1.06;
+  cols.forEach((cnt, ci) => {
+    for (let i = 0; i < cnt; i++) {
+      const y = c - span / 2 + (i + 0.5) * span / cnt;
+      const x = x0 + ci * colW;
+      s += `<rect x="${x.toFixed(1)}" y="${(y - 3.2).toFixed(1)}" width="${nodeW.toFixed(1)}" height="6.4"`
+        + ` fill="none" stroke="currentColor" stroke-width="1.4"/>`;
+      if (ci < 3) {
+        const ny = c - span / 2 + (Math.floor(i / 2) + 0.5) * span / cols[ci + 1];
+        s += `<path d="M${(x + nodeW).toFixed(1)} ${y.toFixed(1)} H${(x + colW * 0.68).toFixed(1)}`
+          + ` V${ny.toFixed(1)} H${(x0 + (ci + 1) * colW).toFixed(1)}" fill="none"`
+          + ` stroke="currentColor" stroke-width="1"/>`;
+      }
+    }
+  });
+  s += `<text x="${c}" y="${c + r * 0.72}" text-anchor="middle" font-size="${(r * 0.13).toFixed(0)}"`
+    + ` letter-spacing="6" fill="currentColor" font-family="var(--wm-sans)">G = 1 BEATS G = 0</text>`;
+  return s + "</svg>";
+}
