@@ -313,6 +313,58 @@ gradio-app, .gradio-container {
 }
 """
 
+CSS += """
+/* --- the article ------------------------------------------------------- */
+.wm-article { margin-top: 20px; }
+.wm-kicker {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .16em;
+  color: var(--wm-s2); font-weight: 700; margin-bottom: 8px;
+}
+.wm-headline {
+  font-family: var(--wm-serif); font-weight: 700; color: var(--wm-ink);
+  font-size: clamp(28px, 4.4vw, 44px); line-height: 1.08; letter-spacing: -0.018em;
+  margin: 0 0 10px; max-width: 22ch;
+}
+.wm-deck {
+  font-family: var(--wm-serif); font-size: clamp(16px, 2vw, 19px); line-height: 1.5;
+  color: var(--wm-ink2); margin: 0 0 14px; max-width: 62ch; font-style: italic;
+}
+.wm-byline {
+  display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap;
+  border-top: 1px solid var(--wm-ink); border-bottom: 1px solid var(--wm-axis);
+  padding: 6px 0; margin-bottom: 18px;
+  font-size: 10px; text-transform: uppercase; letter-spacing: .13em; color: var(--wm-muted);
+}
+.wm-columns { columns: 3 300px; column-gap: 32px; column-rule: 1px solid var(--wm-grid); }
+.wm-columns p {
+  font-family: var(--wm-serif); font-size: 15px; line-height: 1.6;
+  color: var(--wm-ink2); margin: 0 0 12px; text-align: justify; hyphens: auto;
+}
+.wm-columns p.wm-lede::first-letter {
+  float: left; font-size: 54px; line-height: .82; padding: 5px 8px 0 0;
+  font-weight: 700; color: var(--wm-ink);
+}
+.wm-columns p.wm-standout {
+  border-left: 3px solid var(--wm-ink); padding-left: 12px; color: var(--wm-ink);
+  font-style: italic; break-inside: avoid;
+}
+.wm-figure {
+  margin: 22px 0; padding: 14px 16px 12px; background: var(--wm-surface);
+  border-top: 3px solid var(--wm-ink); border-bottom: 1px solid var(--wm-border);
+}
+.wm-figure-body { overflow-x: auto; }
+.wm-figure figcaption {
+  font-family: var(--wm-serif); font-size: 12.5px; line-height: 1.5;
+  color: var(--wm-ink2); margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid var(--wm-grid); max-width: 90ch;
+}
+.wm-figure figcaption b { color: var(--wm-ink); font-variant: small-caps; letter-spacing: .04em; }
+.wm-section-rule {
+  margin: 30px 0 0; border-top: 3px double var(--wm-ink); padding-top: 8px;
+  font-size: 10px; text-transform: uppercase; letter-spacing: .16em; color: var(--wm-muted);
+}
+"""
+
 CSS += _bucket_rules("light", ".wmv ")
 CSS += (
     "@media (prefers-color-scheme: dark){"

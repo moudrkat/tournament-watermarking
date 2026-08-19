@@ -9,6 +9,8 @@ which it fades away.
 
 from __future__ import annotations
 
+import pathlib
+
 import numpy as np
 import gradio as gr
 
@@ -313,30 +315,28 @@ MASTHEAD = """
   </div>
 </div>
 <div class="wm-rule-double"></div>
-<div class="wm-standfirst">
-Anthropic now embeds a machine-detectable watermark in Claude&rsquo;s output,
-Claude Code included. It is <strong>not</strong> metadata and <strong>not</strong>
-hidden Unicode &mdash; the mark lives in the statistical fingerprint of the token
-sequence itself, through a variant of Google DeepMind&rsquo;s
-<strong>SynthID-Text</strong> called <em>tournament sampling</em>.
-</div>
-<div class="wm-standfirst" style="margin-top:12px">
-The whole idea in one breath: a language model rarely has one right next word, it
-has dozens of near-equally good ones &mdash; and that freedom is the hiding place.
-A secret key becomes a coin flip for every candidate word, generation quietly
-prefers the words whose coin came up heads, and the prose reads exactly as it
-would have anyway. Anyone holding the key can then measure the bias and recover
-the signal. Below, the mechanism in full &mdash; and nothing here is mocked: the
-brackets you see are the brackets that wrote the text.
-</div>
 """
+
+# The article is shared verbatim with the static Space, so the two never drift.
+_ARTICLE = (pathlib.Path(__file__).parent / "static" / "article.html").read_text()
+
+
+def front_page() -> str:
+    """Masthead, article, and the diagram plated into the article's figure."""
+    return viz.wrap(
+        MASTHEAD
+        + _ARTICLE.replace('<div class="wm-figure-body" id="diagram"></div>',
+                           f'<div class="wm-figure-body">{viz.mechanism_diagram()}</div>')
+        + '<div class="wm-section-rule">The experiment &mdash; run it yourself</div>'
+    )
+
 
 with gr.Blocks(title="Tournament Watermarking") as demo:
     # Injected as a component rather than via Blocks(css=...), which moved to
     # launch() in Gradio 6 -- this works on both major versions.
     gr.HTML(f"<style>{theme.CSS}</style>", padding=False)
     state = gr.State(None)
-    gr.HTML(viz.wrap(MASTHEAD + viz.mechanism_diagram()), padding=False)
+    gr.HTML(front_page(), padding=False)
 
     with gr.Tabs():
         # ------------------------------------------------ generate

@@ -1,0 +1,90 @@
+<h2>What this page is</h2>
+<p>
+  A working implementation of the SynthID-Text watermarking scheme, running a real
+  language model in your browser. Nothing is mocked: the brackets shown are the
+  brackets that produced the text, and the p-values come from the same arithmetic
+  a production detector would use.
+</p>
+<p>
+  It is <strong>not</strong> Anthropic's production watermark, and its keys and
+  parameters are arbitrary — it cannot detect real Claude output. It is an
+  independent educational reimplementation of the published scheme.
+</p>
+
+<h2>The mechanism</h2>
+<h3>1 &mdash; A keyed coin for every token</h3>
+<p>
+  A pseudorandom function turns <code>(watermark key, the last H tokens, a candidate
+  token, layer m)</code> into a bit called a <em>g-value</em>. Without the key those
+  bits are indistinguishable from fair coin flips. With the key, anyone can recompute
+  them from the text alone.
+</p>
+<h3>2 &mdash; Generation biases toward the 1s</h3>
+<p>
+  Instead of drawing one token, the model draws <code>2^M</code> candidates from its own
+  distribution and runs a knockout bracket. Layer <em>m</em> is refereed by g-value
+  <em>m</em>: a 1 beats a 0, and a tie is settled by a fair coin. The winner is emitted.
+  The model's beliefs are untouched — the watermark only decides <em>which</em> of
+  several plausible continuations wins, so the text stays fluent.
+</p>
+<h3>3 &mdash; Detection is an average</h3>
+<p>
+  Recompute each token's g-values and take the mean. A keyless text sits at 0.5;
+  watermarked text drifts above it. The p-value is the binomial tail: the chance a text
+  with no watermark would look this biased. Repeated context/token pairs are counted
+  once, so a repetitive passage cannot inflate its own evidence.
+</p>
+
+<h2>What it does and does not do</h2>
+<ul>
+  <li><strong>No identifiers.</strong> The mark carries no user, organisation or
+    conversation ID. It answers "did this key generate this text", nothing more.</li>
+  <li><strong>Entropy is the budget.</strong> When the model is certain what comes next,
+    every bracket slot holds the same token, every match is a tie, and the coin flips
+    leave nothing behind. Drag the temperature down to watch the signal fade.</li>
+  <li><strong>Length matters.</strong> Evidence grows with the square root of the token
+    count.</li>
+  <li><strong>It is removable.</strong> Substantial rewriting destroys it, as the
+    robustness tab shows. It is a provenance signal, not a lock.</li>
+  <li><strong>The key is the whole secret.</strong> Score any text under the wrong key
+    and you get noise centred on 0.5, exactly as for unwatermarked text.</li>
+</ul>
+
+<h2>Measured behaviour</h2>
+<p>
+  distilgpt2, 140 tokens, depth M = 3 — the relationship you should be able to
+  reproduce with the temperature slider:
+</p>
+<table>
+  <thead><tr><th>temperature</th><th>entropy</th><th>z</th><th>p</th></tr></thead>
+  <tbody>
+    <tr><td>0.3</td><td>0.90 bits</td><td>+4.1</td><td>2e-05</td></tr>
+    <tr><td>0.5</td><td>1.85 bits</td><td>+5.1</td><td>2e-07</td></tr>
+    <tr><td>0.7</td><td>2.55 bits</td><td>+6.2</td><td>4e-10</td></tr>
+    <tr><td>1.0</td><td>3.65 bits</td><td>+8.2</td><td>7e-17</td></tr>
+    <tr><td>1.3</td><td>4.13 bits</td><td>+8.8</td><td>4e-19</td></tr>
+  </tbody>
+</table>
+<p>
+  Deeper brackets buy evidence too, because each layer contributes its own g-value: at
+  temperature 1.0, M = 1 gives z = +5.2 and M = 4 gives z = +9.7.
+</p>
+
+<h2>Implementation</h2>
+<p>
+  The watermark logic exists twice — once in Python (<code>synthid/</code>) and once in
+  JavaScript (<code>static/synthid.js</code>) — and the two are held to bit-identical
+  agreement by a cross-check that compares g-values, detector output and binomial tails
+  across 500+ cases. The Python side additionally ships a Gradio app and 21 model-free
+  tests covering hash fairness, bracket invariants, detection power, and the
+  false-positive rate under the null.
+</p>
+
+<h2>Sources</h2>
+<ul>
+  <li><a href="https://www.root.cz/zpravicky/watermarking-u-claude-code-je-tu/">Root.cz
+    — Watermarking u Claude Code je tu</a></li>
+  <li>Dathathri et al., <em>Scalable watermarking for identifying large language model
+    outputs</em>, <strong>Nature</strong> 634 (2024) — the SynthID-Text paper this
+    implements.</li>
+</ul>

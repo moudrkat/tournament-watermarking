@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tournament Watermarking</title>
+<meta name="description" content="An interactive simulation of the SynthID-Text watermark, running a real language model in your browser.">
+<link rel="stylesheet" href="static/theme.css">
+<link rel="stylesheet" href="static/controls.css">
+</head>
+<body class="wmv">
+<div class="wm-sheet">
+
+  <div class="wm-masthead">
+    <h1>Tournament Watermarking</h1>
+    <div class="wm-dateline">
+      <span>Vol.&nbsp;I &middot; No.&nbsp;1</span>
+      <span>A working simulation of SynthID-Text</span>
+      <span>Price: one g-value</span>
+    </div>
+  </div>
+  <div class="wm-rule-double"></div>
+
+  <div id="article"></div>
+
+  <div class="wm-section-rule">The experiment &mdash; run it yourself</div>
+
+  <nav class="wm-tabs" role="tablist">
+    <button role="tab" data-tab="gen" aria-selected="true">Generate &amp; detect</button>
+    <button role="tab" data-tab="step" aria-selected="false">Inside one token</button>
+    <button role="tab" data-tab="score" aria-selected="false">Score any text</button>
+    <button role="tab" data-tab="robust" aria-selected="false">Robustness</button>
+    <button role="tab" data-tab="about" aria-selected="false">How it works</button>
+  </nav>
+
+  <!-- ------------------------------------------------------ generate -->
+  <section class="wm-panel" data-panel="gen">
+    <div class="wm-row">
+      <div class="wm-col" style="flex:3 1 460px">
+        <label class="wm-field"><span>Prompt</span>
+          <textarea id="prompt">The lighthouse keeper had not spoken to another person in</textarea>
+        </label>
+      </div>
+      <div class="wm-col" style="flex:1 1 220px;max-width:280px">
+        <button class="wm-btn" id="go">Generate</button>
+        <label class="wm-field" style="margin-top:12px"><span>Model</span>
+          <select id="model">
+            <option value="Xenova/distilgpt2">distilgpt2 &middot; 82M &middot; fastest</option>
+            <option value="Xenova/gpt2">gpt2 &middot; 124M &middot; better prose</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="wm-chips" id="examples"></div>
+    <div class="wm-status" id="status">The model downloads once, then runs entirely on your machine &mdash; nothing you type leaves the browser.<span class="wm-bar"><i></i></span></div>
+
+    <details class="wm-adv">
+      <summary>Sampling and watermark settings</summary>
+      <div class="wm-row">
+        <div class="wm-col"><label class="wm-field"><span>Tokens to generate <b class="wm-range-val" data-for="nTok">140</b></span>
+          <input type="range" id="nTok" min="32" max="260" step="4" value="140"></label></div>
+        <div class="wm-col"><label class="wm-field"><span>Temperature <b class="wm-range-val" data-for="temp">1.00</b><br><i class="wm-hint">higher = more entropy = stronger mark</i></span>
+          <input type="range" id="temp" min="0.3" max="1.6" step="0.05" value="1"></label></div>
+        <div class="wm-col"><label class="wm-field"><span>Top-k <b class="wm-range-val" data-for="topk">40</b></span>
+          <input type="range" id="topk" min="5" max="200" step="5" value="40"></label></div>
+      </div>
+      <div class="wm-row">
+        <div class="wm-col"><label class="wm-field"><span>Tournament depth M <b class="wm-range-val" data-for="depth">3</b><br><i class="wm-hint">2<sup>M</sup> candidates, M g-values per token</i></span>
+          <input type="range" id="depth" min="1" max="4" step="1" value="3"></label></div>
+        <div class="wm-col"><label class="wm-field"><span>Context width H <b class="wm-range-val" data-for="ctx">4</b><br><i class="wm-hint">tokens of history seeding the hash</i></span>
+          <input type="range" id="ctx" min="1" max="6" step="1" value="4"></label></div>
+        <div class="wm-col"><label class="wm-field"><span>Watermark key</span>
+          <input type="number" id="key" value="20260819"></label></div>
+        <div class="wm-col"><label class="wm-field"><span>Sampling seed</span>
+          <input type="number" id="seed" value="0"></label></div>
+      </div>
+    </details>
+
+    <div class="wm-stack">
+      <div id="cards"></div>
+      <div id="evidence"></div>
+      <div id="streams"></div>
+      <details class="wm-adv"><summary>Where the signal comes from (entropy)</summary>
+        <div id="entropy"></div></details>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------- one token -->
+  <section class="wm-panel" data-panel="step" hidden>
+    <div class="wm-prose" style="margin-bottom:16px">
+      Every emitted token is the survivor of a knockout bracket. Red nodes carry the
+      g-bit <strong>1</strong> for the match they are in, blue nodes <strong>0</strong>;
+      1 beats 0, and &#10227; marks a tie settled by a coin flip &mdash; a match that
+      contributed no watermark signal at all.
+    </div>
+    <label class="wm-field"><span>Generation step <b class="wm-range-val" data-for="stepIdx">1</b></span>
+      <input type="range" id="stepIdx" min="0" max="0" step="1" value="0"></label>
+    <div class="wm-stack"><div id="bracket"></div><div id="bracketTable"></div></div>
+  </section>
+
+  <!-- --------------------------------------------------- score text -->
+  <section class="wm-panel" data-panel="score" hidden>
+    <div class="wm-prose" style="margin-bottom:16px">
+      Paste anything &mdash; model output, your own prose, text from the first tab.
+      The detector sees only the text and the key.
+    </div>
+    <div class="wm-row">
+      <div class="wm-col" style="flex:3 1 460px">
+        <label class="wm-field"><span>Text</span><textarea id="scoreText" style="min-height:180px"></textarea></label>
+      </div>
+      <div class="wm-col" style="flex:1 1 220px;max-width:280px">
+        <button class="wm-btn" id="scoreGo">Score</button>
+        <label class="wm-field" style="margin-top:12px"><span>Key</span><input type="number" id="scoreKey" value="20260819"></label>
+        <label class="wm-field"><span>Depth M <b class="wm-range-val" data-for="scoreDepth">3</b></span>
+          <input type="range" id="scoreDepth" min="1" max="4" step="1" value="3"></label>
+        <label class="wm-field"><span>Context H <b class="wm-range-val" data-for="scoreCtx">4</b></span>
+          <input type="range" id="scoreCtx" min="1" max="6" step="1" value="4"></label>
+      </div>
+    </div>
+    <div class="wm-stack"><div id="scoreCard"></div><div id="scoreStream"></div><div id="scoreNull"></div></div>
+  </section>
+
+  <!-- ---------------------------------------------------- robustness -->
+  <section class="wm-panel" data-panel="robust" hidden>
+    <div class="wm-prose" style="margin-bottom:16px">
+      How much editing does it take to wash the mark out, and how much text does a
+      detector need? Both sweeps run on the watermarked text from the first tab.
+    </div>
+    <div class="wm-row">
+      <div class="wm-col" style="max-width:320px"><label class="wm-field"><span>Trials per level <b class="wm-range-val" data-for="trials">5</b></span>
+        <input type="range" id="trials" min="1" max="12" step="1" value="5"></label></div>
+      <div class="wm-col" style="max-width:280px"><button class="wm-btn" id="robustGo">Run sweeps</button></div>
+    </div>
+    <div class="wm-stack"><div id="robustEdit"></div><div id="robustLen"></div></div>
+  </section>
+
+  <!-- --------------------------------------------------------- about -->
+  <section class="wm-panel wm-prose" data-panel="about" hidden></section>
+
+  <div class="wm-colophon">
+    <span>Set in the browser &middot; no server, no telemetry</span>
+    <span>An independent educational reimplementation</span>
+  </div>
+</div>
+<script type="module" src="static/app.js"></script>
+</body>
+</html>
