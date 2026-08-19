@@ -21,6 +21,8 @@ The watermark is not metadata and not hidden Unicode. It lives in the statistica
 fingerprint of the token sequence itself. This Space implements the scheme end to
 end on a real GPT-2 so you can watch it happen.
 
+![The generate & detect tab](assets/screenshot.png)
+
 ## What you can do
 
 | Tab | What it shows |

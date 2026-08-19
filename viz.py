@@ -271,16 +271,21 @@ def null_distribution(r: DetectionResult, width: int = 820, height: int = 250) -
     ]
 
     x_obs = f.px(min(max(r.successes, lo), hi))
+    # When the observed count sits near the mean the two captions would collide,
+    # so drop the marker's label to the baseline instead of stacking them.
+    crowded = abs(x_obs - f.px(mu)) < 140
+    label_y = f.py(0) - 10 if crowded else f.t + 6
+    dot_y = f.py(0) if crowded else f.t + 2
     parts.append(
         f'<line x1="{x_obs:.1f}" y1="{f.t}" x2="{x_obs:.1f}" y2="{f.py(0):.1f}" '
         f'stroke="var(--wm-critical)" stroke-width="2"/>'
-        f'<circle cx="{x_obs:.1f}" cy="{f.t + 2}" r="4.5" fill="var(--wm-critical)" '
+        f'<circle cx="{x_obs:.1f}" cy="{dot_y:.1f}" r="4.5" fill="var(--wm-critical)" '
         f'stroke="var(--wm-surface)" stroke-width="2"/>'
     )
     anchor = "end" if x_obs > f.w * 0.62 else "start"
     dx = -10 if anchor == "end" else 10
     parts.append(
-        f'<text x="{x_obs + dx:.1f}" y="{f.t + 6}" text-anchor="{anchor}" font-size="11.5" '
+        f'<text x="{x_obs + dx:.1f}" y="{label_y:.1f}" text-anchor="{anchor}" font-size="11.5" '
         f'font-weight="600" fill="var(--wm-critical)">observed: {r.successes} of {n}</text>'
     )
     parts.append("</svg>")
