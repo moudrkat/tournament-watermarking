@@ -14,31 +14,35 @@ these print inks clear every gate in both modes.
 from __future__ import annotations
 
 LIGHT = {
-    "surface": "#f5efe2",   # newsprint stock
-    "plane": "#ebe3d2",     # the desk it lies on
-    "ink": "#1a1613",       # warm black
-    "ink2": "#4a4038",
-    "muted": "#857a6c",
-    "grid": "#ddd2bb",
-    "axis": "#b8ab94",
-    "border": "rgba(26,22,19,0.20)",
+    "surface": "#ece0c0",   # aged newsprint, yellowed and foxed
+    "plane": "#33322c",     # the ground the sheet is lying on
+    "ink": "#14120c",       # press black
+    "ink2": "#2a2721",
+    "muted": "#6a6252",
+    "grid": "#cbbc98",
+    "axis": "#a2957a",
+    "border": "rgba(20,18,12,0.34)",
+    "spot": "#a8231b",      # the one spot colour a cheap press could afford
+    "spot2": "#1f4f86",     # the second, for table rules
     "s1": "#1f5f9e",        # press blue
     "s2": "#b8482a",        # vermilion
     "s3": "#1a7f5a",        # ink green
     "div_lo": "#1f5f9e",
-    "div_mid": "#f5efe2",
+    "div_mid": "#ece0c0",
     "div_hi": "#a02c22",
 }
 
 DARK = {
-    "surface": "#1c1a17",   # the late edition
-    "plane": "#121110",
-    "ink": "#f2ece0",
-    "ink2": "#cdc3b2",
-    "muted": "#8f8677",
-    "grid": "#302c26",
-    "axis": "#4a4238",
-    "border": "rgba(242,236,224,0.18)",
+    "surface": "#1b1813",   # the late edition
+    "plane": "#0a0908",
+    "ink": "#f4ead2",
+    "ink2": "#cfc2a4",
+    "muted": "#8d8168",
+    "grid": "#302a20",
+    "axis": "#4b4133",
+    "border": "rgba(244,234,210,0.20)",
+    "spot": "#e06a5e",
+    "spot2": "#6fa4dd",
     "s1": "#4f92d2",
     "s2": "#d9714a",
     "s3": "#1f9b86",
@@ -156,46 +160,68 @@ body, gradio-app, .gradio-container {{
   font-family: var(--wm-sans) !important; color: var(--wm-ink2) !important;
 }}
 
-/* --- masthead ---------------------------------------------------------- */
-.wmv .wm-masthead {{
-  border-top: 5px solid var(--wm-ink); border-bottom: 1px solid var(--wm-ink);
-  padding: 12px 0 6px; margin-bottom: 0;
+/* --- the sheet itself -------------------------------------------------- */
+/* Stains, foxing and fold-creases are painted with gradients; the grain is a
+   single inline SVG turbulence. No external assets, so it survives any CSP. */
+.wmv .wm-sheet, .wm-sheet {{
+  position: relative;
+  background-color: var(--wm-surface);
+  background-image:
+    radial-gradient(ellipse 42% 30% at 8% 4%,   rgba(122,86,32,.16), transparent 70%),
+    radial-gradient(ellipse 34% 26% at 94% 18%, rgba(110,76,28,.14), transparent 70%),
+    radial-gradient(ellipse 46% 22% at 30% 97%, rgba(128,92,36,.15), transparent 70%),
+    radial-gradient(ellipse 20% 14% at 68% 52%, rgba(104,72,26,.10), transparent 70%),
+    linear-gradient(93deg, transparent 21%, rgba(88,62,22,.07) 22%, transparent 23%),
+    linear-gradient(88deg, transparent 57%, rgba(88,62,22,.06) 58%, transparent 59%),
+    linear-gradient(180deg, rgba(80,56,20,.10), transparent 12%, transparent 88%, rgba(80,56,20,.12));
+  box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 18px 46px rgba(0,0,0,.45);
 }}
+.wmv .wm-sheet::before, .wm-sheet::before {{
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.42'/%3E%3C/svg%3E");
+}}
+.wm-sheet > * {{ position: relative; z-index: 1; }}
+
+/* --- the strip that runs above every page ------------------------------ */
+.wmv .wm-slug {{
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  border-bottom: 1px solid var(--wm-ink); padding-bottom: 3px; margin-bottom: 10px;
+  font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--wm-ink2); font-family: var(--wm-sans);
+}}
+.wmv .wm-slug b {{ font-weight: 700; letter-spacing: .26em; }}
+
+/* --- nameplate, in the one colour the press could afford --------------- */
+.wmv .wm-masthead {{ margin: 0 0 4px; }}
 .wmv .wm-masthead h1 {{
-  font-family: var(--wm-serif); font-size: clamp(30px, 6vw, 52px); font-weight: 700;
-  text-align: center; margin: 0 0 6px; letter-spacing: -0.015em; line-height: 1.02;
-  color: var(--wm-ink);
+  font-family: var(--wm-serif); font-weight: 700; color: var(--wm-spot);
+  font-size: clamp(34px, 8.2vw, 92px); line-height: .88; margin: 0;
+  letter-spacing: -0.035em; text-transform: uppercase; transform: scaleY(1.14);
+  transform-origin: bottom left; text-shadow: 0 1px 0 rgba(20,18,12,.18);
 }}
 .wmv .wm-dateline {{
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  border-top: 1px solid var(--wm-axis); padding-top: 6px;
-  font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--wm-muted); font-family: var(--wm-sans);
+  border-top: 1px solid var(--wm-ink); border-bottom: 3px double var(--wm-ink);
+  padding: 5px 0; margin: 14px 0 20px;
+  font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--wm-ink2); font-family: var(--wm-sans);
 }}
-.wmv .wm-rule-double {{ border-bottom: 3px double var(--wm-ink); height: 0; margin: 0 0 16px; }}
-.wmv .wm-standfirst {{
-  font-family: var(--wm-serif); font-size: 16.5px; line-height: 1.62;
-  color: var(--wm-ink2); margin: 14px 0 4px;
-}}
-.wmv .wm-standfirst strong {{ color: var(--wm-ink); }}
-.wmv .wm-standfirst::first-letter {{
-  float: left; font-size: 52px; line-height: .84; padding: 4px 8px 0 0;
-  font-weight: 700; color: var(--wm-ink);
-}}
+.wmv .wm-rule-double {{ display: none; }}
 
 /* --- cards are clippings ---------------------------------------------- */
 .wmv .wm-card {{
-  background: var(--wm-surface); border: 1px solid var(--wm-border);
-  border-top: 3px solid var(--wm-ink); border-radius: 2px; padding: 14px 16px 16px;
+  background: transparent; border: 1px solid var(--wm-ink);
+  border-top: 3px solid var(--wm-ink); border-radius: 0; padding: 12px 14px 14px;
 }}
 .wmv .wm-eyebrow {{
-  font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
-  color: var(--wm-muted); margin-bottom: 8px;
-  border-bottom: 1px solid var(--wm-grid); padding-bottom: 6px;
+  font-size: 10px; letter-spacing: .17em; text-transform: uppercase;
+  color: var(--wm-spot); font-weight: 700; margin-bottom: 8px;
+  border-bottom: 1px solid var(--wm-ink); padding-bottom: 5px;
 }}
 .wmv .wm-hero {{
-  font-family: var(--wm-serif); font-size: 46px; line-height: 1; font-weight: 700;
-  color: var(--wm-ink); letter-spacing: -0.02em;
+  font-family: var(--wm-serif); font-size: 52px; line-height: .95; font-weight: 700;
+  color: var(--wm-ink); letter-spacing: -0.03em;
 }}
 .wmv .wm-sub {{ font-size: 12.5px; color: var(--wm-ink2); margin-top: 6px; }}
 .wmv .wm-badge {{
@@ -322,26 +348,32 @@ CSS += """
 }
 .wm-headline {
   font-family: var(--wm-serif); font-weight: 700; color: var(--wm-ink);
-  font-size: clamp(28px, 4.4vw, 44px); line-height: 1.08; letter-spacing: -0.018em;
-  margin: 0 0 10px; max-width: 22ch;
+  font-size: clamp(30px, 6.4vw, 68px); line-height: .96; letter-spacing: -0.032em;
+  margin: 0 0 12px; transform: scaleY(1.06); transform-origin: bottom left;
 }
 .wm-deck {
-  font-family: var(--wm-serif); font-size: clamp(16px, 2vw, 19px); line-height: 1.5;
-  color: var(--wm-ink2); margin: 0 0 14px; max-width: 62ch; font-style: italic;
+  font-family: var(--wm-serif); font-size: clamp(15.5px, 1.9vw, 19px); line-height: 1.42;
+  color: var(--wm-ink); margin: 0 0 14px; max-width: 68ch; font-style: italic;
+  transform: skewX(-1.5deg); transform-origin: left;
 }
 .wm-byline {
-  display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap;
-  border-top: 1px solid var(--wm-ink); border-bottom: 1px solid var(--wm-axis);
-  padding: 6px 0; margin-bottom: 18px;
-  font-size: 10px; text-transform: uppercase; letter-spacing: .13em; color: var(--wm-muted);
+  display: inline-block; border-top: 2px solid var(--wm-ink);
+  border-bottom: 1px solid var(--wm-ink); padding: 4px 22px 4px 0; margin-bottom: 16px;
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .15em; color: var(--wm-ink2);
+  font-family: var(--wm-sans);
 }
-.wm-columns { columns: 3 300px; column-gap: 32px; column-rule: 1px solid var(--wm-grid); }
+.wm-byline b { font-weight: 700; color: var(--wm-ink); }
+.wm-columns { columns: 3 250px; column-gap: 26px; column-rule: 1px solid var(--wm-axis); }
 .wm-columns p {
-  font-family: var(--wm-serif); font-size: 15px; line-height: 1.6;
-  color: var(--wm-ink2); margin: 0 0 12px; text-align: justify; hyphens: auto;
+  font-family: var(--wm-serif); font-size: 14px; line-height: 1.42;
+  color: var(--wm-ink); margin: 0 0 9px; text-align: justify; hyphens: auto;
+}
+.wm-columns h3 {
+  font-family: var(--wm-serif); font-size: 15px; font-weight: 700; color: var(--wm-spot);
+  margin: 14px 0 5px; line-height: 1.1; break-after: avoid;
 }
 .wm-columns p.wm-lede::first-letter {
-  float: left; font-size: 54px; line-height: .82; padding: 5px 8px 0 0;
+  float: left; font-size: 46px; line-height: .78; padding: 4px 7px 0 0;
   font-weight: 700; color: var(--wm-ink);
 }
 .wm-columns p.wm-standout {
@@ -349,19 +381,36 @@ CSS += """
   font-style: italic; break-inside: avoid;
 }
 .wm-figure {
-  margin: 22px 0; padding: 14px 16px 12px; background: var(--wm-surface);
-  border-top: 3px solid var(--wm-ink); border-bottom: 1px solid var(--wm-border);
+  margin: 20px 0; padding: 12px 14px 10px; background: transparent;
+  border-top: 3px solid var(--wm-ink); border-bottom: 1px solid var(--wm-ink);
 }
 .wm-figure-body { overflow-x: auto; }
 .wm-figure figcaption {
-  font-family: var(--wm-serif); font-size: 12.5px; line-height: 1.5;
-  color: var(--wm-ink2); margin-top: 8px; padding-top: 8px;
-  border-top: 1px solid var(--wm-grid); max-width: 90ch;
+  font-family: var(--wm-serif); font-size: 12px; line-height: 1.4; font-style: italic;
+  color: var(--wm-ink2); margin-top: 8px; padding-top: 7px;
+  border-top: 1px solid var(--wm-axis); max-width: 95ch;
 }
+.wm-figure figcaption::after { content: " ▲"; color: var(--wm-ink); font-style: normal; }
 .wm-figure figcaption b { color: var(--wm-ink); font-variant: small-caps; letter-spacing: .04em; }
 .wm-section-rule {
-  margin: 30px 0 0; border-top: 3px double var(--wm-ink); padding-top: 8px;
-  font-size: 10px; text-transform: uppercase; letter-spacing: .16em; color: var(--wm-muted);
+  margin: 28px 0 0; border-top: 3px double var(--wm-ink); padding-top: 7px;
+  font-size: 10px; text-transform: uppercase; letter-spacing: .2em;
+  color: var(--wm-ink); font-weight: 700; text-align: center; font-family: var(--wm-sans);
+}
+/* A story set from the model's own output. */
+.wm-story { border-top: 2px solid var(--wm-ink); padding-top: 10px; }
+.wm-story h3 {
+  font-family: var(--wm-serif); font-size: clamp(19px, 2.4vw, 26px); font-weight: 700;
+  color: var(--wm-ink); line-height: 1.02; letter-spacing: -0.022em; margin: 0 0 6px;
+}
+.wm-story .wm-storyline {
+  font-size: 9.5px; text-transform: uppercase; letter-spacing: .14em;
+  color: var(--wm-ink2); font-family: var(--wm-sans);
+  border-bottom: 1px solid var(--wm-ink); padding-bottom: 5px; margin-bottom: 9px;
+}
+.wm-story .wm-stream {
+  columns: 2 210px; column-gap: 22px; column-rule: 1px solid var(--wm-axis);
+  font-size: 13.5px; line-height: 1.5; text-align: justify; hyphens: auto;
 }
 """
 

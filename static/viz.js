@@ -334,7 +334,7 @@ export function mechanismDiagram(width = 880) {
     `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" fill="${fill}">${esc(txt)}</text>`;
   const panel = (i, n, title) => {
     const x = pad + i * (pw + gap);
-    return [x, `<rect x="${x.toFixed(1)}" y="${top}" width="${pw.toFixed(1)}" height="${ph}" rx="2" fill="var(--wm-surface)" stroke="var(--wm-border)"/>`
+    return [x, `<rect x="${x.toFixed(1)}" y="${top}" width="${pw.toFixed(1)}" height="${ph}" rx="0" fill="none" stroke="var(--wm-ink)" stroke-width="1"/>`
       + `<rect x="${x.toFixed(1)}" y="${top}" width="${pw.toFixed(1)}" height="3" fill="var(--wm-ink)"/>`
       + `<text x="${(x + 14).toFixed(1)}" y="${top + 26}" font-size="10.5" font-weight="700" fill="var(--wm-muted)">${n}</text>`
       + `<text x="${(x + 30).toFixed(1)}" y="${top + 26}" font-size="11.5" font-weight="600" fill="var(--wm-ink)">${esc(title)}</text>`];

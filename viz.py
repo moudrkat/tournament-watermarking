@@ -522,8 +522,8 @@ def mechanism_diagram(width: int = 880) -> str:
     def panel(i: int, n: str, title: str) -> tuple[float, str]:
         x = pad + i * (pw + gap)
         return x, (
-            f'<rect x="{x:.1f}" y="{top}" width="{pw:.1f}" height="{ph}" rx="2" '
-            f'fill="var(--wm-surface)" stroke="var(--wm-border)"/>'
+            f'<rect x="{x:.1f}" y="{top}" width="{pw:.1f}" height="{ph}" rx="0" '
+            f'fill="none" stroke="var(--wm-ink)" stroke-width="1"/>'
             f'<rect x="{x:.1f}" y="{top}" width="{pw:.1f}" height="3" fill="var(--wm-ink)"/>'
             f'<text x="{x + 14:.1f}" y="{top + 26}" font-size="10.5" font-weight="700" '
             f'fill="var(--wm-muted)">{n}</text>'

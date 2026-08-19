@@ -1,14 +1,14 @@
 /* GENERATED from theme.py by tools/build_css.py -- do not edit. */
 
-:root, .wmv { color-scheme: light; --wm-surface:#f5efe2;--wm-plane:#ebe3d2;--wm-ink:#1a1613;--wm-ink2:#4a4038;--wm-muted:#857a6c;--wm-grid:#ddd2bb;--wm-axis:#b8ab94;--wm-border:rgba(26,22,19,0.20);--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#f5efe2;--wm-div_hi:#a02c22;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22;
+:root, .wmv { color-scheme: light; --wm-surface:#ece0c0;--wm-plane:#33322c;--wm-ink:#14120c;--wm-ink2:#2a2721;--wm-muted:#6a6252;--wm-grid:#cbbc98;--wm-axis:#a2957a;--wm-border:rgba(20,18,12,0.34);--wm-spot:#a8231b;--wm-spot2:#1f4f86;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#ece0c0;--wm-div_hi:#a02c22;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22;
   --wm-serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif; --wm-sans: system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])), 
-  :root:where(:not([data-theme="light"])) .wmv { color-scheme: dark; --wm-surface:#1c1a17;--wm-plane:#121110;--wm-ink:#f2ece0;--wm-ink2:#cdc3b2;--wm-muted:#8f8677;--wm-grid:#302c26;--wm-axis:#4a4238;--wm-border:rgba(242,236,224,0.18);--wm-s1:#4f92d2;--wm-s2:#d9714a;--wm-s3:#1f9b86;--wm-div_lo:#4f92d2;--wm-div_mid:#1c1a17;--wm-div_hi:#d9614f;--wm-good:#4f9d5e;--wm-warning:#d3a72c;--wm-serious:#d8874a;--wm-critical:#e0685c; }
+  :root:where(:not([data-theme="light"])) .wmv { color-scheme: dark; --wm-surface:#1b1813;--wm-plane:#0a0908;--wm-ink:#f4ead2;--wm-ink2:#cfc2a4;--wm-muted:#8d8168;--wm-grid:#302a20;--wm-axis:#4b4133;--wm-border:rgba(244,234,210,0.20);--wm-spot:#e06a5e;--wm-spot2:#6fa4dd;--wm-s1:#4f92d2;--wm-s2:#d9714a;--wm-s3:#1f9b86;--wm-div_lo:#4f92d2;--wm-div_mid:#1c1a17;--wm-div_hi:#d9614f;--wm-good:#4f9d5e;--wm-warning:#d3a72c;--wm-serious:#d8874a;--wm-critical:#e0685c; }
 }
 :root[data-theme="dark"], :root[data-theme="dark"] .wmv,
-.dark, .dark .wmv, .dark.wmv { color-scheme: dark; --wm-surface:#1c1a17;--wm-plane:#121110;--wm-ink:#f2ece0;--wm-ink2:#cdc3b2;--wm-muted:#8f8677;--wm-grid:#302c26;--wm-axis:#4a4238;--wm-border:rgba(242,236,224,0.18);--wm-s1:#4f92d2;--wm-s2:#d9714a;--wm-s3:#1f9b86;--wm-div_lo:#4f92d2;--wm-div_mid:#1c1a17;--wm-div_hi:#d9614f;--wm-good:#4f9d5e;--wm-warning:#d3a72c;--wm-serious:#d8874a;--wm-critical:#e0685c; }
+.dark, .dark .wmv, .dark.wmv { color-scheme: dark; --wm-surface:#1b1813;--wm-plane:#0a0908;--wm-ink:#f4ead2;--wm-ink2:#cfc2a4;--wm-muted:#8d8168;--wm-grid:#302a20;--wm-axis:#4b4133;--wm-border:rgba(244,234,210,0.20);--wm-spot:#e06a5e;--wm-spot2:#6fa4dd;--wm-s1:#4f92d2;--wm-s2:#d9714a;--wm-s3:#1f9b86;--wm-div_lo:#4f92d2;--wm-div_mid:#1c1a17;--wm-div_hi:#d9614f;--wm-good:#4f9d5e;--wm-warning:#d3a72c;--wm-serious:#d8874a;--wm-critical:#e0685c; }
 
 /* --- the page is a sheet of stock ------------------------------------- */
 body, gradio-app, .gradio-container {
@@ -31,46 +31,68 @@ body, gradio-app, .gradio-container {
   font-family: var(--wm-sans) !important; color: var(--wm-ink2) !important;
 }
 
-/* --- masthead ---------------------------------------------------------- */
-.wmv .wm-masthead {
-  border-top: 5px solid var(--wm-ink); border-bottom: 1px solid var(--wm-ink);
-  padding: 12px 0 6px; margin-bottom: 0;
+/* --- the sheet itself -------------------------------------------------- */
+/* Stains, foxing and fold-creases are painted with gradients; the grain is a
+   single inline SVG turbulence. No external assets, so it survives any CSP. */
+.wmv .wm-sheet, .wm-sheet {
+  position: relative;
+  background-color: var(--wm-surface);
+  background-image:
+    radial-gradient(ellipse 42% 30% at 8% 4%,   rgba(122,86,32,.16), transparent 70%),
+    radial-gradient(ellipse 34% 26% at 94% 18%, rgba(110,76,28,.14), transparent 70%),
+    radial-gradient(ellipse 46% 22% at 30% 97%, rgba(128,92,36,.15), transparent 70%),
+    radial-gradient(ellipse 20% 14% at 68% 52%, rgba(104,72,26,.10), transparent 70%),
+    linear-gradient(93deg, transparent 21%, rgba(88,62,22,.07) 22%, transparent 23%),
+    linear-gradient(88deg, transparent 57%, rgba(88,62,22,.06) 58%, transparent 59%),
+    linear-gradient(180deg, rgba(80,56,20,.10), transparent 12%, transparent 88%, rgba(80,56,20,.12));
+  box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 18px 46px rgba(0,0,0,.45);
 }
+.wmv .wm-sheet::before, .wm-sheet::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.42'/%3E%3C/svg%3E");
+}
+.wm-sheet > * { position: relative; z-index: 1; }
+
+/* --- the strip that runs above every page ------------------------------ */
+.wmv .wm-slug {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  border-bottom: 1px solid var(--wm-ink); padding-bottom: 3px; margin-bottom: 10px;
+  font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--wm-ink2); font-family: var(--wm-sans);
+}
+.wmv .wm-slug b { font-weight: 700; letter-spacing: .26em; }
+
+/* --- nameplate, in the one colour the press could afford --------------- */
+.wmv .wm-masthead { margin: 0 0 4px; }
 .wmv .wm-masthead h1 {
-  font-family: var(--wm-serif); font-size: clamp(30px, 6vw, 52px); font-weight: 700;
-  text-align: center; margin: 0 0 6px; letter-spacing: -0.015em; line-height: 1.02;
-  color: var(--wm-ink);
+  font-family: var(--wm-serif); font-weight: 700; color: var(--wm-spot);
+  font-size: clamp(34px, 8.2vw, 92px); line-height: .88; margin: 0;
+  letter-spacing: -0.035em; text-transform: uppercase; transform: scaleY(1.14);
+  transform-origin: bottom left; text-shadow: 0 1px 0 rgba(20,18,12,.18);
 }
 .wmv .wm-dateline {
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  border-top: 1px solid var(--wm-axis); padding-top: 6px;
-  font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--wm-muted); font-family: var(--wm-sans);
+  border-top: 1px solid var(--wm-ink); border-bottom: 3px double var(--wm-ink);
+  padding: 5px 0; margin: 14px 0 20px;
+  font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--wm-ink2); font-family: var(--wm-sans);
 }
-.wmv .wm-rule-double { border-bottom: 3px double var(--wm-ink); height: 0; margin: 0 0 16px; }
-.wmv .wm-standfirst {
-  font-family: var(--wm-serif); font-size: 16.5px; line-height: 1.62;
-  color: var(--wm-ink2); margin: 14px 0 4px;
-}
-.wmv .wm-standfirst strong { color: var(--wm-ink); }
-.wmv .wm-standfirst::first-letter {
-  float: left; font-size: 52px; line-height: .84; padding: 4px 8px 0 0;
-  font-weight: 700; color: var(--wm-ink);
-}
+.wmv .wm-rule-double { display: none; }
 
 /* --- cards are clippings ---------------------------------------------- */
 .wmv .wm-card {
-  background: var(--wm-surface); border: 1px solid var(--wm-border);
-  border-top: 3px solid var(--wm-ink); border-radius: 2px; padding: 14px 16px 16px;
+  background: transparent; border: 1px solid var(--wm-ink);
+  border-top: 3px solid var(--wm-ink); border-radius: 0; padding: 12px 14px 14px;
 }
 .wmv .wm-eyebrow {
-  font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
-  color: var(--wm-muted); margin-bottom: 8px;
-  border-bottom: 1px solid var(--wm-grid); padding-bottom: 6px;
+  font-size: 10px; letter-spacing: .17em; text-transform: uppercase;
+  color: var(--wm-spot); font-weight: 700; margin-bottom: 8px;
+  border-bottom: 1px solid var(--wm-ink); padding-bottom: 5px;
 }
 .wmv .wm-hero {
-  font-family: var(--wm-serif); font-size: 46px; line-height: 1; font-weight: 700;
-  color: var(--wm-ink); letter-spacing: -0.02em;
+  font-family: var(--wm-serif); font-size: 52px; line-height: .95; font-weight: 700;
+  color: var(--wm-ink); letter-spacing: -0.03em;
 }
 .wmv .wm-sub { font-size: 12.5px; color: var(--wm-ink2); margin-top: 6px; }
 .wmv .wm-badge {
@@ -193,26 +215,32 @@ gradio-app, .gradio-container {
 }
 .wm-headline {
   font-family: var(--wm-serif); font-weight: 700; color: var(--wm-ink);
-  font-size: clamp(28px, 4.4vw, 44px); line-height: 1.08; letter-spacing: -0.018em;
-  margin: 0 0 10px; max-width: 22ch;
+  font-size: clamp(30px, 6.4vw, 68px); line-height: .96; letter-spacing: -0.032em;
+  margin: 0 0 12px; transform: scaleY(1.06); transform-origin: bottom left;
 }
 .wm-deck {
-  font-family: var(--wm-serif); font-size: clamp(16px, 2vw, 19px); line-height: 1.5;
-  color: var(--wm-ink2); margin: 0 0 14px; max-width: 62ch; font-style: italic;
+  font-family: var(--wm-serif); font-size: clamp(15.5px, 1.9vw, 19px); line-height: 1.42;
+  color: var(--wm-ink); margin: 0 0 14px; max-width: 68ch; font-style: italic;
+  transform: skewX(-1.5deg); transform-origin: left;
 }
 .wm-byline {
-  display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap;
-  border-top: 1px solid var(--wm-ink); border-bottom: 1px solid var(--wm-axis);
-  padding: 6px 0; margin-bottom: 18px;
-  font-size: 10px; text-transform: uppercase; letter-spacing: .13em; color: var(--wm-muted);
+  display: inline-block; border-top: 2px solid var(--wm-ink);
+  border-bottom: 1px solid var(--wm-ink); padding: 4px 22px 4px 0; margin-bottom: 16px;
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .15em; color: var(--wm-ink2);
+  font-family: var(--wm-sans);
 }
-.wm-columns { columns: 3 300px; column-gap: 32px; column-rule: 1px solid var(--wm-grid); }
+.wm-byline b { font-weight: 700; color: var(--wm-ink); }
+.wm-columns { columns: 3 250px; column-gap: 26px; column-rule: 1px solid var(--wm-axis); }
 .wm-columns p {
-  font-family: var(--wm-serif); font-size: 15px; line-height: 1.6;
-  color: var(--wm-ink2); margin: 0 0 12px; text-align: justify; hyphens: auto;
+  font-family: var(--wm-serif); font-size: 14px; line-height: 1.42;
+  color: var(--wm-ink); margin: 0 0 9px; text-align: justify; hyphens: auto;
+}
+.wm-columns h3 {
+  font-family: var(--wm-serif); font-size: 15px; font-weight: 700; color: var(--wm-spot);
+  margin: 14px 0 5px; line-height: 1.1; break-after: avoid;
 }
 .wm-columns p.wm-lede::first-letter {
-  float: left; font-size: 54px; line-height: .82; padding: 5px 8px 0 0;
+  float: left; font-size: 46px; line-height: .78; padding: 4px 7px 0 0;
   font-weight: 700; color: var(--wm-ink);
 }
 .wm-columns p.wm-standout {
@@ -220,18 +248,35 @@ gradio-app, .gradio-container {
   font-style: italic; break-inside: avoid;
 }
 .wm-figure {
-  margin: 22px 0; padding: 14px 16px 12px; background: var(--wm-surface);
-  border-top: 3px solid var(--wm-ink); border-bottom: 1px solid var(--wm-border);
+  margin: 20px 0; padding: 12px 14px 10px; background: transparent;
+  border-top: 3px solid var(--wm-ink); border-bottom: 1px solid var(--wm-ink);
 }
 .wm-figure-body { overflow-x: auto; }
 .wm-figure figcaption {
-  font-family: var(--wm-serif); font-size: 12.5px; line-height: 1.5;
-  color: var(--wm-ink2); margin-top: 8px; padding-top: 8px;
-  border-top: 1px solid var(--wm-grid); max-width: 90ch;
+  font-family: var(--wm-serif); font-size: 12px; line-height: 1.4; font-style: italic;
+  color: var(--wm-ink2); margin-top: 8px; padding-top: 7px;
+  border-top: 1px solid var(--wm-axis); max-width: 95ch;
 }
+.wm-figure figcaption::after { content: " ▲"; color: var(--wm-ink); font-style: normal; }
 .wm-figure figcaption b { color: var(--wm-ink); font-variant: small-caps; letter-spacing: .04em; }
 .wm-section-rule {
-  margin: 30px 0 0; border-top: 3px double var(--wm-ink); padding-top: 8px;
-  font-size: 10px; text-transform: uppercase; letter-spacing: .16em; color: var(--wm-muted);
+  margin: 28px 0 0; border-top: 3px double var(--wm-ink); padding-top: 7px;
+  font-size: 10px; text-transform: uppercase; letter-spacing: .2em;
+  color: var(--wm-ink); font-weight: 700; text-align: center; font-family: var(--wm-sans);
 }
-.wmv .wm-g0{background:#93adc3;}.wmv .wm-g1{background:#abbdcb;}.wmv .wm-g2{background:#c4ced2;}.wmv .wm-g3{background:#dcdeda;}.wmv .wm-g4{background:#f5efe2;}.wmv .wm-g5{background:#ebd9cc;}.wmv .wm-g6{background:#e1c2b6;}.wmv .wm-g7{background:#d8aca0;}.wmv .wm-g8{background:#ce958a;}@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .wmv .wm-g0{background:#33516d;}:root:where(:not([data-theme="light"])) .wmv .wm-g1{background:#2e4358;}:root:where(:not([data-theme="light"])) .wmv .wm-g2{background:#283642;}:root:where(:not([data-theme="light"])) .wmv .wm-g3{background:#22282d;}:root:where(:not([data-theme="light"])) .wmv .wm-g4{background:#1c1a17;}:root:where(:not([data-theme="light"])) .wmv .wm-g5{background:#32221d;}:root:where(:not([data-theme="light"])) .wmv .wm-g6{background:#472a24;}:root:where(:not([data-theme="light"])) .wmv .wm-g7{background:#5d322a;}:root:where(:not([data-theme="light"])) .wmv .wm-g8{background:#733b31;}}.dark .wmv .wm-g0{background:#33516d;}.dark .wmv .wm-g1{background:#2e4358;}.dark .wmv .wm-g2{background:#283642;}.dark .wmv .wm-g3{background:#22282d;}.dark .wmv .wm-g4{background:#1c1a17;}.dark .wmv .wm-g5{background:#32221d;}.dark .wmv .wm-g6{background:#472a24;}.dark .wmv .wm-g7{background:#5d322a;}.dark .wmv .wm-g8{background:#733b31;}:root[data-theme="dark"] .wmv .wm-g0{background:#33516d;}:root[data-theme="dark"] .wmv .wm-g1{background:#2e4358;}:root[data-theme="dark"] .wmv .wm-g2{background:#283642;}:root[data-theme="dark"] .wmv .wm-g3{background:#22282d;}:root[data-theme="dark"] .wmv .wm-g4{background:#1c1a17;}:root[data-theme="dark"] .wmv .wm-g5{background:#32221d;}:root[data-theme="dark"] .wmv .wm-g6{background:#472a24;}:root[data-theme="dark"] .wmv .wm-g7{background:#5d322a;}:root[data-theme="dark"] .wmv .wm-g8{background:#733b31;}
+/* A story set from the model's own output. */
+.wm-story { border-top: 2px solid var(--wm-ink); padding-top: 10px; }
+.wm-story h3 {
+  font-family: var(--wm-serif); font-size: clamp(19px, 2.4vw, 26px); font-weight: 700;
+  color: var(--wm-ink); line-height: 1.02; letter-spacing: -0.022em; margin: 0 0 6px;
+}
+.wm-story .wm-storyline {
+  font-size: 9.5px; text-transform: uppercase; letter-spacing: .14em;
+  color: var(--wm-ink2); font-family: var(--wm-sans);
+  border-bottom: 1px solid var(--wm-ink); padding-bottom: 5px; margin-bottom: 9px;
+}
+.wm-story .wm-stream {
+  columns: 2 210px; column-gap: 22px; column-rule: 1px solid var(--wm-axis);
+  font-size: 13.5px; line-height: 1.5; text-align: justify; hyphens: auto;
+}
+.wmv .wm-g0{background:#8ea5b0;}.wmv .wm-g1{background:#a5b3b4;}.wmv .wm-g2{background:#bdc2b8;}.wmv .wm-g3{background:#d4d1bc;}.wmv .wm-g4{background:#ece0c0;}.wmv .wm-g5{background:#e3cbae;}.wmv .wm-g6{background:#dbb79c;}.wmv .wm-g7{background:#d2a289;}.wmv .wm-g8{background:#c98d77;}@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .wmv .wm-g0{background:#33506b;}:root:where(:not([data-theme="light"])) .wmv .wm-g1{background:#2d4255;}:root:where(:not([data-theme="light"])) .wmv .wm-g2{background:#27343f;}:root:where(:not([data-theme="light"])) .wmv .wm-g3{background:#212629;}:root:where(:not([data-theme="light"])) .wmv .wm-g4{background:#1b1813;}:root:where(:not([data-theme="light"])) .wmv .wm-g5{background:#31201a;}:root:where(:not([data-theme="light"])) .wmv .wm-g6{background:#472921;}:root:where(:not([data-theme="light"])) .wmv .wm-g7{background:#5d3128;}:root:where(:not([data-theme="light"])) .wmv .wm-g8{background:#723a2f;}}.dark .wmv .wm-g0{background:#33506b;}.dark .wmv .wm-g1{background:#2d4255;}.dark .wmv .wm-g2{background:#27343f;}.dark .wmv .wm-g3{background:#212629;}.dark .wmv .wm-g4{background:#1b1813;}.dark .wmv .wm-g5{background:#31201a;}.dark .wmv .wm-g6{background:#472921;}.dark .wmv .wm-g7{background:#5d3128;}.dark .wmv .wm-g8{background:#723a2f;}:root[data-theme="dark"] .wmv .wm-g0{background:#33506b;}:root[data-theme="dark"] .wmv .wm-g1{background:#2d4255;}:root[data-theme="dark"] .wmv .wm-g2{background:#27343f;}:root[data-theme="dark"] .wmv .wm-g3{background:#212629;}:root[data-theme="dark"] .wmv .wm-g4{background:#1b1813;}:root[data-theme="dark"] .wmv .wm-g5{background:#31201a;}:root[data-theme="dark"] .wmv .wm-g6{background:#472921;}:root[data-theme="dark"] .wmv .wm-g7{background:#5d3128;}:root[data-theme="dark"] .wmv .wm-g8{background:#723a2f;}

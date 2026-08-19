@@ -1,103 +1,50 @@
 <article class="wm-article">
-  <div class="wm-kicker">Provenance &middot; Machine-detectable text</div>
   <h2 class="wm-headline">The Signature Hidden in a Coin Toss</h2>
   <p class="wm-deck">
-    Claude&rsquo;s output now carries a watermark that survives copy-and-paste,
-    leaves the prose untouched, and identifies no one. Here is how it works
-    &mdash; and where it stops working.
+    Claude&rsquo;s text now carries a watermark. It survives copy-and-paste, leaves
+    the prose untouched, and identifies nobody.
   </p>
-  <div class="wm-byline">
-    <span>By the Simulation Desk</span>
-    <span>Running on your own machine</span>
-  </div>
+  <div class="wm-byline"><b>By the Simulation Desk</b> &nbsp;&middot;&nbsp; Typeset from live output</div>
 
   <div class="wm-columns">
     <p class="wm-lede">
-      Anthropic has begun embedding a machine-detectable watermark in Claude&rsquo;s
-      text, Claude Code included. It is not metadata, and it is not a trick of
-      hidden Unicode characters that a careful editor could strip out. The mark
-      lives in the statistical fingerprint of the token sequence itself, using a
-      variant of Google DeepMind&rsquo;s <em>SynthID-Text</em> known as
-      <em>tournament sampling</em>.
+      A language model rarely has one right next word. It has dozens of
+      near-equally good ones, and that freedom is the hiding place.
     </p>
     <p>
-      The idea rests on a fact about language models that is easy to overlook: at
-      almost every step, the model does not have one right next word. It has
-      dozens of near-equally good ones. Asked to continue &ldquo;the lighthouse
-      keeper had not spoken to another person in&rdquo;, it will happily accept
-      <em>months</em>, <em>years</em>, <em>weeks</em>, <em>days</em>. That
-      freedom is ordinarily wasted. Tournament sampling spends it.
+      A secret key is turned into a coin. For every candidate word the key, plus
+      the handful of words just before it, produces a single bit &mdash; a
+      <em>g-value</em>. Nobody without the key can predict it. Anybody with the key
+      can recompute it from the finished text.
     </p>
+    <h3>The tournament</h3>
     <p>
-      A secret key is turned into a coin. For any candidate word, the key and the
-      handful of words just before it are fed through a one-way function that
-      returns a single bit &mdash; a <em>g-value</em>. Nobody without the key can
-      predict that bit; it is indistinguishable from a fair coin. But anybody
-      <em>with</em> the key can recompute it from the finished text alone, which
-      is the whole point.
+      Instead of drawing one word, the model draws several and runs them through a
+      knockout bracket refereed by those coins: heads beats tails, and a tie is
+      settled honestly. The survivor is printed. Every contestant was already
+      plausible, so the sentence reads as it always would have.
     </p>
+    <h3>Reading it back</h3>
     <p>
-      Generation then holds a tournament. Rather than drawing one word, the model
-      draws several from its own distribution and runs them through a knockout
-      bracket. Each round is refereed by one of those coins: a word whose bit came
-      up 1 beats a word whose bit came up 0, and when both sides match, an honest
-      coin settles it. The survivor is the word that gets written.
+      A detector recomputes every g-value and takes the average. Unmarked text sits
+      at 0.500, because fair coins do. Marked text sits above it, and the p-value is
+      simply the chance that honest coins drifted this far.
     </p>
+    <h3>Where it fails</h3>
     <p>
-      Nothing about the model&rsquo;s beliefs has been altered. Every contestant
-      in the bracket was already a plausible continuation, so the sentence reads
-      exactly as it would have. What has changed is invisible at the level of any
-      single word: across a few hundred of them, the g-values now lean, very
-      slightly, toward 1.
+      Its currency is entropy. Where the model is certain what comes next, every slot
+      in the bracket holds the same word, every match ties, and nothing is left
+      behind &mdash; so terse or rote passages carry little mark. Nor is it a lock:
+      evidence that accrues one word at a time also erodes one word at a time.
     </p>
   </div>
 
   <figure class="wm-figure">
     <div class="wm-figure-body" id="diagram"></div>
     <figcaption>
-      <b>Fig.&nbsp;1</b> &mdash; One token, end to end. The model proposes a
-      distribution and 2<sup>M</sup> candidates are drawn from it; the key
-      referees a knockout bracket between them; the survivor is emitted, carrying
-      its g-values with it. Detection, below, needs nothing but the finished text
-      and the same key.
+      <b>Fig.&nbsp;1</b> &mdash; One word, start to finish. The model proposes;
+      the key referees; the survivor carries the mark. Detection, at the foot of the
+      plate, needs nothing but the finished text and the same key.
     </figcaption>
   </figure>
-
-  <div class="wm-columns">
-    <p>
-      Detection is arithmetic, not search. A detector walks the text, recomputes
-      every g-value, and takes the average. Text written without the key sits at
-      0.500, because fair coins do that. Watermarked text sits above it, and the
-      p-value is simply the chance that honest coins would have drifted this far.
-      A few paragraphs are usually enough to push that chance below one in a
-      million.
-    </p>
-    <p>
-      The limits matter as much as the mechanism. The mark carries
-      <strong>no identifier</strong> &mdash; not a user, not an organisation, not
-      a conversation. It answers exactly one question: did this key write this
-      text? Score the same passage under a different key and the signal vanishes
-      into noise.
-    </p>
-    <p>
-      Its real currency is <strong>entropy</strong>. Where the model is certain
-      what comes next, every slot in the bracket holds the same word, every match
-      is a tie, and the coin flips leave nothing behind. Short replies, rote
-      factual passages and boilerplate code are therefore weakly marked or not
-      marked at all &mdash; a limitation, not a bug, and one you can watch
-      directly by dragging the temperature down in the panel below.
-    </p>
-    <p>
-      Nor is it a lock. Because the evidence accumulates one token at a time, it
-      also erodes one token at a time: light editing survives detection, and a
-      genuine rewrite destroys it. That is the honest description of what a text
-      watermark is &mdash; a provenance signal, offered at a confidence you can
-      compute, rather than a proof.
-    </p>
-    <p class="wm-standout">
-      Everything below is live. A real language model runs in this browser, the
-      brackets shown are the brackets that produced the text, and the p-values
-      come from the same arithmetic a production detector would use.
-    </p>
-  </div>
 </article>

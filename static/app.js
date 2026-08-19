@@ -225,12 +225,23 @@ async function generate() {
       small biases. Each token nudges the running z-score; the watermarked line walks
       out of the band a keyless text stays inside.</div></div>`;
 
-    $("streams").innerHTML = `<div class="wm-grid2">
-      <div class="wm-card"><div class="wm-eyebrow">Watermarked</div>
-        ${viz.tokenStream(wmPieces, rWm.perToken, cfg.depth)}</div>
-      <div class="wm-card"><div class="wm-eyebrow">Control</div>
-        ${viz.tokenStream(plPieces, rPl.perToken, cfg.depth)}</div>
-    </div>${viz.streamLegend()}`;
+    const model = $("model").value.split("/")[1];
+    $("streams").innerHTML = `
+      <div class="wm-section-rule" style="margin-bottom:14px">Printed as filed &mdash; the machine's own words</div>
+      <div class="wm-grid2">
+        <div class="wm-story">
+          <h3>Under the Key</h3>
+          <div class="wm-storyline">By ${viz.esc(model)} &middot; tournament sampling &middot; key ${cfg.key}
+            &middot; mean g ${rWm.score.toFixed(3)}</div>
+          ${viz.tokenStream(wmPieces, rWm.perToken, cfg.depth)}
+        </div>
+        <div class="wm-story">
+          <h3>The Same Model, Unmarked</h3>
+          <div class="wm-storyline">By ${viz.esc(model)} &middot; ordinary sampling
+            &middot; no key &middot; mean g ${rPl.score.toFixed(3)}</div>
+          ${viz.tokenStream(plPieces, rPl.perToken, cfg.depth)}
+        </div>
+      </div>${viz.streamLegend()}`;
 
     $("entropy").innerHTML = viz.entropyChart(wm.entropy)
       + `<div class="wm-note">Entropy is the watermark's raw material. Where the model
@@ -349,6 +360,14 @@ function robustness() {
 /* --------------------------------------------------------------- boot */
 
 async function boot() {
+  // Listeners first: the fetches below are slow enough that an eager click
+  // would otherwise land on a button nothing is listening to.
+  wireTabs(); wireRanges(); showBracket();
+  $("go").addEventListener("click", generate);
+  $("scoreGo").addEventListener("click", scoreText);
+  $("robustGo").addEventListener("click", robustness);
+  $("stepIdx").addEventListener("input", showBracket);
+
   $("article").innerHTML = await (await fetch("static/article.html")).text();
   $("diagram").innerHTML = viz.mechanismDiagram();
   document.querySelector('[data-panel="about"]').innerHTML =
@@ -361,11 +380,6 @@ async function boot() {
     if (b) $("prompt").value = EXAMPLES[+b.dataset.ex];
   });
 
-  wireTabs(); wireRanges(); showBracket();
-  $("go").addEventListener("click", generate);
-  $("scoreGo").addEventListener("click", scoreText);
-  $("robustGo").addEventListener("click", robustness);
-  $("stepIdx").addEventListener("input", showBracket);
 }
 
 boot();

@@ -3,11 +3,14 @@
 
 * { box-sizing: border-box; }
 body {
-  margin: 0; padding: 0 20px 64px;
+  margin: 0; padding: clamp(8px, 2.2vw, 34px) clamp(8px, 2.2vw, 30px) 56px;
   background: var(--wm-plane); color: var(--wm-ink);
   font-family: var(--wm-sans);
 }
-.wm-sheet { max-width: 1120px; margin: 0 auto; padding-top: 22px; }
+.wm-sheet {
+  max-width: 1160px; margin: 0 auto;
+  padding: 26px clamp(16px, 3.4vw, 44px) 48px;
+}
 
 .wm-tabs {
   display: flex; gap: 26px; flex-wrap: wrap; margin: 26px 0 18px;
@@ -34,10 +37,11 @@ label.wm-field > span {
 }
 label.wm-field .wm-hint { text-transform: none; letter-spacing: 0; font-size: 11px; }
 textarea, input[type="text"], input[type="number"], select {
-  width: 100%; padding: 10px 12px; border-radius: 2px;
-  border: 1px solid var(--wm-border); background: var(--wm-surface);
+  width: 100%; padding: 9px 11px; border-radius: 0;
+  border: 1px solid var(--wm-ink); background: rgba(255,255,255,.14);
   color: var(--wm-ink); font-family: var(--wm-serif); font-size: 15px;
 }
+textarea:focus, input:focus, select:focus { outline: 2px solid var(--wm-spot); outline-offset: 1px; }
 textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
 input[type="range"] { width: 100%; accent-color: var(--wm-s1); }
 .wm-range-val { font-variant-numeric: tabular-nums; color: var(--wm-ink2); font-family: var(--wm-sans); }
@@ -45,14 +49,14 @@ input[type="range"] { width: 100%; accent-color: var(--wm-s1); }
 button.wm-btn {
   display: inline-block; width: 100%; padding: 12px 18px; cursor: pointer;
   background: var(--wm-ink); color: var(--wm-surface); border: 1px solid var(--wm-ink);
-  border-radius: 2px; font-family: var(--wm-sans); font-size: 12px; font-weight: 650;
+  border-radius: 0; font-family: var(--wm-sans); font-size: 12px; font-weight: 650;
   text-transform: uppercase; letter-spacing: .13em;
 }
 button.wm-btn:hover:not(:disabled) { background: var(--wm-ink2); border-color: var(--wm-ink2); }
 button.wm-btn:disabled { opacity: .5; cursor: progress; }
 button.wm-chip {
-  background: var(--wm-surface); color: var(--wm-ink2); border: 1px solid var(--wm-border);
-  border-radius: 2px; padding: 6px 10px; cursor: pointer; font-size: 12.5px;
+  background: transparent; color: var(--wm-ink2); border: 1px solid var(--wm-axis);
+  border-radius: 0; padding: 5px 9px; cursor: pointer; font-size: 12.5px;
   font-family: var(--wm-serif); text-align: left;
 }
 button.wm-chip:hover { border-color: var(--wm-ink); color: var(--wm-ink); }
