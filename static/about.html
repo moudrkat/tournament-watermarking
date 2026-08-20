@@ -34,6 +34,37 @@
   cannot tell you whether a text came from Claude.
 </p>
 
+<h2>What is actually known about Claude's watermark</h2>
+<p>
+  Anthropic <strong>confirms the scheme</strong>: Claude's watermark is
+  &ldquo;a version of the SynthID-Text approach published by Google DeepMind in a
+  <em>Nature</em> paper in 2024&rdquo; <a href="#ref2">[2]</a>. So the algorithm on
+  this page is the right algorithm.
+</p>
+<p>
+  Anthropic <strong>discloses no parameters</strong>. Not the tournament depth, not
+  the context window, nothing about key handling. Nobody outside Anthropic knows
+  those numbers, and this page does not claim to. What it does claim is that the
+  mechanism &mdash; keyed coins, a knockout among candidates, an averaged score
+  &mdash; is the published one.
+</p>
+<p>
+  The limitations Anthropic states are the ones you can watch fail here:
+  detection &ldquo;doesn't work well on small samples&rdquo;; watermarking is
+  &ldquo;sparser on factual passages where there are fewer choices&rdquo;; code
+  carries &ldquo;generally less watermarking&rdquo;; and while &ldquo;light editing
+  probably won't remove the watermark completely, a complete rewrite where every
+  word is replaced will&rdquo; <a href="#ref2">[2]</a>. Every one of those follows
+  from entropy and length, and every one is reproducible on this page.
+</p>
+<p>
+  They also state plainly that &ldquo;there's nothing in the watermark, or its key,
+  that would allow anyone to recover any information about the user, their
+  organization, or their chats with Claude&rdquo; <a href="#ref2">[2]</a> &mdash;
+  which the mechanism bears out: the key is a seed for coins, and carries no
+  payload. A detection API is promised but not yet shipped.
+</p>
+
 <h2>Fidelity to the published scheme</h2>
 <p>
   Checked line by line against Dathathri et al. (2024) and the reference
@@ -55,13 +86,18 @@
 </table>
 <p>Where this deliberately differs, and what it costs:</p>
 <ul>
-  <li><strong>Depth.</strong> This page uses m = 3, so eight candidates and three
-    coins per word &mdash; because eight is what you can draw as a bracket and
-    follow by eye. Production uses far more (the reference config ships nine keys,
-    one per layer; the published evaluations go to thirty) through a formulation
-    over the whole vocabulary that never materialises 2<sup>m</sup> draws. More
-    layers means more evidence per word, so real deployments need less text than
-    this page does for the same confidence. The mechanism is identical.</li>
+  <li><strong>Depth.</strong> This page uses m = 3: eight candidates, three coins
+    per word. The reference config ships nine keys, one per layer, and the published
+    evaluations go to thirty, reached through a formulation over the whole vocabulary
+    that never materialises 2<sup>m</sup> draws. Depth is a parameter of the same
+    algorithm, not a different one &mdash; the g-values, the knockout and the
+    detector are identical at any m. What it costs is text: evidence grows as
+    &radic;m, so at m = 3 you need about three times as many words as m = 9 for the
+    same confidence. What it buys is that the bracket you see is the whole bracket.
+    At m = 9 the printed word is the survivor of 512 candidates over nine rounds;
+    no drawing of that is followable, and any partial drawing would show a winner
+    that is not the word that got printed. Three rounds fit on a page and can be
+    counted by eye.</li>
   <li><strong>Key derivation.</strong> The reference takes a list of keys, one per
     layer. This derives the layers from a single master key by mixing in the layer
     index &mdash; equivalent in effect, one number to type.</li>
@@ -125,8 +161,23 @@
   </tbody>
 </table>
 <p>
-  Deeper brackets buy evidence too, because each layer contributes its own g-value: at
-  temperature 1.0, M = 1 gives z = +5.2 and M = 4 gives z = +9.7.
+  Depth behaves the same way, and for the same reason &mdash; every layer adds one
+  more coin per word. Measured on 200 tokens at a fixed bias:
+</p>
+<table>
+  <thead><tr><th>depth m</th><th>coins</th><th>z</th><th>p</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>200</td><td>+6.22</td><td>2e-10</td></tr>
+    <tr><td>2</td><td>400</td><td>+9.20</td><td>6e-21</td></tr>
+    <tr><td>3</td><td>600</td><td>+11.27</td><td>1e-30</td></tr>
+    <tr><td>4</td><td>800</td><td>+12.80</td><td>6e-39</td></tr>
+    <tr><td>6</td><td>1200</td><td>+15.70</td><td>1e-57</td></tr>
+    <tr><td>8</td><td>1600</td><td>+18.40</td><td>2e-78</td></tr>
+  </tbody>
+</table>
+<p>
+  The ratio between m = 1 and m = 8 is 2.96, against &radic;8 = 2.83 &mdash; evidence
+  grows as the square root of the coin count, exactly as the arithmetic says.
 </p>
 
 <h2>Implementation</h2>

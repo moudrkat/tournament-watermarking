@@ -60,6 +60,15 @@
         <div class="wm-press-caption" id="plateCaption">
           Eight words the model would accept. The key flips a coin for each.
         </div>
+        <div class="wm-press-caption wm-depth-note">
+          <b>A deliberately shallow bracket.</b> Three rounds, eight candidates, three
+          coins per word &mdash; small enough to draw and to count by eye. The reference
+          implementation ships nine layers <a href="#ref4">[4]</a> and the published
+          evaluations run to thirty <a href="#ref5">[5]</a>. Depth is a parameter of the
+          same algorithm, so nothing here is different in kind; it just means this page
+          needs roughly three times as much text as a nine-layer setup to reach the same
+          certainty. Anthropic discloses no depth at all <a href="#ref2">[2]</a>.
+        </div>
       </div>
       <div>
         <div class="wm-eyebrow">Evidence, accumulating</div>
@@ -223,6 +232,77 @@
 
   <!-- --------------------------------------------------------- about -->
   <section class="wm-panel wm-prose" data-panel="about" hidden></section>
+
+  <div class="wm-maths">
+    <b>The arithmetic in full</b>
+    <dl>
+      <div>
+        <dt><i>g</i><sub>&#8467;</sub>(<i>x<sub>t</sub></i>) = <i>f</i>&#8202;(<i>k</i>, <i>x</i><sub><i>t&minus;H</i></sub>&hellip;<i>x</i><sub><i>t&minus;</i>1</sub>, <i>x<sub>t</sub></i>, &#8467;) &#8712; {0,&#8202;1}</dt>
+        <dd>One coin. It falls out of the key, the H words before this one, the word
+          itself, and which round it is. Without <i>k</i> it is unpredictable; with
+          <i>k</i> anyone can recompute it from the finished text.</dd>
+      </div>
+      <div>
+        <dt><i>ḡ</i> = <span class="frac"><span>1</span><span><i>Nm</i></span></span>
+          &#8721;<sub><i>t</i></sub> &#8721;<sub>&#8467;</sub> <i>g</i><sub>&#8467;</sub>(<i>x<sub>t</sub></i>)</dt>
+        <dd>The average of every coin in the text: <i>N</i> words, <i>m</i> coins each.
+          This single number is the entire watermark.</dd>
+      </div>
+      <div>
+        <dt>E[<i>ḡ</i>] = <span class="frac"><span>1</span><span>2</span></span>
+          &nbsp;<span class="gloss">when the key never touched the text</span></dt>
+        <dd>Fair coins have no opinion. Anything written without <i>k</i> &mdash; by a
+          person, by a model, by this same model unkeyed &mdash; sits here.</dd>
+      </div>
+      <div>
+        <dt><i>z</i> = <span class="frac"><span><i>S</i> &minus; <i>Nm</i>/2</span><span>&radic;(<i>Nm</i>/4)</span></span></dt>
+        <dd>How far the count of heads <i>S</i> has drifted from fair, measured in
+          standard deviations. This is the line that climbs on the chart.</dd>
+      </div>
+      <div>
+        <dt><i>p</i> = P[&#8202;Binom(<i>Nm</i>, &#189;) &#8805; <i>S</i>&#8202;]</dt>
+        <dd>The chance that honest coins would have drifted this far. Computed exactly,
+          not approximated.</dd>
+      </div>
+      <div>
+        <dt><i>z</i> &prop; &radic;(<i>Nm</i>)</dt>
+        <dd>Why length and depth both matter, and why neither is free: four times the
+          text, or four times the coins per word, buys twice the certainty.</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="wm-refs">
+    <b>References</b>
+    <ol>
+      <li id="ref1">S.&nbsp;Dathathri, A.&nbsp;See, S.&nbsp;Ghaisas, P.-S.&nbsp;Huang, R.&nbsp;McAdam,
+        J.&nbsp;Welbl <i>et&nbsp;al.</i>,
+        <a href="https://www.nature.com/articles/s41586-024-08025-4">&ldquo;Scalable watermarking
+        for identifying large language model outputs&rdquo;</a>,
+        <i>Nature</i> <b>634</b>, 818&ndash;823 (2024). doi:10.1038/s41586-024-08025-4.
+        <span>The scheme implemented here.</span></li>
+      <li id="ref2">Anthropic,
+        <a href="https://www.anthropic.com/news/claude-text-watermark">&ldquo;How Claude&rsquo;s text
+        watermarking works&rdquo;</a> (12&nbsp;August&nbsp;2026).
+        <span>States that Claude&rsquo;s watermark is a version of SynthID-Text, and discloses
+        no parameters.</span></li>
+      <li id="ref3">Google&nbsp;DeepMind,
+        <a href="https://deepmind.google/science/synthid/ai-generated-text/">SynthID &mdash;
+        AI-generated text</a>, and the
+        <a href="https://ai.google.dev/responsible/docs/safeguards/synthid">Responsible GenAI
+        Toolkit</a>. <span>The originating lab&rsquo;s own account, and the open-sourced tooling.</span></li>
+      <li id="ref4"><a href="https://huggingface.co/docs/transformers/en/internal/generation_utils"><code>SynthIDTextWatermarkLogitsProcessor</code></a>,
+        Hugging&nbsp;Face <code>transformers</code>.
+        <span>The reference implementation. Its <code>keys</code> (one per layer) and
+        <code>ngram_len</code> are what the parameters here were checked against.</span></li>
+      <li id="ref5"><a href="https://arxiv.org/html/2603.03410v2">&ldquo;On Google&rsquo;s SynthID-Text
+        watermarking system: theoretical analysis and empirical validation&rdquo;</a>.
+        <span>An independent restatement of the algorithm and the mean-score detector.</span></li>
+      <li id="ref6"><a href="https://www.root.cz/zpravicky/watermarking-u-claude-code-je-tu/">Root.cz,
+        &ldquo;Watermarking u Claude Code je tu&rdquo;</a>.
+        <span>The report that prompted this page.</span></li>
+    </ol>
+  </div>
 
   <div class="wm-colophon-note">
     <b>On the key.</b> A key is simply a secret number, and it is the seed for every

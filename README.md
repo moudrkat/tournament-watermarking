@@ -162,12 +162,16 @@ context masking; and an n-gram length of 5 (H = 4 plus the candidate).
 
 Deliberate differences:
 
-- **Depth.** Here `m = 3` — eight candidates, three coins per word — because eight
-  is what can be drawn as a bracket and followed by eye. Production uses far more
-  (the reference config ships nine keys, one per layer; published evaluations go to
-  thirty) via a formulation over the whole vocabulary that never materialises `2^m`
-  draws. More layers means more evidence per word, so real deployments need less
-  text than this page for equal confidence. The mechanism is identical.
+- **Depth.** Here `m = 3`: eight candidates, three coins per word. The reference
+  config ships nine keys and published evaluations go to thirty, reached through a
+  formulation over the whole vocabulary that never materialises `2^m` draws. Depth
+  is a parameter of the same algorithm — g-values, knockout and detector are
+  identical at any `m`. The cost is text: evidence grows as `√m`, so `m = 3` needs
+  about three times as many words as `m = 9` for equal confidence (measured: z rises
+  from +6.22 at m=1 to +18.40 at m=8 on the same 200 tokens, a ratio of 2.96 against
+  √8 = 2.83). The gain is that the drawn bracket is the *whole* bracket: at `m = 9`
+  the printed word survives 512 candidates over nine rounds, and any partial drawing
+  would show a winner that is not the word that got printed.
 - **Key derivation.** The reference takes one key per layer; this derives layers
   from a single master key by mixing in the layer index. Equivalent in effect.
 - **The tail.** The paper uses the CLT normal approximation; this computes the
