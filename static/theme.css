@@ -569,6 +569,19 @@ body, gradio-app, .gradio-container {
 .wmv .wm-figure--live { margin: 20px 0 24px; }
 .wmv .wm-figure--live .wm-figure-body { transition: opacity .2s; }
 
+/* --- the standing note that keeps the claim honest -------------------- */
+.wmv .wm-ednote {
+  display: block; border-left: 3px solid var(--wm-mark);
+  padding: 7px 0 7px 12px; margin: 0 0 12px;
+  font-family: var(--wm-serif); font-size: 12.8px; line-height: 1.45;
+  color: var(--wm-ink2); max-width: 82ch;
+}
+.wmv .wm-ednote b {
+  display: inline; font-family: var(--wm-sans); font-size: 9.5px; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--wm-mark);
+  margin-right: 8px;
+}
+
 /* --- the loader: coins turning while the recording arrives ------------ */
 .wm-loading {
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;

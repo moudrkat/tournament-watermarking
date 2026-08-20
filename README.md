@@ -150,11 +150,41 @@ app.py                Gradio UI
 tests/                Python suite + the JS/Python cross-check
 ```
 
+## Fidelity to the published scheme
+
+Checked against Dathathri et al. (2024) and the reference
+`SynthIDTextWatermarkLogitsProcessor` in `transformers`. Matching: the g-value
+seeded by `h(x_{t-H}…x_{t-1}, k)`; g ~ Bernoulli(0.5) under the null; `2^m`
+candidates drawn i.i.d. from the model with repeats; each match taking the higher
+`g_ℓ`; ties broken uniformly; the non-distortionary variant, leaving the model's
+distribution untouched; the mean-score detector `MS = 1/(Tm) ΣΣ g`; repeated
+context masking; and an n-gram length of 5 (H = 4 plus the candidate).
+
+Deliberate differences:
+
+- **Depth.** Here `m = 3` — eight candidates, three coins per word — because eight
+  is what can be drawn as a bracket and followed by eye. Production uses far more
+  (the reference config ships nine keys, one per layer; published evaluations go to
+  thirty) via a formulation over the whole vocabulary that never materialises `2^m`
+  draws. More layers means more evidence per word, so real deployments need less
+  text than this page for equal confidence. The mechanism is identical.
+- **Key derivation.** The reference takes one key per layer; this derives layers
+  from a single master key by mixing in the layer index. Equivalent in effect.
+- **The tail.** The paper uses the CLT normal approximation; this computes the
+  exact binomial tail, which is stricter.
+
 ## Sources
 
-- Root.cz — [Watermarking u Claude Code je tu](https://www.root.cz/zpravicky/watermarking-u-claude-code-je-tu/)
-- Dathathri et al., *Scalable watermarking for identifying large language model outputs*,
-  **Nature** 634 (2024) — the SynthID-Text paper this implements.
+- S. Dathathri, A. See, S. Ghaisas, P.-S. Huang, R. McAdam, J. Welbl et al.,
+  [*Scalable watermarking for identifying large language model outputs*](https://www.nature.com/articles/s41586-024-08025-4),
+  **Nature** **634**, 818–823 (2024). doi:10.1038/s41586-024-08025-4
+- [`SynthIDTextWatermarkLogitsProcessor`](https://huggingface.co/docs/transformers/en/internal/generation_utils),
+  the reference implementation in Hugging Face `transformers`
+- [On Google's SynthID-Text watermarking system: theoretical analysis and empirical
+  validation](https://arxiv.org/html/2603.03410v2) — an independent restatement of
+  the algorithm and detector
+- Root.cz — [*Watermarking u Claude Code je tu*](https://www.root.cz/zpravicky/watermarking-u-claude-code-je-tu/),
+  the report that prompted this
 
 ## Note
 

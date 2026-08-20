@@ -94,7 +94,8 @@
         <button class="wm-btn wm-btn--ghost" id="scoreMine">Score it &middot; no download</button>
         <button class="wm-btn wm-btn--ghost" id="writeMine">Let the press write it &middot; 85&nbsp;MB</button>
         <span class="wm-press-note" id="yoursNote">Scoring needs only the tokeniser, a couple of
-          megabytes. Your line will land flat &mdash; unless you paste something this key wrote.</span>
+          megabytes. Your line will land flat &mdash; and so will real Claude output, because this
+          scores against <em>our</em> key, not Anthropic&rsquo;s.</span>
       </div>
     </div>
 
@@ -223,8 +224,20 @@
   <!-- --------------------------------------------------------- about -->
   <section class="wm-panel wm-prose" data-panel="about" hidden></section>
 
+  <div class="wm-colophon-note">
+    <b>On the key.</b> A key is simply a secret number, and it is the seed for every
+    coin: the g-value of a word is a function of the key, the few words before it,
+    and the word itself. Change the key and every coin changes. Nothing is added to
+    the text &mdash; the bias is already in the word choices, and the key is what
+    lets you recompute the coins and measure it. It cannot be published, because
+    whoever holds it can strip or forge the mark as readily as read it.
+    Anthropic&rsquo;s key is secret; this page runs one of its own
+    (<span class="wm-mono">20260819</span>), so it demonstrates the mechanism and
+    detects nothing but itself.
+  </div>
   <div class="wm-colophon">
     <span>Set in the browser &middot; no server, no telemetry</span>
+    <span>Implements Dathathri et&nbsp;al., Nature 634 (2024)</span>
     <span>An independent educational reimplementation</span>
   </div>
 </div>
