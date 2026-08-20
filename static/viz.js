@@ -517,7 +517,7 @@ export function pressPlate(step, depth, width = 940) {
  * colours carry everywhere else on the page.
  */
 export class SparkChart {
-  constructor(el, series, { width = 330, height = 116, grow = 420 } = {}) {
+  constructor(el, series, { width = 430, height = 152, grow = 420 } = {}) {
     this.el = el;
     this.series = series.map((s) => ({ ...s, values: [] }));
     this.w = width; this.h = height; this.grow = grow;
@@ -526,23 +526,30 @@ export class SparkChart {
     this.svg = this.el.firstElementChild;
   }
 
+  /* A z-score means nothing to someone meeting this page for the first time.
+     The same number stated as odds needs no explanation at all, so the scale is
+     labelled by what the reading is worth: chance, one in a thousand, one in a
+     million. These are the z values at which those odds occur. */
+  static ODDS = [
+    [0,     "an even bet"],
+    [2.326, "1 in 100"],
+    [3.090, "1 in 1,000"],
+    [4.753, "1 in a million"],
+    [5.998, "1 in a billion"],
+  ];
+
   frame() {
     const lines = this.series.map((s, i) =>
       `<path class="pp-spark-line${s.dash ? " is-dashed" : ""}" data-s="${i}" style="stroke:${s.color}"/>`
-      + `<circle data-s="${i}" r="3" style="fill:${s.color}" opacity="0"/>`
-      + `<text class="pp-spark-lab" data-s="${i}" style="fill:${s.color}" opacity="0">${esc(s.label)}</text>`
+      + `<circle data-s="${i}" r="3.2" style="fill:${s.color}" opacity="0"/>`
     ).join("");
     return `<svg viewBox="0 0 ${this.w} ${this.h}" class="pp-spark" role="img"`
       + ` aria-label="evidence in standard deviations against the number of words set">`
-      + `<line class="pp-spark-axis" data-a="y"/><line class="pp-spark-axis" data-a="x"/>`
-      + `<line class="pp-spark-zero"/>`
-      + `<text class="pp-spark-tick" data-t="ymax"></text>`
-      + `<text class="pp-spark-tick" data-t="yzero">0</text>`
-      + `<text class="pp-spark-tick" data-t="ymin"></text>`
+      + `<rect class="pp-spark-frame"/>`
+      + `<g class="pp-spark-rules"></g>`
       + `<text class="pp-spark-tick" data-t="x0">0</text>`
       + `<text class="pp-spark-tick" data-t="xmax"></text>`
-      + `<text class="pp-spark-title" data-a="y">z &mdash; sd from fair</text>`
-      + `<text class="pp-spark-title" data-a="x">words set</text>`
+      + `<text class="pp-spark-title" data-a="x">words printed</text>`
       + `${lines}</svg>`;
   }
 
@@ -566,7 +573,7 @@ export class SparkChart {
     if (all.length < 2) return;
     const len = Math.max(...this.series.map((s) => s.values.length), 2);
     const hi = Math.max(3.4, ...all), lo = Math.min(-2.4, ...all);
-    const padL = 26, padR = 58, padT = 22, padB = 26;
+    const padL = 98, padR = 44, padT = 12, padB = 30;
     const px = (i) => padL + (i / Math.max(len - 1, 1)) * (this.w - padL - padR);
     const py = (v) => this.h - padB - ((v - lo) / (hi - lo)) * (this.h - padT - padB);
     const zeroY = py(0);
@@ -577,23 +584,38 @@ export class SparkChart {
       if (text !== undefined) e.textContent = text;
     };
 
-    set('.pp-spark-axis[data-a="y"]',
-        { x1: padL, x2: padL, y1: padT - 4, y2: this.h - padB });
-    set('.pp-spark-axis[data-a="x"]',
-        { x1: padL, x2: this.w - padR, y1: this.h - padB, y2: this.h - padB });
-    const zl = this.svg.querySelector(".pp-spark-zero");
-    zl.setAttribute("x1", padL); zl.setAttribute("x2", this.w - padR);
-    zl.setAttribute("y1", zeroY.toFixed(1)); zl.setAttribute("y2", zeroY.toFixed(1));
+    // a ruled frame, the way a printed chart is boxed
+    set(".pp-spark-frame", { x: padL, y: padT, width: this.w - padL - padR,
+                             height: this.h - padT - padB });
 
-    set('[data-t="ymax"]', { x: padL - 5, y: (py(hi) + 4).toFixed(1) }, hi.toFixed(0));
-    set('[data-t="yzero"]', { x: padL - 5, y: (zeroY + 3.5).toFixed(1) }, "0");
-    set('[data-t="ymin"]', { x: padL - 5, y: (py(lo) + 1).toFixed(1) }, lo.toFixed(0));
+    // one rule per odds level that falls inside the current range
+    const rules = this.svg.querySelector(".pp-spark-rules");
+    // Each rule is labelled twice: in odds on the left, which anyone can read,
+    // and as the z-score on the right, which is the number the statistics use.
+    // Skip any rule that would land on top of the one before it, so the scale
+    // stays readable however far the evidence has climbed.
+    let lastY = Infinity;
+    rules.innerHTML = SparkChart.ODDS
+      .filter(([z]) => z >= lo && z <= hi)
+      .filter(([z]) => {
+        const y = py(z);
+        if (Math.abs(y - lastY) < 13) return false;
+        lastY = y;
+        return true;
+      })
+      .map(([z, label]) => {
+        const y = py(z);
+        const zero = z === 0;
+        return `<line class="pp-spark-rule${zero ? " is-zero" : ""}" x1="${padL}" y1="${y.toFixed(1)}"`
+          + ` x2="${(this.w - padR).toFixed(1)}" y2="${y.toFixed(1)}"/>`
+          + `<text class="pp-spark-tick" x="${padL - 7}" y="${(y + 3.2).toFixed(1)}">${esc(label)}</text>`
+          + `<text class="pp-spark-tick is-right" x="${(this.w - padR + 7).toFixed(1)}"`
+          + ` y="${(y + 3.2).toFixed(1)}">${z.toFixed(2)}</text>`;
+      }).join("");
+
     set('[data-t="x0"]', { x: padL, y: this.h - padB + 12 }, "0");
     set('[data-t="xmax"]', { x: this.w - padR, y: this.h - padB + 12 }, String(len));
-    // A rotated title does not fit a chart this short; set it as a standing
-    // head above the axis instead.
-    set('.pp-spark-title[data-a="y"]', { x: 1, y: 9, transform: "" });
-    set('.pp-spark-title[data-a="x"]', { x: this.w - padR, y: this.h - 3 });
+    set('.pp-spark-title[data-a="x"]', { x: (padL + this.w - padR) / 2, y: this.h - 5 });
 
     const tips = [];
     this.series.forEach((s, i) => {
@@ -617,20 +639,9 @@ export class SparkChart {
       }
       this.svg.querySelector(`path[data-s="${i}"]`).setAttribute("d", path(xs, ys));
       const dot = this.svg.querySelector(`circle[data-s="${i}"]`);
-      const lab = this.svg.querySelector(`text[data-s="${i}"]`);
       if (tipX != null) {
         dot.setAttribute("cx", tipX.toFixed(1)); dot.setAttribute("cy", tipY.toFixed(1));
         dot.setAttribute("opacity", 1);
-        // Early on the runs sit on top of each other; nudge the labels apart so
-        // neither is unreadable at the moment the difference matters least.
-        let labY = tipY;
-        for (const prev of tips) {
-          if (Math.abs(labY - prev) < 11) labY = prev + (labY >= prev ? 11 : -11);
-        }
-        tips.push(labY);
-        lab.setAttribute("x", (tipX + 7).toFixed(1));
-        lab.setAttribute("y", (labY + 3.5).toFixed(1));
-        lab.setAttribute("opacity", 1);
       }
     });
   }

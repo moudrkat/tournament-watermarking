@@ -50,8 +50,8 @@
     <div class="wm-press-bar">
       <h3 id="pressTitle">The press is running</h3>
       <div class="wm-press-stat">word <b id="statWord">&mdash;</b></div>
-      <div class="wm-press-stat">mean g <b id="statG">&mdash;</b></div>
-      <div class="wm-press-stat">evidence <b id="statZ">&mdash;</b></div>
+      <div class="wm-press-stat">coins heads <b id="statG">&mdash;</b></div>
+      <div class="wm-press-stat">evidence <i>(z)</i> <b id="statZ">&mdash;</b></div>
     </div>
 
     <div class="wm-press-grid">
@@ -72,6 +72,11 @@
       </div>
       <div>
         <div class="wm-eyebrow">Evidence, accumulating</div>
+        <div id="sparkKey"></div>
+        <div class="wm-axis-heads">
+          <span>odds against chance</span>
+          <span>z-score</span>
+        </div>
         <div id="spark"></div>
         <div class="wm-press-caption" id="sparkCaption">
           Two runs of the same model on the same prompt. Only one was written

@@ -357,7 +357,8 @@ async function generate() {
     slider.value = "0";
     slider.dispatchEvent(new Event("input"));
     showBracket();
-    setStatus(`Done — ${wm.tokens.length} tokens, z = ${rWm.z.toFixed(2)}, p = ${rWm.pValue.toExponential(1)}.`, 1);
+    setStatus(`Done — ${wm.tokens.length} words. The keyed run's coins came up heads `
+      + `${(rWm.score * 100).toFixed(1)}% of the time. Odds against chance: ${oddsInWords(rWm.pValue)}.`, 1);
   } catch (err) {
     console.error(err);
     setStatus(`Something went wrong: ${err.message}`, 0);
@@ -463,6 +464,14 @@ function robustness() {
 
 /* --------------------------------------------------------------- boot */
 
+/** A probability said in words. "1 in 1" is not a sentence anyone should read. */
+function oddsInWords(prob) {
+  if (!(prob > 0)) return "less than 1 in 10 million billion";
+  if (prob > 0.2) return "about what chance does anyway";
+  const n = Math.round(1 / prob);
+  return `about 1 in ${n.toLocaleString("en")}`;
+}
+
 /* ------------------------------------------------------------ the primer */
 
 // The press is the thing that moves. The explanation beside it holds still, so
@@ -501,9 +510,13 @@ async function startPress() {
   printed.innerHTML = ""; printedPl.innerHTML = "";
   $("streamLegend").innerHTML = viz.streamLegend();
 
+  $("sparkKey").innerHTML = viz.legend([
+    ["written with the key", "var(--wm-mark)"],
+    ["written without it", "var(--wm-plain)"],
+  ]);
   spark = new viz.SparkChart($("spark"), [
-    { color: "var(--wm-mark)", label: "keyed" },
-    { color: "var(--wm-plain)", label: "unkeyed", dash: true },
+    { color: "var(--wm-mark)", label: "with the key" },
+    { color: "var(--wm-plain)", label: "without it", dash: true },
   ]);
 
   const ink = (el, piece, gFrac, depth) => {
@@ -541,7 +554,8 @@ async function startPress() {
       if (cumZ != null) {
         $("statZ").textContent = cumZ.toFixed(2);
         const scored = (i + 1) * d;
-        $("statG").textContent = (0.5 + cumZ / (2 * Math.sqrt(scored))).toFixed(3);
+        $("statG").textContent =
+          ((0.5 + cumZ / (2 * Math.sqrt(scored))) * 100).toFixed(1) + "%";
       }
       $("printedLine").innerHTML = `By ${rec.model} &middot; under key ${rec.cfg.key}`
         + `<a class="wm-ast" href="#onthekey" title="What a key is">&#10038;</a>`
@@ -560,12 +574,13 @@ async function startPress() {
     $("printedLinePl").textContent =
       `By ${rec.model} \u00b7 no key \u00b7 mean g ${rec.pl.score.toFixed(3)}`;
     $("sparkCaption").innerHTML = `Same model, same prompt, same number of words.
-      The keyed run ends at <b>z = ${rec.wm.z.toFixed(2)}</b>; the unkeyed one at
-      <b>${rec.pl.z.toFixed(2)}</b>, which is what chance looks like.`;
+      Only the key differs. For the page written under it, the words fell this way
+      by chance <b>${oddsInWords(rec.wm.p)}</b>. For the page written without it,
+      <b>${oddsInWords(rec.pl.p)}</b> &mdash; which is to say, nothing unusual happened.`;
     $("plateCaption").innerHTML = `Every word above went through that bracket.
       Over ${rec.wm.nTokens} of them the coins came up heads
-      ${(rec.wm.score * 100).toFixed(1)}% of the time, where chance says 50% \u2014
-      odds of about ${rec.wm.p.toExponential(0)} against.`;
+      <b>${(rec.wm.score * 100).toFixed(1)}%</b> of the time, where chance says 50%.
+      The odds of honest coins doing that: <b>${oddsInWords(rec.wm.p)}</b>.`;
   }
 }
 
@@ -599,9 +614,10 @@ async function scoreMine() {
 
     note.innerHTML = r.nScored < 24
       ? `Only ${r.nTokens} words could be scored \u2014 too few to say anything. Paste a paragraph.`
-      : `Your ${r.nTokens} words score <b>${r.score.toFixed(3)}</b>, z = <b>${r.z.toFixed(2)}</b>,
-         p = <b>${r.pValue < 1e-16 ? "&lt;1e-16" : r.pValue.toExponential(1)}</b> \u2014 ${
-           marked ? "this key wrote that." : "chance, exactly as expected for text this key never touched."}`;
+      : `Of your ${r.nTokens} words, the coins came up heads
+         <b>${(r.score * 100).toFixed(1)}%</b> of the time, where chance says 50%.
+         Odds of that happening by itself: <b>${oddsInWords(r.pValue)}</b> \u2014 ${
+           marked ? "this key wrote that." : "nothing unusual, exactly as expected for text this key never touched."}`;
   } catch (e) {
     console.error(e);
     note.textContent = `Could not score that: ${e.message}`;
