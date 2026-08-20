@@ -479,9 +479,9 @@ function oddsInWords(prob) {
 const STEPS = [
   ["The model offers many words",
    "Asked how long the keeper had not spoken, it will accept any of these. That freedom is the hiding place."],
-  ["A secret key flips a coin for each",
-   "One fair coin per candidate. Nobody without the key can predict which way it lands.",
-   true],   // carries the asterisk: this is where the key first appears
+  // {*} marks where the footnote marker goes: directly after the word itself
+  ["A secret key{*} flips a coin for each",
+   "One fair coin per candidate. Nobody without the key can predict which way it lands."],
   ["Heads beats tails",
    "The survivor is printed. Every candidate was already plausible, so the sentence reads as it always would have."],
   ["Average the coins",
@@ -491,9 +491,9 @@ const STEPS = [
 function renderPrimer() {
   $("primerPlate").innerHTML = viz.primerPlate();
   $("equation").innerHTML = viz.equation();
-  $("primerSteps").innerHTML = STEPS.map(([h, b, isKey], i) =>
-    `<li><b>${i + 1}. ${viz.esc(h)}${isKey
-      ? '<a class="wm-ast" href="#onthekey" title="What a key is">\u272E</a>' : ""}</b>`
+  const AST = '<a class="wm-ast" href="#onthekey" title="What a key is">\u2736</a>';
+  $("primerSteps").innerHTML = STEPS.map(([h, b], i) =>
+    `<li><b>${i + 1}. ${viz.esc(h).replace("{*}", AST)}</b>`
     + `<span>${viz.esc(b)}</span></li>`).join("");
 }
 
@@ -507,7 +507,10 @@ async function startPress() {
   const rec = await loadRecording();
   state.recording = rec;
   const printed = $("printed"), printedPl = $("printedPl");
-  printed.innerHTML = ""; printedPl.innerHTML = "";
+  // The words it was handed, before the words it chose. Set in grey so the
+  // reader can see where the prompt stops and the machine starts.
+  const given = `<span class="wm-given">${viz.esc(rec.prompt)}</span>`;
+  printed.innerHTML = given; printedPl.innerHTML = given;
   $("streamLegend").innerHTML = viz.streamLegend();
 
   $("sparkKey").innerHTML = viz.legend([
@@ -557,9 +560,9 @@ async function startPress() {
         $("statG").textContent =
           ((0.5 + cumZ / (2 * Math.sqrt(scored))) * 100).toFixed(1) + "%";
       }
-      $("printedLine").innerHTML = `By ${rec.model} &middot; under key ${rec.cfg.key}`
+      $("printedLine").innerHTML = `By ${rec.model} &middot; under key`
         + `<a class="wm-ast" href="#onthekey" title="What a key is">&#10038;</a>`
-        + ` &middot; ${i + 1} words`;
+        + ` ${rec.cfg.key} &middot; ${i + 1} words`;
       $("printedLinePl").textContent = `By ${rec.model} \u00b7 no key \u00b7 ${i + 1} words`;
     },
   });
@@ -568,11 +571,11 @@ async function startPress() {
   if (!press.stopped) {
     $("pressTitle").textContent = "The edition is set";
     $("printedLine").innerHTML =
-      `By ${rec.model} &middot; under key ${rec.cfg.key}`
+      `By ${rec.model} &middot; under key`
       + `<a class="wm-ast" href="#onthekey" title="What a key is">&#10038;</a>`
-      + ` &middot; mean g ${rec.wm.score.toFixed(3)}`;
+      + ` ${rec.cfg.key} &middot; coins heads ${(rec.wm.score * 100).toFixed(1)}%`;
     $("printedLinePl").textContent =
-      `By ${rec.model} \u00b7 no key \u00b7 mean g ${rec.pl.score.toFixed(3)}`;
+      `By ${rec.model} \u00b7 no key \u00b7 coins heads ${(rec.pl.score * 100).toFixed(1)}%`;
     $("sparkCaption").innerHTML = `Same model, same prompt, same number of words.
       Only the key differs. For the page written under it, the words fell this way
       by chance <b>${oddsInWords(rec.wm.p)}</b>. For the page written without it,

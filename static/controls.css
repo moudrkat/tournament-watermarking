@@ -181,8 +181,8 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 
 /* the asterisk that points at the explanation of the key */
 .wm-ast {
-  color: var(--wm-mark); text-decoration: none; font-size: .85em;
-  vertical-align: super; line-height: 0; padding: 0 1px 0 2px;
+  color: var(--wm-mark); text-decoration: none; font-size: .8em;
+  vertical-align: super; line-height: 0; padding: 0 0 0 1px;
 }
 .wm-ast:hover { text-decoration: underline; }
 #onthekey:target { outline: 2px solid var(--wm-mark); outline-offset: 2px; }
@@ -196,8 +196,8 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 
 /* the asterisk repeated at its destination, so the eye lands on it */
 .wm-ast-here {
-  color: var(--wm-mark); font-size: .7em; vertical-align: super;
-  line-height: 0; margin-left: 3px;
+  color: var(--wm-mark); font-size: .72em; vertical-align: super;
+  line-height: 0; margin-right: 4px;
 }
 #onthekey:target .wm-ast-here { animation: wm-ast-flash 1.4s ease-out 2; }
 @keyframes wm-ast-flash { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
@@ -228,4 +228,15 @@ a[href^="#ref"]:hover { text-decoration: underline; }
   display: flex; justify-content: space-between; margin: 2px 0 1px;
   font-family: var(--wm-sans); font-size: 8px; letter-spacing: .12em;
   text-transform: uppercase; color: var(--wm-muted);
+}
+
+/* the prompt, shown before what the model made of it */
+.wm-given {
+  color: var(--wm-muted); font-style: italic;
+  border-bottom: 1px dotted var(--wm-axis);
+}
+.wm-given::after { content: " \2192 "; font-style: normal; opacity: .7; }
+.wm-given-note {
+  font-family: var(--wm-sans); font-size: 9px; letter-spacing: .11em;
+  text-transform: uppercase; color: var(--wm-muted); margin: -4px 0 7px;
 }

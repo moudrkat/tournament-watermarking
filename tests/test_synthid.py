@@ -225,3 +225,58 @@ def test_generated_gradients_are_valid_css():
     n = theme._N_AGING
     assert theme._AGING_SIZES.count(",") == n
     assert theme._AGING_BLEND.count(",") == n
+
+
+# ------------------------------------------------- the defining property
+
+def test_tournament_sampling_is_non_distortionary():
+    """The paper's central claim: the emitted token is still a draw from the
+    model's own distribution.
+
+    Tournament sampling biases *which* of several equally plausible
+    continuations wins, not what the model believes. That holds in expectation
+    over the key and context, so the context is varied per draw, exactly as it
+    is during real generation. If the scheme distorted the distribution, the
+    text would degrade -- this is the property that makes it "non-distortionary".
+    """
+    vocab = 12
+    probs = np.array([0.28, 0.19, 0.13, 0.10, 0.08, 0.07, 0.05, 0.04,
+                      0.03, 0.02, 0.007, 0.003])
+    probs = probs / probs.sum()
+    full = np.zeros(2000)
+    full[:vocab] = probs
+
+    rng = np.random.default_rng(7)
+    draws = 60_000
+    counts = np.zeros(vocab)
+    for _ in range(draws):
+        context = tuple(int(t) for t in rng.integers(0, 50257, size=H))
+        counts[tournament_step(full, context, KEY, DEPTH, rng).token] += 1
+    empirical = counts / draws
+
+    # a plain multinomial draw of this size has standard error sqrt(p(1-p)/n);
+    # allow five of those, which no distortionary scheme would survive
+    se = np.sqrt(probs * (1 - probs) / draws)
+    deviation = np.abs(empirical - probs)
+    worst = float(np.max(deviation / se))
+    print(f"\n  worst deviation from the model's distribution: {worst:.2f} standard errors")
+    assert worst < 5.0, f"distribution distorted by {worst:.1f} SE"
+
+    # and the ordering of the distribution is preserved exactly
+    assert list(np.argsort(-empirical)[:4]) == list(np.argsort(-probs)[:4])
+
+
+def test_watermark_still_present_in_that_same_setting():
+    """The counterpart: undistorted, yet detectable. Guards against a trivial
+    pass of the test above by a sampler that simply ignores the key."""
+    rng = np.random.default_rng(11)
+    probs = np.zeros(2000)
+    probs[:12] = 1 / 12
+    stream = [int(t) for t in rng.integers(0, 50257, size=H)]
+    out = []
+    for _ in range(400):
+        tok = tournament_step(probs, tuple(stream[-H:]), KEY, DEPTH, rng).token
+        stream.append(tok)
+        out.append(tok)
+    r = detect(np.array(out), KEY, DEPTH, H, prefix=np.array(stream[:H]))
+    assert r.z > 5, f"undistorted but also undetectable: z={r.z:.2f}"
