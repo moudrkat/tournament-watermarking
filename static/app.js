@@ -425,9 +425,9 @@ function shine(lamp, geo, cx, cy) {
     // probability one in eight, so what is under the light is a binomial tail.
     const expect = under / 8;
     const p = binomSf(marked, under, 1 / 8);
-    tally.innerHTML = `<b>${marked}</b> of <b>${under}</b> words here carry the full mark.
-      <span>Chance would give ${expect.toFixed(1)}. Odds of this by luck:
-      <b>${oddsShort(p)}</b>.</span>`;
+    tally.innerHTML = `<b>${marked}</b> of <b>${under}</b> words here have all three
+      bits at 1. <span>Luck gives ${expect.toFixed(1)}. Odds of seeing this many by
+      luck: <b>${oddsShort(p)}</b>.</span>`;
   }
 }
 
@@ -501,10 +501,12 @@ function describeLight() {
   const a = full("printed"), b = full("printedPl");
   const n = all("printed"), m = all("printedPl");
   if (!n) return;
-  note.innerHTML = `Those are the tokens whose g-values are all 1 &mdash; not a picture
-    of the watermark, but the watermark, the same bits the detector adds up.
-    <b>${a} of ${n}</b> on the left, written under the key; <b>${b} of ${m}</b> on the
-    right, written without it. Chance alone gives one in eight.`;
+  note.innerHTML = `<b>Over the whole page.</b> ${a} of ${n} words on the left have all
+    three bits at 1, where luck gives ${(n / 8).toFixed(0)}; on the right, ${b} of ${m}
+    against ${(m / 8).toFixed(0)}. That surplus is all a detector ever sees, and it is
+    what the chart above has been adding up. Move the light around: the more words you
+    light, the surer the reading, which is why a sentence proves nothing and a page
+    proves a great deal.`;
 }
 
 /* ------------------------------------------------------------ bracket */

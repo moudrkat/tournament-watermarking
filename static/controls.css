@@ -288,7 +288,7 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 
 /* under the light: the letters recede, and only a full mark glows */
 .wm-tok.is-lit { color: rgba(20,18,12,.20); background: transparent !important; }
-.wm-tok.is-lit.wm-g7 { background: rgba(155,51,40,.16) !important; color: rgba(20,18,12,.34); }
+.wm-tok.is-lit.wm-g5 { background: rgba(155,51,40,.30) !important; color: rgba(20,18,12,.52); }
 .wm-tok.is-lit.wm-g8 {
   background: rgba(160,44,32,.92) !important; color: rgba(255,250,236,.99);
   box-shadow: 0 0 10px rgba(190,70,50,.75), 0 0 22px rgba(255,220,170,.5);
@@ -304,7 +304,7 @@ a[href^="#ref"]:hover { text-decoration: underline; }
    the per-token evidence -- the tints stay. */
 .wm-press-texts .wm-tok { background: transparent !important; }
 .wm-press-texts .wm-tok.wm-skip { opacity: 1; }
-.wm-press-texts .wm-tok.is-lit.wm-g7 { background: rgba(155,51,40,.16) !important; }
+.wm-press-texts .wm-tok.is-lit.wm-g5 { background: rgba(155,51,40,.30) !important; }
 .wm-press-texts .wm-tok.is-lit.wm-g8 { background: rgba(160,44,32,.92) !important; }
 
 /* what the light is standing on, counted as it moves */

@@ -381,17 +381,23 @@ body, gradio-app, .gradio-container {{
 .wm-paper {{ transform: rotate(-0.32deg); }}
 .wmv .wm-sheet, .wm-sheet {{
   position: relative;
-  /* One image, baked from the ageing layers by tools/bake_paper.py. Authored as
-     ~166 gradients, shipped as one: the browser was recompositing all of them
-     over a very tall sheet and scroll frames reached 450ms. */
-  background-image: url("paper-aged.webp");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
+  /* No background of its own: the sheet is painted by ::before, below. */
 }}
 
 /* Crumple and press grain are baked into paper-aged.jpg by tools/bake_paper.py.
    They used to be two full-height overlays with blend modes, and that was what
    scrolling was paying for. */
+/* The paper is drawn as a border-image so the torn edge never stretches.
+   A sheet three times taller than the baked plate was smearing its side tears
+   and flattening the bottom into a straight cut; with border-image the four
+   corners are placed unscaled, the edges repeat along their runs, and only the
+   middle is stretched -- which is stains and creases, and does not care.
+   Authored as ~166 gradients in _aging_layers, baked by tools/bake_paper.py. */
+.wmv .wm-sheet::before, .wm-sheet::before {{
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  border: 96px solid transparent;
+  border-image: url("paper-aged.webp") 96 fill repeat;
+}}
 .wm-sheet > * {{ position: relative; z-index: 1; }}
 
 /* halftone: the dot screen a cheap press leaves on any plate */

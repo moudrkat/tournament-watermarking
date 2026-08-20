@@ -26,7 +26,9 @@ W, H = 1100, 1560          # stretched to the sheet; creases stay plausible
 
 def main() -> None:
     page_css = f"""
-      html,body {{ margin:0; padding:0; background:{theme.LIGHT['surface']}; }}
+      /* transparent, or omit_background cannot see through the deckle mask
+         and the torn edge bakes in solid */
+      html,body {{ margin:0; padding:0; background:transparent; }}
       #s {{
         width:{W}px; height:{H}px;
         -webkit-mask-image: MASKURL; mask-image: MASKURL;
