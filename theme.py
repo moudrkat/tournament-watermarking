@@ -357,6 +357,125 @@ body, gradio-app, .gradio-container {{
 .wmv .wm-figure--live {{ margin: 20px 0 24px; }}
 .wmv .wm-figure--live .wm-figure-body {{ transition: opacity .2s; }}
 
+/* --- the primer: the explanation, told by the animation --------------- */
+.wmv .wm-primer {{ border-top: 3px solid var(--wm-ink); padding-top: 12px; margin: 22px 0 6px; }}
+.wmv .wm-primer-grid {{
+  display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
+  gap: 26px; align-items: start;
+}}
+@media (max-width: 880px) {{ .wmv .wm-primer-grid {{ grid-template-columns: 1fr; }} }}
+.wmv .wm-primer h3 {{
+  font-family: var(--wm-serif); font-size: clamp(19px, 2.3vw, 26px); font-weight: 700;
+  margin: 0 0 2px; letter-spacing: -.02em; color: var(--wm-ink);
+}}
+.wmv .wm-beat {{
+  font-family: var(--wm-serif); font-size: clamp(15px, 1.9vw, 18.5px);
+  line-height: 1.45; color: var(--wm-ink); min-height: 3.1em; margin: 8px 0 4px;
+}}
+.wmv .wm-beat b {{ color: var(--wm-spot); }}
+.wmv .wm-beat-dots {{ display: flex; gap: 7px; margin-top: 4px; }}
+.wmv .wm-beat-dots i {{
+  width: 22px; height: 3px; background: var(--wm-axis); transition: background .4s ease;
+}}
+.wmv .wm-beat-dots i.is-on {{ background: var(--wm-ink); }}
+
+.wmv .pm {{ display: block; width: 100%; height: auto; }}
+.wmv .pm-cap {{
+  font-family: var(--wm-sans); font-size: 9.5px; font-weight: 700; letter-spacing: .16em;
+  text-transform: uppercase; fill: var(--wm-muted); opacity: 0; transition: opacity .5s ease;
+}}
+.wmv .pm-chip {{ fill: none; stroke: var(--wm-axis); stroke-width: 1; }}
+.wmv .pm-word {{
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+  fill: var(--wm-ink);
+}}
+.wmv .pm-row {{ opacity: 0; transition: opacity .5s ease var(--d, 0ms); }}
+.wmv .pm-coin {{ opacity: 0; transition: opacity .45s ease var(--d, 0ms); }}
+.wmv .pm-coin circle {{ fill: none; stroke: var(--wm-axis); stroke-width: 1.3; }}
+.wmv .pm-coin text {{
+  font-family: var(--wm-sans); font-size: 11px; font-weight: 700;
+  text-anchor: middle; fill: var(--wm-muted);
+}}
+.wmv .pm-coin[data-bit="1"] circle {{ fill: var(--wm-div_hi); stroke: var(--wm-div_hi); }}
+.wmv .pm-coin[data-bit="1"] text {{ fill: var(--wm-surface); }}
+.wmv .pm-coin[data-bit="0"] circle {{ stroke: var(--wm-div_lo); }}
+.wmv .pm-coin[data-bit="0"] text {{ fill: var(--wm-div_lo); }}
+.wmv .pm-link {{
+  fill: none; stroke: var(--wm-axis); stroke-width: 1; opacity: 0;
+  transition: opacity .5s ease;
+}}
+.wmv .pm-winner {{ opacity: 0; transition: opacity .55s ease .1s; }}
+.wmv .pm-winner rect {{
+  fill: color-mix(in srgb, var(--wm-spot) 13%, transparent);
+  stroke: var(--wm-spot); stroke-width: 2.2;
+}}
+.wmv .pm-winner text {{
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px;
+  font-weight: 700; fill: var(--wm-ink);
+}}
+
+/* the four beats */
+[data-beat="0"] .pm-row, [data-beat="1"] .pm-row,
+[data-beat="2"] .pm-row, [data-beat="3"] .pm-row {{ opacity: 1; }}
+[data-beat="0"] .pm-cap:not(.pm-cap--win) {{ opacity: 1; }}
+[data-beat="1"] .pm-cap:not(.pm-cap--win) {{ opacity: 1; }}
+[data-beat="1"] .pm-coin, [data-beat="2"] .pm-coin, [data-beat="3"] .pm-coin {{ opacity: 1; }}
+[data-beat="2"] .pm-cap, [data-beat="3"] .pm-cap {{ opacity: 1; }}
+[data-beat="2"] .pm-row:not(.is-win), [data-beat="3"] .pm-row:not(.is-win) {{ opacity: .26; }}
+[data-beat="2"] .pm-row.is-win .pm-link, [data-beat="3"] .pm-row.is-win .pm-link {{ opacity: .85; }}
+[data-beat="2"] .pm-winner, [data-beat="3"] .pm-winner {{ opacity: 1; }}
+[data-beat="3"] .pm-row:not(.is-win) {{ opacity: .14; }}
+
+/* --- the equation ------------------------------------------------------ */
+.wmv .wm-eq {{ border-top: 1px solid var(--wm-ink); padding-top: 12px; }}
+.wmv .wm-eq-line {{
+  display: flex; align-items: center; gap: 12px; justify-content: center;
+  font-family: var(--wm-serif); font-size: 26px; color: var(--wm-ink); margin-bottom: 12px;
+}}
+.wmv .eq-t {{ opacity: .30; transition: opacity .5s ease, color .5s ease; }}
+.wmv .eq-op {{ opacity: .5; }}
+.wmv .eq-frac {{ display: inline-flex; flex-direction: column; align-items: center; }}
+.wmv .eq-num {{ font-size: 19px; padding: 0 6px; }}
+.wmv .eq-bar {{ display: block; height: 1.5px; background: var(--wm-ink); width: 100%; margin: 3px 0; }}
+.wmv .eq-den {{ font-size: 19px; }}
+.wmv .wm-eq-keys {{ margin: 0; }}
+.wmv .eq-key {{
+  display: flex; gap: 10px; align-items: baseline; padding: 3px 0;
+  opacity: .28; transition: opacity .45s ease;
+}}
+.wmv .eq-key dt {{
+  font-family: var(--wm-serif); font-size: 17px; font-weight: 700; min-width: 1.6em;
+  color: var(--wm-ink); line-height: 1.5; font-style: normal;
+}}
+.wmv .eq-key dt i {{ font-style: italic; }}
+.wmv .eq-key dd {{
+  margin: 0; font-family: var(--wm-serif); font-size: 13.5px; color: var(--wm-ink2);
+}}
+.wmv .eq-key b {{ color: var(--wm-spot); }}
+.wmv .wm-eq-verdict {{
+  display: flex; align-items: center; gap: 14px; justify-content: center;
+  border-top: 1px solid var(--wm-axis); margin-top: 12px; padding-top: 12px;
+  opacity: .3; transition: opacity .55s ease;
+}}
+.wmv .eq-side {{ text-align: center; }}
+.wmv .eq-side b {{
+  display: block; font-family: var(--wm-serif); font-size: 30px; font-weight: 700;
+  line-height: 1; color: var(--wm-ink2);
+}}
+.wmv .eq-side span {{
+  font-family: var(--wm-sans); font-size: 9px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--wm-muted);
+}}
+.wmv .eq-side--marked b {{ color: var(--wm-spot); }}
+.wmv .eq-arrow {{ font-size: 22px; color: var(--wm-muted); }}
+
+[data-beat="1"] .eq-sum, [data-beat="2"] .eq-sum, [data-beat="3"] .eq-sum {{ opacity: 1; }}
+[data-beat="1"] .eq-key[data-for="sum"], [data-beat="2"] .eq-key[data-for="sum"],
+[data-beat="3"] .eq-key[data-for="sum"] {{ opacity: 1; }}
+[data-beat="3"] .eq-mean, [data-beat="3"] .eq-n {{ opacity: 1; }}
+[data-beat="3"] .eq-key {{ opacity: 1; }}
+[data-beat="3"] .wm-eq-verdict {{ opacity: 1; }}
+
 /* --- the press plate: the mechanism, animated ------------------------- */
 .wmv .pp {{ display: block; width: 100%; height: auto; }}
 .wmv .pp-head {{

@@ -455,6 +455,32 @@ function robustness() {
 
 /* --------------------------------------------------------------- boot */
 
+/* ------------------------------------------------------------ the primer */
+
+const BEATS = [
+  "A model rarely has one right next word. Asked how long the keeper had not spoken, it will take <b>any of these</b>.",
+  "A secret key flips one fair coin per candidate &mdash; <b>heads or tails</b>, and nobody without the key can predict which.",
+  "<b>Heads beats tails.</b> The survivor is printed. Every candidate was already plausible, so the sentence reads as it always would have.",
+  "Do that for every word, then <b>average the coins</b>. Fair coins land on 0.500. This page does not.",
+];
+
+function startPrimer() {
+  const plate = $("primerPlate"), wrap = $("primer"), cap = $("beatText");
+  plate.innerHTML = viz.primerPlate();
+  $("equation").innerHTML = viz.equation();
+  const dots = $("beatDots");
+  dots.innerHTML = BEATS.map(() => "<i></i>").join("");
+
+  let beat = 0;
+  const show = () => {
+    wrap.dataset.beat = String(beat);
+    cap.innerHTML = BEATS[beat];
+    [...dots.children].forEach((d, i) => d.classList.toggle("is-on", i <= beat));
+  };
+  show();
+  setInterval(() => { beat = (beat + 1) % BEATS.length; show(); }, 3600);
+}
+
 /* ------------------------------------------------------------- the press */
 
 let press = null;
@@ -466,7 +492,17 @@ async function startPress() {
   printed.innerHTML = "";
   const zs = [];
 
+  const ROUND = {
+    draws: () => "eight words the model would accept, drawn from its own distribution",
+    flip: (l) => `flipping coin ${l + 1} for every survivor\u2026`,
+    called: (l) => `coin ${l + 1} called \u2014 the ones that came up heads go through`,
+  };
+
   press = new Press(rec, {
+    onBeat(kind, layer) {
+      const el = $("plateCaption");
+      if (el) el.textContent = ROUND[kind](layer);
+    },
     onWord(i, step, gFrac, cumZ) {
       const span = document.createElement("span");
       const g = gFrac == null ? 0.5 : gFrac;
@@ -556,6 +592,7 @@ async function boot() {
     if (b) $("prompt").value = EXAMPLES[+b.dataset.ex];
   });
 
+  startPrimer();
   startPress().catch((e) => {
     console.error(e);
     $("plateCaption").textContent = `The recording could not be loaded: ${e.message}`;

@@ -528,3 +528,74 @@ export function sparkline(values, width = 300, height = 46) {
     + (last >= 0 ? `<circle cx="${xs[last].toFixed(1)}" cy="${ys[last].toFixed(1)}" r="3"/>` : "")
     + `</svg>`;
 }
+
+/* ------------------------------------------------------------- primer */
+
+const PRIMER_WORDS = ["months", "years", "weeks", "days", "silence", "a while"];
+const PRIMER_BITS  = [1, 0, 1, 0, 0, 1];
+
+/**
+ * The mechanism, stripped to six words and one round, drawn once. Everything
+ * is present from the start; the controller only sets data-beat on the wrapper
+ * and CSS transitions the page from one beat to the next.
+ */
+export function primerPlate(width = 660) {
+  const rowH = 32, top = 26, n = PRIMER_WORDS.length;
+  const height = top + n * rowH + 16;
+  const chipW = 150, chipX = 14, coinX = chipX + chipW + 20;
+  const winX = width - 186, winY = top + (n * rowH) / 2;
+
+  let s = `<svg viewBox="0 0 ${width} ${height}" class="pm" role="img" `
+    + `aria-label="Six words the model would accept, one coin each, one survivor">`;
+
+  s += `<text class="pm-cap" x="${chipX}" y="16">the candidates</text>`;
+  s += `<text class="pm-cap" x="${coinX - 4}" y="16">its coin</text>`;
+  s += `<text class="pm-cap pm-cap--win" x="${winX}" y="16">printed</text>`;
+
+  PRIMER_WORDS.forEach((w, i) => {
+    const y = top + (i + 0.5) * rowH;
+    const win = PRIMER_BITS[i] === 1 && i === 0;
+    s += `<g class="pm-row${win ? " is-win" : ""}" style="--d:${i * 70}ms">`
+      + `<rect class="pm-chip" x="${chipX}" y="${y - 12}" width="${chipW}" height="24" rx="1"/>`
+      + `<text class="pm-word" x="${chipX + 10}" y="${y + 4.5}">${esc(w)}</text>`
+      + `<g class="pm-coin" data-bit="${PRIMER_BITS[i]}">`
+      + `<circle cx="${coinX + 11}" cy="${y}" r="11"/>`
+      + `<text x="${coinX + 11}" y="${y + 4}">${PRIMER_BITS[i]}</text></g>`
+      + `<path class="pm-link" d="M${coinX + 26} ${y} H${winX - 34} V${winY}"/>`
+      + `</g>`;
+  });
+
+  s += `<g class="pm-winner">`
+    + `<rect x="${winX}" y="${winY - 16}" width="150" height="32" rx="1"/>`
+    + `<text x="${winX + 12}" y="${winY + 5.5}">months</text></g>`;
+  return s + "</svg>";
+}
+
+/**
+ * The detector's whole arithmetic, as a line of type that fills in.
+ * Each term carries a class so it can be lit while it is being explained.
+ */
+export function equation() {
+  return `
+<div class="wm-eq" aria-label="mean g equals the sum of the coins divided by how many were counted">
+  <div class="wm-eq-line">
+    <span class="eq-t eq-mean"><i>ḡ</i></span>
+    <span class="eq-op">=</span>
+    <span class="eq-frac">
+      <span class="eq-num eq-t eq-sum">g<sub>1</sub> + g<sub>2</sub> + &hellip; + g<sub>N</sub></span>
+      <span class="eq-bar"></span>
+      <span class="eq-den eq-t eq-n">N</span>
+    </span>
+  </div>
+  <dl class="wm-eq-keys">
+    <div class="eq-key" data-for="sum"><dt>g</dt><dd>one coin: <b>1</b> for heads, <b>0</b> for tails</dd></div>
+    <div class="eq-key" data-for="n"><dt>N</dt><dd>how many coins were counted</dd></div>
+    <div class="eq-key" data-for="mean"><dt><i>ḡ</i></dt><dd>their average &mdash; the whole watermark</dd></div>
+  </dl>
+  <div class="wm-eq-verdict">
+    <div class="eq-side"><b>0.500</b><span>fair coins &middot; no key</span></div>
+    <div class="eq-arrow" aria-hidden="true">&rarr;</div>
+    <div class="eq-side eq-side--marked"><b id="eqMarked">0.714</b><span>the page below &middot; keyed</span></div>
+  </div>
+</div>`;
+}

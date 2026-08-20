@@ -17,6 +17,7 @@ export class Press {
     this.depth = data.cfg.depth;
     this.pace = opts.pace ?? 1;
     this.onWord = opts.onWord ?? (() => {});
+    this.onBeat = opts.onBeat ?? null;
     this.stopped = false;
     this.i = 0;
   }
@@ -30,16 +31,24 @@ export class Press {
     const svg = plateEl.firstElementChild;
     const nodes = (col) => svg.querySelectorAll(`.pp-node[data-col="${col}"]`);
     const edges = (col) => svg.querySelectorAll(`.pp-edge[data-col="${col}"]`);
+    const heads = svg.querySelectorAll(".pp-head");
+    const light = (col, cls) => heads[col] && heads[col].classList.add(cls);
     const T = (ms) => sleep(ms / this.pace);
 
     // the draws arrive
     const first = nodes(0);
+    light(0, "is-active");
+    this.onBeat?.("draws", 0);
     first.forEach((el, k) => setTimeout(() => el.classList.add("is-in"), k * 22 / this.pace));
     await T(60 + first.length * 22);
+    light(0, "is-done");
+    heads[0]?.classList.remove("is-active");
     if (this.stopped) return;
 
     for (let layer = 0; layer < d; layer++) {
       // the coins for this round are flipped
+      light(layer + 1, "is-active");
+      this.onBeat?.("flip", layer);
       nodes(layer).forEach((el) => {
         el.classList.add("is-flipping");
         el.classList.add("is-called");
@@ -58,6 +67,9 @@ export class Press {
         el.classList.add(winners.has(+el.dataset.slot) ? "is-won" : "is-live");
       });
       nodes(layer + 1).forEach((el) => el.classList.add("is-in"));
+      light(layer + 1, "is-done");
+      heads[layer + 1]?.classList.remove("is-active");
+      this.onBeat?.("called", layer);
       await T(215);
       if (this.stopped) return;
     }
