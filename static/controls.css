@@ -415,3 +415,11 @@ a[href^="#ref"]:hover { text-decoration: underline; }
    when the tints are readable on the page; under the light it is the one edge
    in a scene made entirely of soft ones. */
 .wm-press-texts.is-holding .wm-tok:hover { outline-color: transparent !important; }
+
+/* The caveat, set as a note inside the module about the thing it qualifies. */
+.wm-ednote-inline {
+  margin: 0 0 10px; padding-bottom: 9px; border-bottom: 1px solid var(--wm-border);
+  font-size: 12px; line-height: 1.62; color: var(--wm-ink2);
+}
+.wm-ednote-inline b { letter-spacing: .08em; text-transform: uppercase;
+  font-size: 10px; color: var(--wm-mark); margin-right: 5px; }

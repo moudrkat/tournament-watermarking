@@ -144,7 +144,7 @@ export function watermarkEmblem(size = 520) {
     }
   });
   s += `<text x="${c}" y="${c + r * 0.72}" text-anchor="middle" font-size="${(r * 0.13).toFixed(0)}"`
-    + ` letter-spacing="6" fill="currentColor" font-family="var(--wm-sans)">G = 1 BEATS G = 0</text>`;
+    + ` letter-spacing="6" fill="currentColor" font-family="var(--wm-sans)">EIGHT WORDS ENTER &#183; ONE IS PRINTED</text>`;
   return s + "</svg>";
 }
 

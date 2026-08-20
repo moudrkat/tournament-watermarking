@@ -41,10 +41,10 @@
         <div id="primerPlate" style="margin-top:6px"></div>
         <p class="wm-colour-rule">
           <b>Two colours, one meaning each, everywhere on this page.</b>
-          <span class="wm-swatch wm-swatch-mark"></span>Red is the mark: a g-value
-          of 1, the watermarked run, evidence the key was used.
-          <span class="wm-swatch wm-swatch-plain"></span>Blue is its absence: a
-          g-value of 0, the unwatermarked run, what chance does anyway.
+          <span class="wm-swatch wm-swatch-mark"></span>Red is the mark &mdash; a 1,
+          the watermarked run, evidence the key was used.
+          <span class="wm-swatch wm-swatch-plain"></span>Blue is its absence &mdash;
+          a 0, the unwatermarked run, what chance does anyway.
         </p>
       </div>
       <div>
@@ -190,15 +190,19 @@
 
     <section class="wm-module" id="onthekey">
       <h4><span class="wm-ast-here">&#10038;</span>On the Key</h4>
+      <p class="wm-ednote-inline"><b>Whose key.</b> The mechanism on this page is
+        real &mdash; a working implementation of the published scheme
+        <a href="#ref1">[1]</a>, which Anthropic states is the one Claude uses
+        <a href="#ref2">[2]</a>, running a real language model. The identity is
+        not: it turns on a secret number of our own, 20260819, not
+        Anthropic&rsquo;s. So this shows you exactly how Claude&rsquo;s watermark
+        works. It cannot tell you whether a text came from Claude.</p>
       <p>The watermarking key is a secret number, and it seeds every g-value: the
         g-value of a token falls out of the key, the few tokens before it, and the
         token itself. Change the key and every g-value changes.</p>
       <p>Nothing is added to the text. The bias is already in the word choices; the key
         is what lets you recompute the g-values and measure it. It cannot be published,
         because whoever holds it can strip or forge the mark as readily as read it.</p>
-      <p>Anthropic&rsquo;s key is secret. This page runs one of its own
-        (<span class="wm-mono">20260819</span>), so it demonstrates the mechanism and
-        detects nothing but itself.</p>
     </section>
   </div>
 

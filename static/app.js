@@ -580,6 +580,17 @@ async function startPress(rec) {
 
 
 
+/** Resolve once the element has been on screen. */
+function whenVisible(el) {
+  return new Promise((done) => {
+    if (!("IntersectionObserver" in window)) return done();
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); done(); }
+    }, { threshold: 0.25 });
+    io.observe(el);
+  });
+}
+
 async function boot() {
   // Listeners first: the fetches below are slow enough that an eager click
   // would otherwise land on a button nothing is listening to.
@@ -605,7 +616,10 @@ async function boot() {
 
   renderPrimer();
   $("loading").classList.add("is-done");
-  startPress(await loadRecording()).catch((e) => {
+  // The press used to start on load and could be over before anyone scrolled
+  // down to it. It is the one thing on the page that moves; it waits now.
+  const rec = await loadRecording();
+  whenVisible($("plate")).then(() => startPress(rec)).catch((e) => {
     console.error(e);
     $("plateCaption").textContent = `The recording could not be loaded: ${e.message}`;
   });
