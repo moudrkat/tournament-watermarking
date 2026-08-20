@@ -490,9 +490,6 @@ async function startPress(rec) {
   // reader can see where the prompt stops and the machine starts.
   const given = `<span class="wm-given">${viz.esc(rec.prompt)}</span>`;
   printed.innerHTML = given; printedPl.innerHTML = given;
-  $("streamLegend").innerHTML = '<div class="wm-legend"><span>Nothing shows in the '
-    + 'ink. A watermark you could see would not need a detector \u2014 take the torch '
-    + 'above and pass it over the words.</span></div>';
 
   $("sparkKey").innerHTML = viz.legend([
     ["watermarked", "var(--wm-mark)"],
