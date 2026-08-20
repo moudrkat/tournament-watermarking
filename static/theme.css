@@ -698,18 +698,6 @@ gradio-app, .gradio-container {
   border-left: 3px solid var(--wm-ink); padding-left: 12px; color: var(--wm-ink);
   font-style: italic; break-inside: avoid;
 }
-.wm-figure {
-  margin: 20px 0; padding: 12px 14px 10px; background: transparent;
-  border-top: 3px solid var(--wm-ink); border-bottom: 1px solid var(--wm-ink);
-}
-.wm-figure-body { overflow-x: auto; }
-.wm-figure figcaption {
-  font-family: var(--wm-serif); font-size: 12px; line-height: 1.4; font-style: italic;
-  color: var(--wm-ink2); margin-top: 8px; padding-top: 7px;
-  border-top: 1px solid var(--wm-axis); max-width: 95ch;
-}
-.wm-figure figcaption::after { content: " ▲"; color: var(--wm-ink); font-style: normal; }
-.wm-figure figcaption b { color: var(--wm-ink); font-variant: small-caps; letter-spacing: .04em; }
 .wm-section-rule {
   margin: 28px 0 0; border-top: 3px double var(--wm-ink); padding-top: 7px;
   font-size: 10px; text-transform: uppercase; letter-spacing: .2em;

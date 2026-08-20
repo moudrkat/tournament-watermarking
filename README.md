@@ -29,7 +29,7 @@ are the brackets that wrote the text. Nothing is sent to a server.
 
 | | |
 |---|---|
-| **Static Space** (`index.html`, `static/`) | What is deployed. The front page replays a recorded run instantly; going live fetches an 85 MB quantised distilgpt2 that runs in-browser via `transformers.js`. No backend, no queue. |
+| **Static Space** (`index.html`, `static/`) | What is deployed. The page replays a recorded run instantly; going live fetches an 85 MB quantised distilgpt2 that runs in-browser via `transformers.js` and replays through the same press. No backend, no queue. |
 | **Gradio app** (`app.py`, `synthid/`) | The Python original, for running locally. Same algorithm, same visuals, same newspaper. |
 
 The watermark logic therefore exists twice. `tests/cross_check.mjs` holds the two
@@ -52,12 +52,15 @@ asserts it).
 
 ## What you can do
 
-| Tab | What it shows |
+The page is one newspaper, read top to bottom. There are no tabs and no settings
+panel; every control that did not teach something has been removed.
+
+| | |
 |---|---|
-| **Generate & detect** | Generates the same prompt twice — once through the watermark bracket, once normally — then hands both to a detector that sees only the text and a key. |
-| **Inside one token** | The knockout bracket behind any single emitted token: the candidate draws, the g-bit refereeing each match, and the ties settled by a coin. |
-| **Score any text** | Paste anything and score it, with the observed statistic plotted against the keyless null distribution. |
-| **Robustness** | How fast the signal decays under editing, and how much text a detector needs. |
+| **Read it** | A standfirst says what the mark is before any machinery: not a stamp and not a file label, but a lean in the wording that only the key-holder can count. Four steps and one equation follow. |
+| **Watch the press** | The knockout bracket that chose each word, drawn round by round, the word printed, and the evidence advancing beside it. This is a recording of a real run &mdash; nothing is downloaded. |
+| **Hold the light** | Two columns from the same model and the same prompt, one written under the key. Pass the torch over them and the marked words come up, lit from behind, with a count and an exact binomial tail for each column. |
+| **Set your own line in type** | Type a sentence and either score it against the key (tokeniser only, a couple of megabytes) or hand it to the press, which fetches an 85&nbsp;MB model, runs it in your browser, and replays your own generation through the same plate. |
 
 ## The mechanism
 
@@ -140,6 +143,7 @@ index.html            the static Space
 static/synthid.js     g-values, tournament sampling, detector  (JS)
 static/viz.js         inline-SVG charts, bracket, diagram      (JS)
 static/app.js         UI + transformers.js, model in-browser
+static/press.js       replays a recording: bracket, word, evidence
 static/article.html   the newspaper article, shared by both builds
 static/theme.css      GENERATED from theme.py by tools/build_css.py
 

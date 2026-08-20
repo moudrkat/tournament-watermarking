@@ -11,20 +11,7 @@ import * as viz from "./viz.js";
 import { Press, loadRecording } from "./press.js";
 
 const $ = (id) => document.getElementById(id);
-const EXAMPLES = [
-  "The lighthouse keeper had not spoken to another person in",
-  "In the third year of the drought, the villagers decided to",
-  "Scientists announced today that the deep-sea expedition had recovered",
-  "def quicksort(arr):\n    if len(arr) <= 1:",
-];
 
-/** Trim an example to a whole word, so chips do not cut mid-syllable. */
-function chipLabel(text, limit = 46) {
-  const one = text.replace(/\s+/g, " ").trim();
-  if (one.length <= limit) return one;
-  const cut = one.slice(0, limit);
-  return cut.slice(0, Math.max(cut.lastIndexOf(" "), 20)).trimEnd() + "…";
-}
 
 const state = { traces: [], pieces: [], tokens: [], promptTokens: [], cfg: null, tokenizer: null };
 const cache = new Map();
@@ -33,31 +20,11 @@ const cache = new Map();
 
 function setStatus(msg, frac) {
   $("status").firstChild.textContent = msg;
-  $("status").querySelector("i").style.width = frac == null ? "0" : `${Math.round(frac * 100)}%`;
+  $("status").querySelector("i").style.width =
+    frac == null ? "0" : `${Math.round(frac * 100)}%`;
 }
 
-function wireRanges() {
-  document.querySelectorAll('input[type="range"]').forEach((el) => {
-    const out = document.querySelector(`.wm-range-val[data-for="${el.id}"]`);
-    const show = () => {
-      if (!out) return;
-      out.textContent = el.id === "temp" ? (+el.value).toFixed(2)
-        : el.id === "stepIdx" ? String(+el.value + 1) : el.value;
-    };
-    el.addEventListener("input", show); show();
-  });
-}
 
-function wireTabs() {
-  document.querySelectorAll(".wm-tabs button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".wm-tabs button").forEach((b) =>
-        b.setAttribute("aria-selected", String(b === btn)));
-      document.querySelectorAll(".wm-panel").forEach((p) =>
-        { p.hidden = p.dataset.panel !== btn.dataset.tab; });
-    });
-  });
-}
 
 /* -------------------------------------------------------------- model */
 
@@ -190,10 +157,15 @@ async function runOnce(bundle, promptIds, cfg, watermark, rand, onToken) {
 
 /* ----------------------------------------------------------- generate */
 
+const MODEL = "Xenova/distilgpt2";
+
+/* Fixed, all of it. Every one of these was a slider once; none of them taught
+   anything the page does not say better in words, and depth in particular could
+   only ever disagree with the bracket drawn on the plate. */
 function readCfg(tokenizer) {
   return {
-    maxNewTokens: +$("nTok").value,
-    temperature: +$("temp").value,
+    maxNewTokens: 140,
+    temperature: 1.0,
     topK: 40,
     topP: 0.95,
     // Fixed, not offered. Depth 3 is what the bracket on the front page draws,
@@ -208,160 +180,62 @@ function readCfg(tokenizer) {
   };
 }
 
+/**
+ * Run the model on the reader's own line and hand the result to the press
+ * upstairs. There is no second display: the same plate that replayed the
+ * recording now replays this, bracket by bracket, and the same light goes over
+ * the result. Everything the deleted tab section showed, it showed twice.
+ */
 async function generate() {
-  const btn = $("go");
+  const btn = $("writeMine");
   btn.disabled = true;
   try {
-    const bundle = await getModel($("model").value);
+    setStatus("Fetching an 85 MB model \u2014 once, then it is cached.", 0.15);
+    const bundle = await getModel(MODEL);
     const cfg = readCfg(bundle.tokenizer);
-    state.tokenizer = bundle.tokenizer;
-    const promptIds = await bundle.tokenizer($("prompt").value || " ");
+    const prompt = $("yourText").value.trim() || state.recording.prompt;
+    const promptIds = await bundle.tokenizer(prompt);
 
-    // The stories are built empty, then printed into, word by word, as the
-    // model emits them. The press running is the point of the page.
-    const modelName = $("model").value.split("/")[1];
-    $("cards").innerHTML = "";
-    $("evidence").innerHTML = "";
-    $("streams").innerHTML = `
-      <div class="wm-section-rule" style="margin-bottom:14px">Printed as filed &mdash; the machine's own words</div>
-      <div class="wm-story wm-story--lead" id="storyWm">
-        <h3>Under the Key</h3>
-        <div class="wm-storyline">By ${viz.esc(modelName)} &middot; tournament sampling
-          &middot; key ${cfg.key} &middot; <span id="lineWm">setting&hellip;</span></div>
-        <div class="wm-stream" id="stmWm"></div>
-      </div>
-      <div class="wm-story" id="storyPl" style="margin-top:22px">
-        <h3>The Same Model, Unmarked</h3>
-        <div class="wm-storyline">By ${viz.esc(modelName)} &middot; ordinary sampling
-          &middot; no key &middot; <span id="linePl">waiting for the press&hellip;</span></div>
-        <div class="wm-stream" id="stmPl"></div>
-      </div>${viz.streamLegend()}`;
+    setStatus("Setting the watermarked edition\u2026", 0.4);
+    const wm = await runOnce(bundle, promptIds, cfg, true, rng(cfg.seed), null);
+    setStatus("Now the same model, unmarked\u2026", 0.7);
+    const pl = await runOnce(bundle, promptIds, cfg, false, rng(cfg.seed), null);
 
-    // Running evidence, tallied exactly as the detector will: a (context, token)
-    // pair seen before carries no independent evidence and is not counted twice.
-    const live = { wm: [], pl: [] };
-    const PACE_MS = 72;               // how fast the press sets type
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-    const printer = (streamId, lineId, series) => {
-      const el = $(streamId), line = $(lineId);
-      const caret = document.createElement("span");
-      caret.className = "wm-caret";
-      el.appendChild(caret);
-      const seen = new Set();
-      let n = 0, successes = 0, scored = 0;
-      const queue = [];
-      let closed = false;
-
-      const set = (piece, gFrac, context, g) => {
-          const span = document.createElement("span");
-          span.className = `wm-tok wm-ink-in wm-g${viz.bucket(gFrac)}`;
-          span.textContent = piece;
-          span.title = `g = ${Math.round(gFrac * cfg.depth)}/${cfg.depth}`;
-          el.insertBefore(span, caret);
-          n += 1;
-
-          const ngram = context.join(",") + ">" + piece;
-          if (!seen.has(ngram)) {
-            seen.add(ngram);
-            for (const bit of g) successes += bit;
-            scored += cfg.depth;
-            live[series].push((successes - 0.5 * scored) / Math.sqrt(0.25 * scored));
-          } else {
-            live[series].push(NaN);
-          }
-          if (n % 3 === 0) {
-            line.textContent = `mean g ${(successes / scored).toFixed(3)} over ${n} words`;
-            drawPlate();
-          }
-      };
-
-      // Drains the queue at a steady cadence, so the words arrive at reading
-      // speed however fast the model actually ran.
-      const press = (async () => {
-        for (;;) {
-          if (queue.length) { set(...queue.shift()); await sleep(PACE_MS); }
-          else if (closed) return;
-          else await sleep(12);
-        }
-      })();
-
-      return {
-        token(...args) { queue.push(args); },
-        async done(score) {
-          closed = true;
-          await press;
-          caret.remove();
-          line.textContent = `mean g ${score.toFixed(3)}`;
-          drawPlate();
-        },
-      };
-    };
-
-    const drawPlate = () => {
-      $("evidence").innerHTML = `<figure class="wm-figure wm-figure--live">
-        <div class="wm-figure-body">${viz.evidenceChart([
-          { label: "under the key", values: live.wm, color: "var(--wm-mark)" },
-          { label: "unmarked", values: live.pl, color: "var(--wm-plain)" }])}</div>
-        <figcaption><b>Fig.&nbsp;2</b> &mdash; The evidence, as it accumulates. Every
-        word nudges the running score. The marked line walks out of the band an
-        unmarked text stays inside; the shaded band is where text without the key spends
-        95 per cent of their time.</figcaption></figure>`;
-    };
-    drawPlate();
-
-    setStatus("The press is running — watermarked edition…", 0.3);
-    const pWm = printer("stmWm", "lineWm", "wm");
-    const wm = await runOnce(bundle, promptIds, cfg, true, rng(cfg.seed),
-      (t, gf, ctx, g) => pWm.token(bundle.tokenizer.decode([t]), gf, ctx, g));
-
-    setStatus("Now the same model, unmarked…", 0.65);
-    const pPl = printer("stmPl", "linePl", "pl");
-    const pl = await runOnce(bundle, promptIds, cfg, false, rng(cfg.seed),
-      (t, gf, ctx, g) => pPl.token(bundle.tokenizer.decode([t]), gf, ctx, g));
-
-    setStatus("Computing the mean score…", 0.92);
-    const rWm = detect(wm.tokens, cfg.key, cfg.depth, cfg.contextWidth, wm.promptTokens);
+    setStatus("Reading both back with the key\u2026", 0.92);
+    const rWm = detect(wm.tokens, cfg.key, cfg.depth,
+      cfg.contextWidth, wm.promptTokens);
     const rPl = detect(pl.tokens, cfg.key, cfg.depth, cfg.contextWidth, pl.promptTokens);
-    await pWm.done(rWm.score);
-    await pPl.done(rPl.score);
-
     const dec = (ids) => ids.map((t) => bundle.tokenizer.decode([t]));
-    const wmPieces = dec(wm.tokens), plPieces = dec(pl.tokens);
 
-    Object.assign(state, {
-      traces: wm.traces, pieces: wmPieces, tokens: wm.tokens,
-      promptTokens: wm.promptTokens, cfg,
+    // The same shape tools/pregenerate.py bakes, so the press cannot tell a live
+    // run from the recording it ships with.
+    const side = (run, r) => ({
+      pieces: dec(run.tokens), perToken: Array.from(r.perToken),
+      cumZ: Array.from(r.cumulativeZ), score: r.score, z: r.z, p: r.pValue,
+      nTokens: run.tokens.length, nScored: r.nScored, successes: r.successes,
+      verdict: r.verdict,
     });
+    const rec = {
+      model: MODEL, prompt, cfg,
+      steps: wm.traces.map((t, i) => ({
+        cands: Array.from(t.candidates, (c) => bundle.tokenizer.decode([c])),
+        p: Array.from(t.probs),
+        g: t.g,
+        m: t.matches.map((m) => [m.layer, m.left, m.right, m.winner, m.tie ? 1 : 0]),
+        w: t.winnerSlot,
+        piece: bundle.tokenizer.decode([t.token]),
+      })),
+      entropy: wm.entropy,
+      wm: side(wm, rWm), pl: side(pl, rPl),
+    };
 
-    // Re-set both stories from the detector, which greys the tokens whose
-    // context repeated and therefore carry no independent evidence.
-    $("stmWm").outerHTML = viz.tokenStream(wmPieces, rWm.perToken, cfg.depth)
-      .replace('class="wm-stream"', 'class="wm-stream" id="stmWm"');
-    $("stmPl").outerHTML = viz.tokenStream(plPieces, rPl.perToken, cfg.depth)
-      .replace('class="wm-stream"', 'class="wm-stream" id="stmPl"');
-
-    $("cards").innerHTML = `<div class="wm-grid2">
-      ${viz.verdictCard("Watermarked run", "Generated with tournament sampling under this key.", rWm)}
-      ${viz.verdictCard("Control run", "Same model, same prompt, ordinary sampling.", rPl)}
-    </div>`;
-
-    live.wm = Array.from(rWm.cumulativeZ);
-    live.pl = Array.from(rPl.cumulativeZ);
-    drawPlate();
-
-    $("entropy").innerHTML = viz.entropyChart(wm.entropy)
-      + `<div class="wm-note">Entropy is the watermark's raw material. Where the model
-      is certain what comes next, every candidate in the bracket is the same token,
-      every match is a tie, and the g-values leave no signal.</div>`;
-
-    const slider = $("stepIdx");
-    slider.max = String(Math.max(state.traces.length - 1, 0));
-    slider.value = "0";
-    slider.dispatchEvent(new Event("input"));
-    showBracket();
-    setStatus(`Done — ${wm.tokens.length} tokens. Mean score ${rWm.score.toFixed(3)} `
-      + `against 0.5 without the key. Chance of that: ${oddsInWords(rWm.pValue)}.`, 1);
+    setStatus(`Set in type \u2014 ${wm.tokens.length} words, mean score `
+      + `${rWm.score.toFixed(3)} against 0.5 without the key. `
+      + `Chance of that: ${oddsInWords(rWm.pValue)}.`, 1);
+    press?.stop();
+    putItDown();
+    await startPress(rec);
+    $("pressTitle").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
     console.error(err);
     setStatus(`Something went wrong: ${err.message}`, 0);
@@ -402,6 +276,7 @@ function lampSpots(wrap) {
       const r = t.getBoundingClientRect();
       return {
         el: t, full: t.classList.contains("wm-g8"),
+        bare: t.classList.contains("wm-g0"),
         // Which text this word belongs to. The light is wider than a column,
         // so it routinely straddles the gutter; pooling the two into one count
         // would average a watermarked text with an unwatermarked one and report
@@ -416,12 +291,18 @@ function lampSpots(wrap) {
 function shine(lamp, geo, cx, cy) {
   lamp.style.setProperty("--lx", `${(cx / geo.box.width) * 100}%`);
   lamp.style.setProperty("--ly", `${(cy / geo.box.height) * 100}%`);
-  const seen = { wm: { under: 0, marked: 0 }, pl: { under: 0, marked: 0 } };
+  const seen = { wm: { under: 0, marked: 0, bare: 0 },
+                 pl: { under: 0, marked: 0, bare: 0 } };
   for (const s of geo.spots) {
     const dx = (s.x - cx) / geo.rx, dy = (s.y - cy) / geo.ry;
     const lit = dx * dx + dy * dy <= 1;
     s.el.classList.toggle("is-lit", lit);
-    if (lit) { seen[s.side].under += 1; if (s.full) seen[s.side].marked += 1; }
+    if (lit) {
+      const c = seen[s.side];
+      c.under += 1;
+      if (s.full) c.marked += 1;
+      if (s.bare) c.bare += 1;
+    }
   }
   // A watermark is not visible in one word; it is visible in how many. Counting
   // what is under the light, against what chance would put there, is the only
@@ -433,22 +314,25 @@ function shine(lamp, geo, cx, cy) {
     // Same chip and same glyph the verdict badges and the chart use, so the
     // reader does not have to learn a second vocabulary at the one moment they
     // are being asked to read a number.
+    // Every figure carries its own label. Nothing here refers to another number
+    // by its position.
     const row = (side, label, glyph) => {
-      const { under, marked } = seen[side];
+      const { under, marked, bare } = seen[side];
       if (under < 6) return "";
       const p = binomSf(marked, under, 1 / 8);
       return `<div class="wm-tally-row wm-tally-${side}">
         <span class="wm-tally-key">${glyph} ${label}</span>
-        <span class="wm-tally-n"><b>${marked}</b> of ${under} words fully marked,
-          where chance gives ${(under / 8).toFixed(1)}</span>
-        <span class="wm-tally-p">${oddsShort(p)}</span></div>`;
+        <span class="wm-tally-fig"><b>${marked}</b> all&#8209;1
+          <i>&nbsp;vs&nbsp;</i> <b>${bare}</b> all&#8209;0
+          <em>out of ${under} words lit &mdash; a fair coin makes these two
+          equal</em></span>
+        <span class="wm-tally-p"><b>${oddsShort(p)}</b>
+          <em>chance of ${marked} all&#8209;1 in ${under} words</em></span>
+        </div>`;
     };
     const html = row("wm", "Left column", "\u25c9")
                + row("pl", "Right column", "\u25cb");
-    tally.innerHTML = html
-      ? html + `<div class="wm-tally-foot">the last figure is how often chance
-          alone would mark that many</div>`
-      : "";
+    tally.innerHTML = html;
   }
 }
 
@@ -532,98 +416,12 @@ function describeLight() {
 
 /* ------------------------------------------------------------ bracket */
 
-function showBracket() {
-  if (!state.traces.length) {
-    $("bracket").innerHTML = `<div class="wm-note">Generate some text on the first tab,
-      then come back to inspect any single step.</div>`;
-    $("bracketTable").innerHTML = "";
-    return;
-  }
-  const i = Math.min(Math.max(+$("stepIdx").value, 0), state.traces.length - 1);
-  const trace = state.traces[i];
-  const dec = (t) => state.tokenizer.decode([t]);
-  const candidateText = Array.from(trace.candidates, dec);
-  let won = 0;
-  for (const b of trace.g[trace.winnerSlot]) won += b;
-
-  $("bracket").innerHTML = `<div class="wm-card" style="margin-bottom:12px">
-      <div class="wm-eyebrow">Step ${i + 1} of ${state.traces.length}</div>
-      <div style="font-size:14px;color:var(--wm-ink2);margin-bottom:6px">
-        context window <span class="wm-mono">${viz.esc(JSON.stringify(trace.context.map(dec).join("")))}</span>
-        &nbsp;&rarr;&nbsp; emitted <span class="wm-mono" style="font-weight:700;color:var(--wm-ink)">${viz.esc(JSON.stringify(dec(trace.token)))}</span>
-      </div>
-      <div class="wm-note">The winner carries g = ${won}/${trace.depth}. Averaged over
-      enough tokens, that fraction is the entire watermark.</div>
-    </div>` + viz.bracket(trace, candidateText);
-  $("bracketTable").innerHTML = viz.bracketTable(trace, candidateText);
-}
 
 /* -------------------------------------------------------------- score */
 
-async function scoreText() {
-  const text = $("scoreText").value;
-  if (!text.trim()) {
-    $("scoreCard").innerHTML = `<div class="wm-note">Paste some text to score it.</div>`;
-    $("scoreStream").innerHTML = ""; $("scoreNull").innerHTML = "";
-    return;
-  }
-  const btn = $("scoreGo"); btn.disabled = true;
-  try {
-    const bundle = await getModel($("model").value);
-    const depth = +$("scoreDepth").value, ctx = +$("scoreCtx").value, key = +$("scoreKey").value;
-    const enc = await bundle.tokenizer(text);
-    const ids = Array.from(enc.input_ids.data, (v) => Number(v));
-    const pieces = ids.map((t) => bundle.tokenizer.decode([t]));
-    const r = detect(ids, key, depth, ctx);
-    $("scoreCard").innerHTML = viz.verdictCard("Scored text",
-      "Only the text and the key were used — no metadata, no hidden characters.", r);
-    $("scoreStream").innerHTML = `<div class="wm-card"><div class="wm-eyebrow">Per-token evidence</div>
-      ${viz.tokenStream(pieces, r.perToken, depth)}</div>${viz.streamLegend()}`;
-    $("scoreNull").innerHTML = `<div class="wm-card">${viz.nullDistribution(r)}</div>`;
-  } finally { btn.disabled = false; }
-}
 
 /* --------------------------------------------------------- robustness */
 
-function robustness() {
-  if (!state.tokens.length) {
-    $("robustEdit").innerHTML = `<div class="wm-note">Generate some text on the first tab first.</div>`;
-    return;
-  }
-  const { cfg } = state;
-  const trials = +$("trials").value;
-  const V = 50257;
-  const levels = [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5];
-  const mean = [], lo = [], hi = [];
-  for (const frac of levels) {
-    const zs = [];
-    for (let t = 0; t < trials; t++) {
-      const rand = rng(1234 + t);
-      const edited = state.tokens.slice();
-      const k = Math.round(frac * edited.length);
-      const picked = new Set();
-      while (picked.size < k) picked.add(Math.floor(rand() * edited.length));
-      for (const i of picked) edited[i] = Math.floor(rand() * V);
-      zs.push(detect(edited, cfg.key, cfg.depth, cfg.contextWidth, state.promptTokens).z);
-    }
-    mean.push(zs.reduce((a, b) => a + b, 0) / zs.length);
-    lo.push(Math.min(...zs)); hi.push(Math.max(...zs));
-  }
-  $("robustEdit").innerHTML = `<div class="wm-card"><div class="wm-eyebrow">Editing the text away</div>`
-    + viz.lineBandChart(levels.map((f) => f * 100), mean, lo, hi, "percent of tokens replaced", "z")
-    + `<div class="wm-note">Each level replaces that share of tokens at random and re-scores.
-       The signal decays smoothly rather than switching off — which is why light editing
-       survives detection and a genuine rewrite does not.</div></div>`;
-
-  const lengths = [...new Set([0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 0.85, 1]
-    .map((f) => Math.max(8, Math.round(state.tokens.length * f))))].sort((a, b) => a - b);
-  const lz = lengths.map((n) =>
-    detect(state.tokens.slice(0, n), cfg.key, cfg.depth, cfg.contextWidth, state.promptTokens).z);
-  $("robustLen").innerHTML = `<div class="wm-card"><div class="wm-eyebrow">How much text detection needs</div>`
-    + viz.lineBandChart(lengths, lz, lz, lz, "tokens scored", "z")
-    + `<div class="wm-note">Evidence accumulates with the square root of length. A sentence
-       is not enough; a few paragraphs usually are.</div></div>`;
-}
 
 /* --------------------------------------------------------------- boot */
 
@@ -685,8 +483,7 @@ let press = null;
 
 let spark = null;
 
-async function startPress() {
-  const rec = await loadRecording();
+async function startPress(rec) {
   state.recording = rec;
   const printed = $("printed"), printedPl = $("printedPl");
   // The words it was handed, before the words it chose. Set in grey so the
@@ -784,7 +581,7 @@ async function scoreMine() {
   btn.disabled = true;
   try {
     note.textContent = "Fetching the tokeniser \u2014 a couple of megabytes\u2026";
-    const { tokenizer } = await getModel($("model").value, { tokenizerOnly: true });
+    const { tokenizer } = await getModel(MODEL, { tokenizerOnly: true });
     const rec = state.recording;
     const ids = Array.from((await tokenizer(text)).input_ids.data, Number);
     const r = detect(ids, rec.cfg.key, rec.cfg.depth, rec.cfg.contextWidth);
@@ -816,21 +613,10 @@ async function scoreMine() {
   }
 }
 
-function writeMine() {
-  const text = $("yourText").value.trim();
-  if (text) $("prompt").value = text;
-  press?.stop();
-  document.querySelector('.wm-tabs button[data-tab="gen"]')?.click();
-  $("yoursNote").textContent = "Fetching an 85 MB model \u2014 this happens once, then it is cached.";
-  $("go").scrollIntoView({ behavior: "smooth", block: "center" });
-  generate();
-}
 
 async function boot() {
   // Listeners first: the fetches below are slow enough that an eager click
   // would otherwise land on a button nothing is listening to.
-  wireTabs(); wireRanges(); showBracket();
-  $("go").addEventListener("click", generate);
   $("pressPause").addEventListener("click", () => {
     if (!press) return;
     const btn = $("pressPause");
@@ -844,26 +630,17 @@ async function boot() {
     $("pressFaster").textContent = next === 1 ? "Faster" : `${next}\u00d7`;
   });
   $("scoreMine").addEventListener("click", scoreMine);
-  $("writeMine").addEventListener("click", writeMine);
+  $("writeMine").addEventListener("click", generate);
   $("yourText").addEventListener("keydown", (e) => { if (e.key === "Enter") scoreMine(); });
-  $("scoreGo").addEventListener("click", scoreText);
-  $("robustGo").addEventListener("click", robustness);
-  $("stepIdx").addEventListener("input", showBracket);
 
   $("emblem").innerHTML = viz.watermarkEmblem();
   $("lampBtn").addEventListener("click", sweepLight);
 
   $("article").innerHTML = await (await fetch("static/article.html")).text();
-  $("examples").innerHTML = EXAMPLES.map((e, i) =>
-    `<button class="wm-chip" data-ex="${i}">${viz.esc(chipLabel(e))}</button>`).join("");
-  $("examples").addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-ex]");
-    if (b) $("prompt").value = EXAMPLES[+b.dataset.ex];
-  });
 
   renderPrimer();
   $("loading").classList.add("is-done");
-  startPress().catch((e) => {
+  startPress(await loadRecording()).catch((e) => {
     console.error(e);
     $("plateCaption").textContent = `The recording could not be loaded: ${e.message}`;
   });

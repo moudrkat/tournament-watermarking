@@ -121,15 +121,15 @@
     <div class="wm-lamp-tally" id="lampTally" aria-live="polite"></div>
     <div class="wm-lamp-note" id="litNote">
       <b>What you are looking for.</b> Every word above was chosen out of eight the
-      model would have accepted. The key gives each of those eight a hidden 1 or 0
-      &mdash; three per word, and without the key they fall like coin tosses nobody
-      can call. Tournament sampling keeps the 1s, so a watermarked page ends up with
-      too many of them.
-      Under the light a word burns bright when all three of its bits are 1, which
-      luck alone manages for one word in eight, and glows faintly when two of three
-      are. Count the bright ones against that one-in-eight and you have the whole
-      detector &mdash; the same count the chart above accumulates, one word at a time.
-      Take the light and find out which column was written under the key.
+      model would have accepted, and the key gives each of the eight a hidden 1 or
+      0 &mdash; three bits per word. Without the key those bits fall like coin
+      tosses nobody can call: all three come up 1 in one word out of eight, and all
+      three come up 0 in one word out of eight, equally often. Tournament sampling
+      keeps the 1s, so the key tips that balance. Under the light only those two
+      extremes show &mdash; <b class="wm-lit-red">every bit 1</b> and
+      <b class="wm-lit-blue">every bit 0</b>. Text written without the key comes up
+      mixed. Text written under it comes up red. Take the light and find out which
+      column is which.
     </div>
     <div class="wm-legend-slot" id="streamLegend"></div>
 
@@ -140,14 +140,15 @@
       </label>
       <div class="wm-yours-row">
         <button class="wm-btn wm-btn--ghost" id="scoreMine">Score it &middot; no download</button>
-        <button class="wm-btn wm-btn--ghost" id="writeMine">Let the press write it &middot; 85&nbsp;MB</button>
-        <span class="wm-press-note" id="yoursNote">Scoring needs only the tokeniser, a
-          couple of megabytes, and puts your line straight onto the chart. Writing it
-          under the key fetches an 85&nbsp;MB model once, then runs entirely on your
-          machine. Your own text will land flat either way &mdash; and so will real
-          Claude output, because this scores against <em>our</em> key, not
-          Anthropic&rsquo;s.</span>
+        <button class="wm-btn wm-btn--ghost" id="writeMine">Set it in type &middot; 85&nbsp;MB</button>
+        <span class="wm-press-note" id="yoursNote">Scoring puts your line straight onto
+          the chart and needs only the tokeniser, a couple of megabytes. Setting it in
+          type fetches an 85&nbsp;MB model once and then runs the press above on your
+          own words &mdash; every bracket, every g-value, and a light to hold over the
+          result. Your own writing will land flat either way, and so will real Claude
+          output, because this scores against <em>our</em> key, not Anthropic&rsquo;s.</span>
       </div>
+      <div class="wm-status" id="status">Nothing has been downloaded yet.<span class="wm-bar"><i></i></span></div>
     </div>
 
     <div class="wm-press-controls">
@@ -160,103 +161,6 @@
   </section>
 
   <div class="wm-orn">&#8258;</div>
-  <div class="wm-section-rule">The experiment &mdash; run it yourself</div>
-
-  <nav class="wm-tabs" role="tablist">
-    <button role="tab" data-tab="gen" aria-selected="true">Generate &amp; detect</button>
-    <button role="tab" data-tab="step" aria-selected="false">Inside one token</button>
-    <button role="tab" data-tab="score" aria-selected="false">Score any text</button>
-    <button role="tab" data-tab="robust" aria-selected="false">Robustness</button>
-  </nav>
-
-  <!-- ------------------------------------------------------ generate -->
-  <section class="wm-panel" data-panel="gen">
-    <div class="wm-row">
-      <div class="wm-col" style="flex:3 1 460px">
-        <label class="wm-field"><span>Prompt</span>
-          <textarea id="prompt">The lighthouse keeper had not spoken to another person in</textarea>
-        </label>
-      </div>
-      <div class="wm-col" style="flex:1 1 220px;max-width:280px">
-        <button class="wm-btn" id="go">Generate</button>
-        <label class="wm-field" style="margin-top:12px"><span>Model</span>
-          <select id="model">
-            <option value="Xenova/distilgpt2">distilgpt2 &middot; 82M &middot; fastest</option>
-            <option value="Xenova/gpt2">gpt2 &middot; 124M &middot; better prose</option>
-          </select>
-        </label>
-      </div>
-    </div>
-    <div class="wm-chips" id="examples"></div>
-    <div class="wm-status" id="status">The model downloads once, then runs entirely on your machine &mdash; nothing you type leaves the browser.<span class="wm-bar"><i></i></span></div>
-
-    <details class="wm-adv">
-      <summary>Settings</summary>
-      <div class="wm-row">
-        <div class="wm-col"><label class="wm-field"><span>Words to write <b class="wm-range-val" data-for="nTok">140</b><br><i class="wm-hint">more words, surer reading</i></span>
-          <input type="range" id="nTok" min="32" max="260" step="4" value="140"></label></div>
-        <div class="wm-col"><label class="wm-field"><span>Temperature <b class="wm-range-val" data-for="temp">1.00</b><br><i class="wm-hint">how freely the model picks &mdash; the mark needs that freedom</i></span>
-          <input type="range" id="temp" min="0.3" max="1.6" step="0.05" value="1"></label></div>
-      </div>
-    </details>
-
-    <div class="wm-stack">
-      <div id="cards"></div>
-      <div id="evidence"></div>
-      <div id="streams"></div>
-      <details class="wm-adv"><summary>Where the signal comes from (entropy)</summary>
-        <div id="entropy"></div></details>
-    </div>
-  </section>
-
-  <!-- ---------------------------------------------------- one token -->
-  <section class="wm-panel" data-panel="step" hidden>
-    <div class="wm-prose" style="margin-bottom:16px">
-      Every emitted token is the survivor of a knockout bracket. Red nodes carry the
-      g-bit <strong>1</strong> for the match they are in, blue nodes <strong>0</strong>;
-      1 beats 0, and &#10227; marks a tie settled at random &mdash; a match that
-      contributed no watermark signal at all.
-    </div>
-    <label class="wm-field"><span>Generation step <b class="wm-range-val" data-for="stepIdx">1</b></span>
-      <input type="range" id="stepIdx" min="0" max="0" step="1" value="0"></label>
-    <div class="wm-stack"><div id="bracket"></div><div id="bracketTable"></div></div>
-  </section>
-
-  <!-- --------------------------------------------------- score text -->
-  <section class="wm-panel" data-panel="score" hidden>
-    <div class="wm-prose" style="margin-bottom:16px">
-      Paste anything &mdash; model output, your own prose, text from the first tab.
-      The detector sees only the text and the key.
-    </div>
-    <div class="wm-row">
-      <div class="wm-col" style="flex:3 1 460px">
-        <label class="wm-field"><span>Text</span><textarea id="scoreText" style="min-height:180px"></textarea></label>
-      </div>
-      <div class="wm-col" style="flex:1 1 220px;max-width:280px">
-        <button class="wm-btn" id="scoreGo">Score</button>
-        <label class="wm-field" style="margin-top:12px"><span>Key</span><input type="number" id="scoreKey" value="20260819"></label>
-        <label class="wm-field"><span>Depth M <b class="wm-range-val" data-for="scoreDepth">3</b></span>
-          <input type="range" id="scoreDepth" min="1" max="4" step="1" value="3"></label>
-        <label class="wm-field"><span>Context H <b class="wm-range-val" data-for="scoreCtx">4</b></span>
-          <input type="range" id="scoreCtx" min="1" max="6" step="1" value="4"></label>
-      </div>
-    </div>
-    <div class="wm-stack"><div id="scoreCard"></div><div id="scoreStream"></div><div id="scoreNull"></div></div>
-  </section>
-
-  <!-- ---------------------------------------------------- robustness -->
-  <section class="wm-panel" data-panel="robust" hidden>
-    <div class="wm-prose" style="margin-bottom:16px">
-      How much editing does it take to wash the mark out, and how much text does a
-      detector need? Both sweeps run on the watermarked text from the first tab.
-    </div>
-    <div class="wm-row">
-      <div class="wm-col" style="max-width:320px"><label class="wm-field"><span>Trials per level <b class="wm-range-val" data-for="trials">5</b></span>
-        <input type="range" id="trials" min="1" max="12" step="1" value="5"></label></div>
-      <div class="wm-col" style="max-width:280px"><button class="wm-btn" id="robustGo">Run sweeps</button></div>
-    </div>
-    <div class="wm-stack"><div id="robustEdit"></div><div id="robustLen"></div></div>
-  </section>
 
   <!-- --------------------------------------------------------- about -->
 

@@ -14,23 +14,8 @@ body {
   padding: 58px clamp(26px, 4vw, 58px) 66px;
 }
 
-.wm-tabs {
-  display: flex; gap: 26px; flex-wrap: wrap; margin: 26px 0 18px;
-  border-bottom: 1px solid var(--wm-axis);
-}
-.wm-tabs button {
-  background: none; border: 0; padding: 8px 0 9px; cursor: pointer;
-  font-family: var(--wm-sans); font-size: 11px; font-weight: 600;
-  text-transform: uppercase; letter-spacing: .11em; color: var(--wm-muted);
-  border-bottom: 2px solid transparent; margin-bottom: -1px;
-}
-.wm-tabs button:hover { color: var(--wm-ink2); }
-.wm-tabs button[aria-selected="true"] { color: var(--wm-ink); border-bottom-color: var(--wm-ink); }
-.wm-panel[hidden] { display: none; }
-
 .wm-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
 .wm-col { flex: 1 1 320px; min-width: 280px; }
-.wm-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
 
 label.wm-field { display: block; margin-bottom: 12px; }
 label.wm-field > span {
@@ -56,20 +41,7 @@ button.wm-btn {
 }
 button.wm-btn:hover:not(:disabled) { background: var(--wm-ink2); border-color: var(--wm-ink2); }
 button.wm-btn:disabled { opacity: .5; cursor: progress; }
-button.wm-chip {
-  background: transparent; color: var(--wm-ink2); border: 1px solid var(--wm-axis);
-  border-radius: 0; padding: 5px 9px; cursor: pointer; font-size: 12.5px;
-  font-family: var(--wm-serif); text-align: left;
-}
-button.wm-chip:hover { border-color: var(--wm-ink); color: var(--wm-ink); }
 .wm-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 16px; }
-
-details.wm-adv { margin: 14px 0 18px; border-top: 1px solid var(--wm-grid); padding-top: 10px; }
-details.wm-adv summary {
-  cursor: pointer; font-size: 10.5px; text-transform: uppercase;
-  letter-spacing: .11em; color: var(--wm-muted);
-}
-details.wm-adv > div { margin-top: 14px; }
 
 .wm-status {
   font-family: var(--wm-sans); font-size: 12px; color: var(--wm-ink2);
@@ -286,12 +258,30 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 }
 .wm-lamp.is-on { opacity: 1; }
 
-/* under the light: the letters recede, and only a full mark glows */
-.wm-tok.is-lit { color: rgba(20,18,12,.20); background: transparent !important; }
-.wm-tok.is-lit.wm-g5 { background: rgba(155,51,40,.30) !important; color: rgba(20,18,12,.52); }
+/* Under the light, only the two extremes show: every bit 1, and every bit 0.
+   A fair coin makes those two equally common, so an unwatermarked text comes up
+   visibly mixed and a watermarked one comes up red. Two-of-three was lit here
+   once and it was a mistake -- chance produces it in 37.5% of all words, so it
+   lit up half of the innocent column and made it look marked. */
+.wm-tok.is-lit { color: rgba(20,18,12,.14); background: transparent !important; }
+/* A watermark is thinner paper: hold the sheet up and the light comes through
+   where the mark is. So the marked words are lit from behind, as soft blooms
+   with no edge -- not highlighted, which is ink laid on top and the opposite of
+   a watermark. All-0 words are the other way, paper too thick to pass light. */
+/* The bloom is wider than the word and bleeds past it, so neighbouring marks
+   run together into shapes rather than sitting in separate boxes -- which is how
+   a watermark reads: one form in the paper, not a row of stamps. The negative
+   margin keeps the line breaking exactly where it did unlit. */
 .wm-tok.is-lit.wm-g8 {
-  background: rgba(160,44,32,.92) !important; color: rgba(255,250,236,.99);
-  box-shadow: 0 0 10px rgba(190,70,50,.75), 0 0 22px rgba(255,220,170,.5);
+  color: rgba(58,34,18,.96) !important; background: none !important;
+  text-shadow: 0 0 3px rgba(255,250,238,1), 0 0 9px rgba(255,235,198,.98),
+               0 0 19px rgba(255,212,158,.85), 0 0 36px rgba(255,186,118,.6),
+               0 0 60px rgba(255,170,100,.35);
+}
+.wm-tok.is-lit.wm-g0 {
+  color: rgba(150,168,198,.30) !important; background: none !important;
+  text-shadow: 0 0 6px rgba(12,22,42,.9), 0 0 16px rgba(14,26,48,.7),
+               0 0 30px rgba(16,30,54,.45);
 }
 .wm-tok.is-lit.wm-skip { opacity: .06; }
 @media (prefers-reduced-motion: reduce) { .wm-lamp { transition: none; } }
@@ -304,8 +294,8 @@ a[href^="#ref"]:hover { text-decoration: underline; }
    the per-token evidence -- the tints stay. */
 .wm-press-texts .wm-tok { background: transparent !important; }
 .wm-press-texts .wm-tok.wm-skip { opacity: 1; }
-.wm-press-texts .wm-tok.is-lit.wm-g5 { background: rgba(155,51,40,.30) !important; }
-.wm-press-texts .wm-tok.is-lit.wm-g8 { background: rgba(160,44,32,.92) !important; }
+.wm-press-texts .wm-tok.is-lit.wm-g8 { background: none !important; }
+.wm-press-texts .wm-tok.is-lit.wm-g0 { background: none !important; }
 
 /* what the light is standing on, counted as it moves */
 .wm-lamp-tally {
@@ -332,7 +322,6 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 .wm-tally-pl .wm-tally-key { color: var(--wm-plain_lit); }
 .wm-tally-p { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 13px;
   font-weight: 700; color: #ffd9a8; text-align: right; white-space: nowrap; }
-.wm-tally-n { grid-column: 1; grid-row: 2; opacity: .88; }
 .wm-tally-foot {
   margin-top: 4px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,.14);
   opacity: .7; font-size: 9px; text-align: left; letter-spacing: .02em;
@@ -366,3 +355,24 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 }
 .wm-colour-rule .wm-swatch-mark { background: var(--wm-mark); }
 .wm-colour-rule .wm-swatch-plain { background: var(--wm-plain); }
+
+/* Named in the sentence that explains them, in the colours they appear in. */
+.wm-lit-red, .wm-lit-blue { padding: 0 .34em; font-weight: 600; }
+.wm-lit-red {
+  color: rgba(58,34,18,.96); background: rgba(28,22,14,.9); padding: .05em .4em;
+  text-shadow: 0 0 3px rgba(255,250,238,1), 0 0 9px rgba(255,235,198,.98),
+               0 0 19px rgba(255,212,158,.85);
+}
+.wm-lit-blue {
+  color: rgba(150,168,198,.42); background: rgba(28,22,14,.9); padding: .05em .4em;
+  text-shadow: 0 0 6px rgba(12,22,42,.9), 0 0 16px rgba(14,26,48,.7);
+}
+/* Each figure sits under its own label. */
+.wm-tally-fig { grid-column: 1; grid-row: 2; opacity: .95; }
+.wm-tally-fig i { font-style: normal; opacity: .5; }
+.wm-tally-fig em, .wm-tally-p em {
+  display: block; font-style: normal; font-size: 9px; opacity: .62;
+  letter-spacing: .02em; margin-top: 1px;
+}
+.wm-tally-p em { text-align: right; }
+.wm-tally-fig b { font-size: 13px; color: #ffd9a8; }
