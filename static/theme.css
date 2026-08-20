@@ -636,7 +636,25 @@ body, gradio-app, .gradio-container {
 [data-beat="2"] .pm-row:not(.is-win), [data-beat="3"] .pm-row:not(.is-win) { opacity: .26; }
 [data-beat="2"] .pm-row.is-win .pm-link, [data-beat="3"] .pm-row.is-win .pm-link { opacity: .85; }
 [data-beat="2"] .pm-winner, [data-beat="3"] .pm-winner { opacity: 1; }
-[data-beat="3"] .pm-row:not(.is-win) { opacity: .14; }
+[data-beat="3"] .pm-row:not(.is-win) { opacity: .42; }
+.wmv .wm-primer { --d: 0ms !important; }
+.wmv .wm-primer * { transition: none !important; }
+
+/* the four steps, set as a numbered column */
+.wmv .wm-steps {
+  list-style: none; margin: 14px 0 0; padding: 0;
+  border-top: 1px solid var(--wm-axis);
+}
+.wmv .wm-steps li {
+  display: block; padding: 7px 0; border-bottom: 1px solid var(--wm-grid);
+}
+.wmv .wm-steps b {
+  display: block; font-family: var(--wm-serif); font-size: 14.5px; font-weight: 700;
+  color: var(--wm-ink); margin-bottom: 1px;
+}
+.wmv .wm-steps span {
+  font-family: var(--wm-serif); font-size: 13px; line-height: 1.45; color: var(--wm-ink2);
+}
 
 /* --- the equation ------------------------------------------------------ */
 .wmv .wm-eq { border-top: 1px solid var(--wm-ink); padding-top: 12px; }
@@ -644,7 +662,7 @@ body, gradio-app, .gradio-container {
   display: flex; align-items: center; gap: 12px; justify-content: center;
   font-family: var(--wm-serif); font-size: 26px; color: var(--wm-ink); margin-bottom: 12px;
 }
-.wmv .eq-t { opacity: .30; transition: opacity .5s ease, color .5s ease; }
+.wmv .eq-t { opacity: 1; }
 .wmv .eq-op { opacity: .5; }
 .wmv .eq-frac { display: inline-flex; flex-direction: column; align-items: center; }
 .wmv .eq-num { font-size: 19px; padding: 0 6px; }
@@ -653,7 +671,6 @@ body, gradio-app, .gradio-container {
 .wmv .wm-eq-keys { margin: 0; }
 .wmv .eq-key {
   display: flex; gap: 10px; align-items: baseline; padding: 3px 0;
-  opacity: .28; transition: opacity .45s ease;
 }
 .wmv .eq-key dt {
   font-family: var(--wm-serif); font-size: 17px; font-weight: 700; min-width: 1.6em;
@@ -667,7 +684,6 @@ body, gradio-app, .gradio-container {
 .wmv .wm-eq-verdict {
   display: flex; align-items: center; gap: 14px; justify-content: center;
   border-top: 1px solid var(--wm-axis); margin-top: 12px; padding-top: 12px;
-  opacity: .3; transition: opacity .55s ease;
 }
 .wmv .eq-side { text-align: center; }
 .wmv .eq-side b {
@@ -750,9 +766,17 @@ body, gradio-app, .gradio-container {
   .wmv .pp-node, .wmv .pp-edge { transition: none; }
 }
 
-.wmv .pp-spark line { stroke: var(--wm-axis); stroke-width: 1; stroke-dasharray: 2 3; }
-.wmv .pp-spark path { fill: none; stroke: var(--wm-s1); stroke-width: 2; }
-.wmv .pp-spark circle { fill: var(--wm-s1); }
+.wmv .pp-spark { display: block; width: 100%; height: auto; overflow: visible; }
+.wmv .pp-spark-zero { stroke: var(--wm-axis); stroke-width: 1; stroke-dasharray: 2 3; }
+.wmv .pp-spark-zero-lab {
+  font-family: var(--wm-sans); font-size: 9px; fill: var(--wm-muted);
+}
+.wmv .pp-spark-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.wmv .pp-spark-line.is-dashed { stroke-width: 1.6; stroke-dasharray: 4 3; }
+.wmv .pp-spark-lab {
+  font-family: var(--wm-sans); font-size: 9px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+}
 
 /* the press housing */
 .wmv .wm-press { border-top: 3px solid var(--wm-ink); padding-top: 10px; margin: 6px 0 4px; }

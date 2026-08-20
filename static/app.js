@@ -457,28 +457,24 @@ function robustness() {
 
 /* ------------------------------------------------------------ the primer */
 
-const BEATS = [
-  "A model rarely has one right next word. Asked how long the keeper had not spoken, it will take <b>any of these</b>.",
-  "A secret key flips one fair coin per candidate &mdash; <b>heads or tails</b>, and nobody without the key can predict which.",
-  "<b>Heads beats tails.</b> The survivor is printed. Every candidate was already plausible, so the sentence reads as it always would have.",
-  "Do that for every word, then <b>average the coins</b>. Fair coins land on 0.500. This page does not.",
+// The press is the thing that moves. The explanation beside it holds still, so
+// there is only ever one animation asking for attention.
+const STEPS = [
+  ["The model offers many words",
+   "Asked how long the keeper had not spoken, it will accept any of these. That freedom is the hiding place."],
+  ["A secret key flips a coin for each",
+   "One fair coin per candidate. Nobody without the key can predict which way it lands."],
+  ["Heads beats tails",
+   "The survivor is printed. Every candidate was already plausible, so the sentence reads as it always would have."],
+  ["Average the coins",
+   "Over a whole page, fair coins land on 0.500. A keyed page does not — and that gap is the watermark."],
 ];
 
-function startPrimer() {
-  const plate = $("primerPlate"), wrap = $("primer"), cap = $("beatText");
-  plate.innerHTML = viz.primerPlate();
+function renderPrimer() {
+  $("primerPlate").innerHTML = viz.primerPlate();
   $("equation").innerHTML = viz.equation();
-  const dots = $("beatDots");
-  dots.innerHTML = BEATS.map(() => "<i></i>").join("");
-
-  let beat = 0;
-  const show = () => {
-    wrap.dataset.beat = String(beat);
-    cap.innerHTML = BEATS[beat];
-    [...dots.children].forEach((d, i) => d.classList.toggle("is-on", i <= beat));
-  };
-  show();
-  setInterval(() => { beat = (beat + 1) % BEATS.length; show(); }, 3600);
+  $("primerSteps").innerHTML = STEPS.map(([h, b], i) =>
+    `<li><b>${i + 1}. ${viz.esc(h)}</b><span>${viz.esc(b)}</span></li>`).join("");
 }
 
 /* ------------------------------------------------------------- the press */
@@ -490,7 +486,13 @@ async function startPress() {
   state.recording = rec;
   const printed = $("printed"), spark = $("spark");
   printed.innerHTML = "";
-  const zs = [];
+  const zs = [], zsPl = [];
+  const drawSpark = () => {
+    spark.innerHTML = viz.sparkline([
+      { values: zs, color: "var(--wm-s1)", label: "keyed" },
+      { values: zsPl, color: "var(--wm-s2)", label: "unkeyed", dash: true },
+    ]);
+  };
 
   const ROUND = {
     draws: () => "eight words the model would accept, drawn from its own distribution",
@@ -514,7 +516,10 @@ async function startPress() {
       printed.appendChild(span);
 
       zs.push(cumZ == null ? NaN : cumZ);
-      spark.innerHTML = viz.sparkline(zs);
+      // the same word count from the unkeyed run, advancing alongside
+      const plZ = rec.pl.cumZ[i];
+      zsPl.push(plZ == null ? NaN : plZ);
+      drawSpark();
       $("statWord").textContent = `${i + 1} / ${rec.steps.length}`;
       const seen = zs.filter(Number.isFinite);
       if (seen.length) {
@@ -528,12 +533,16 @@ async function startPress() {
     },
   });
 
+  drawSpark();
   await press.run($("plate"));
   if (!press.stopped) {
     $("pressTitle").textContent = "The edition is set";
     $("printedLine").textContent =
       `By ${rec.model} · key ${rec.cfg.key} · mean g ${rec.wm.score.toFixed(3)}`
       + ` · p = ${rec.wm.p.toExponential(1)}`;
+    $("sparkCaption").innerHTML = `Same model, same prompt, same number of words.
+      The keyed run ends at <b>z = ${rec.wm.z.toFixed(2)}</b>; the unkeyed one at
+      <b>${rec.pl.z.toFixed(2)}</b>, which is what chance looks like.`;
     $("plateCaption").innerHTML = `Every word above went through that bracket.
       Averaged over ${rec.wm.nTokens} of them the coins came up heads
       ${(rec.wm.score * 100).toFixed(1)}% of the time, where chance says 50% —
@@ -592,7 +601,7 @@ async function boot() {
     if (b) $("prompt").value = EXAMPLES[+b.dataset.ex];
   });
 
-  startPrimer();
+  renderPrimer();
   startPress().catch((e) => {
     console.error(e);
     $("plateCaption").textContent = `The recording could not be loaded: ${e.message}`;

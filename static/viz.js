@@ -510,23 +510,44 @@ export function pressPlate(step, depth, width = 940) {
   return s + "</svg>";
 }
 
-/** A compact running-evidence trace for the press header. */
-export function sparkline(values, width = 300, height = 46) {
-  const finite = values.filter(Number.isFinite);
-  if (finite.length < 2) return `<svg viewBox="0 0 ${width} ${height}"></svg>`;
-  const hi = Math.max(3.2, ...finite), lo = Math.min(-2.2, ...finite);
-  const px = (i) => 2 + (i / Math.max(values.length - 1, 1)) * (width - 4);
-  const py = (v) => height - 4 - ((v - lo) / (hi - lo)) * (height - 8);
-  const xs = values.map((_, i) => px(i));
-  const ys = values.map((v) => (Number.isFinite(v) ? py(v) : NaN));
+/**
+ * The running-evidence trace for the press. Takes two series so the keyed and
+ * unkeyed runs advance side by side: the point is not that one climbs, it is
+ * that the other does not. The lines are direct-labelled and differ in dash as
+ * well as hue, so they never rely on colour alone.
+ */
+export function sparkline(series, width = 320, height = 78) {
+  const all = series.flatMap((s) => s.values.filter(Number.isFinite));
+  if (all.length < 2) return `<svg viewBox="0 0 ${width} ${height}"></svg>`;
+  const len = Math.max(...series.map((s) => s.values.length), 2);
+  const hi = Math.max(3.4, ...all), lo = Math.min(-2.4, ...all);
+  const padR = 54;
+  const px = (i) => 2 + (i / Math.max(len - 1, 1)) * (width - 4 - padR);
+  const py = (v) => height - 10 - ((v - lo) / (hi - lo)) * (height - 22);
   const zeroY = py(0);
-  let last = -1;
-  for (let i = 0; i < ys.length; i++) if (Number.isFinite(ys[i])) last = i;
-  return `<svg viewBox="0 0 ${width} ${height}" class="pp-spark" role="img" aria-label="running evidence">`
-    + `<line x1="2" y1="${zeroY.toFixed(1)}" x2="${width - 2}" y2="${zeroY.toFixed(1)}"/>`
-    + `<path d="${path(xs, ys)}"/>`
-    + (last >= 0 ? `<circle cx="${xs[last].toFixed(1)}" cy="${ys[last].toFixed(1)}" r="3"/>` : "")
-    + `</svg>`;
+
+  let out = `<svg viewBox="0 0 ${width} ${height}" class="pp-spark" role="img" `
+    + `aria-label="running evidence for the keyed and unkeyed runs">`
+    + `<line class="pp-spark-zero" x1="2" y1="${zeroY.toFixed(1)}" `
+    + `x2="${(width - padR).toFixed(1)}" y2="${zeroY.toFixed(1)}"/>`
+    + `<text class="pp-spark-zero-lab" x="${(width - padR + 5).toFixed(1)}" `
+    + `y="${(zeroY + 3).toFixed(1)}">0</text>`;
+
+  for (const ser of series) {
+    const xs = ser.values.map((_, i) => px(i));
+    const ys = ser.values.map((v) => (Number.isFinite(v) ? py(v) : NaN));
+    out += `<path d="${path(xs, ys)}" style="stroke:${ser.color}" `
+      + `class="pp-spark-line${ser.dash ? " is-dashed" : ""}"/>`;
+    let last = -1;
+    for (let i = 0; i < ys.length; i++) if (Number.isFinite(ys[i])) last = i;
+    if (last >= 0) {
+      out += `<circle cx="${xs[last].toFixed(1)}" cy="${ys[last].toFixed(1)}" r="3" `
+        + `style="fill:${ser.color}"/>`
+        + `<text class="pp-spark-lab" x="${(xs[last] + 7).toFixed(1)}" `
+        + `y="${(ys[last] + 3.5).toFixed(1)}" style="fill:${ser.color}">${esc(ser.label)}</text>`;
+    }
+  }
+  return out + "</svg>";
 }
 
 /* ------------------------------------------------------------- primer */
