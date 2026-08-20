@@ -201,9 +201,23 @@ def _aging_layers(mode: str = "light") -> str:
             f"rgba(70,48,16,{aa:.3f}) 72%, transparent 84%)"
         )
 
+    # Two or three slack horizontal folds, the kind a page picks up lying in a
+    # drawer. Never truly level -- a sheet folded by hand never is.
+    for _ in range(3):
+        angle = rnd.choice([1, -1]) * rnd.uniform(178.4, 181.6) % 360
+        pos = rnd.uniform(18, 84)
+        wdt = rnd.uniform(2.2, 4.6)
+        aa = rnd.uniform(0.012, 0.032)
+        layers.append(
+            f"linear-gradient({angle:.1f}deg, transparent {pos - wdt:.1f}%, "
+            f"rgba(70,48,16,{aa:.3f}) {pos:.1f}%, "
+            f"rgba(255,252,240,{aa * 1.5:.3f}) {pos + wdt * 0.45:.1f}%, "
+            f"transparent {pos + wdt:.1f}%)"
+        )
+
     # the fold this page was kept in for years
     layers.append(
-        "linear-gradient(91deg, transparent 46.5%, "
+        "linear-gradient(90.7deg, transparent 46.5%, "
         f"rgba(60,40,12,{0.055:.3f}) 48.6%, "
         f"rgba(255,252,240,{0.075:.3f}) 49.4%, "
         f"rgba(60,40,12,{0.035:.3f}) 50.4%, transparent 52.5%)"
