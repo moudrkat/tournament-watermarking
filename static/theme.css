@@ -259,6 +259,39 @@ body, gradio-app, .gradio-container {
 }
 .wmv .wm-primer-grid > #equation > * { width: 100%; max-width: 660px; }
 @media (max-width: 700px) { .wmv .wm-primer-grid { grid-template-columns: 1fr; } }
+/* The four steps fold away. A reader who wants to watch should not have to
+   scroll past the manual first, and a reader who wants the manual should not
+   have to hunt: the summary is a headline with the gist under it, set between
+   the double rules a paper uses for a section head. */
+.wmv .wm-primer > summary {
+  list-style: none; cursor: pointer; display: grid;
+  grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 16px;
+  padding: 11px 0 12px; border-top: 3px double var(--wm-border);
+  border-bottom: 1px solid var(--wm-border);
+}
+.wmv .wm-primer > summary::-webkit-details-marker { display: none; }
+.wmv .wm-fold-title {
+  font-family: var(--wm-serif); font-size: clamp(19px, 2.3vw, 26px); font-weight: 700;
+  letter-spacing: -.02em; color: var(--wm-ink); grid-column: 1;
+}
+.wmv .wm-fold-dek {
+  grid-column: 1; font-family: var(--wm-serif); font-style: italic;
+  font-size: 13.5px; color: var(--wm-ink2); max-width: 62ch;
+}
+.wmv .wm-fold-cue {
+  grid-column: 2; grid-row: 1 / 3; align-self: center; white-space: nowrap;
+  font-family: var(--wm-sans); font-size: 10px; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--wm-spot);
+  border: 1px solid var(--wm-spot); padding: 5px 11px;
+  transition: background .2s ease, color .2s ease;
+}
+.wmv .wm-fold-cue::after { content: "Read the four steps  +"; }
+.wmv .wm-primer[open] > summary .wm-fold-cue::after { content: "Close  −"; }
+.wmv .wm-primer > summary:hover .wm-fold-cue {
+  background: var(--wm-spot); color: var(--wm-surface);
+}
+.wmv .wm-primer[open] > summary { border-bottom-color: transparent; }
+.wmv .wm-primer[open] > .wm-primer-grid { padding-top: 18px; }
 .wmv .wm-primer h3 {
   font-family: var(--wm-serif); font-size: clamp(19px, 2.3vw, 26px); font-weight: 700;
   margin: 0 0 2px; letter-spacing: -.02em; color: var(--wm-ink);
