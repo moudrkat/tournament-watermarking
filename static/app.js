@@ -610,6 +610,7 @@ async function boot() {
   $("pressFaster").addEventListener("click", () => {
     if (!press) return;
     const next = { 1: 2, 2: 4, 4: 1 }[press.pace] ?? 1;
+    press.paceHeld = true;
     press.pace = next;
     $("pressFaster").textContent = next === 1 ? "Faster" : `${next}\u00d7`;
   });

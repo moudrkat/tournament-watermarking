@@ -590,13 +590,19 @@ body, gradio-app, .gradio-container {{
 /* --- the primer: the explanation, told by the animation --------------- */
 .wmv .wm-primer {{ border-top: 3px solid var(--wm-ink); padding-top: 9px; margin: 10px 0 4px; }}
 .wmv .wm-primer-grid {{
-  display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1fr);
-  gap: 22px; align-items: start;
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.05fr);
+  gap: 26px 30px; align-items: start;
 }}
-@media (max-width: 1040px) {{
-  .wmv .wm-primer-grid {{ grid-template-columns: minmax(0,1fr) minmax(0,1fr); }}
-  .wmv .wm-primer-grid > :nth-child(3) {{ grid-column: 1 / -1; }}
+/* The equation is the summary of step 4, so it runs the full width beneath both
+   columns rather than standing as a third one two hundred pixels shorter than
+   its neighbours. */
+.wmv .wm-primer-grid > #equation {{
+  grid-column: 1 / -1; border-top: 1px solid var(--wm-border); padding-top: 18px;
+  /* Full width as a band, but the content keeps a reading measure: stretched
+     across the whole page the three definitions sat in a metre of empty paper. */
+  display: flex; flex-direction: column; align-items: center;
 }}
+.wmv .wm-primer-grid > #equation > * {{ width: 100%; max-width: 660px; }}
 @media (max-width: 700px) {{ .wmv .wm-primer-grid {{ grid-template-columns: 1fr; }} }}
 .wmv .wm-primer h3 {{
   font-family: var(--wm-serif); font-size: clamp(19px, 2.3vw, 26px); font-weight: 700;
@@ -615,19 +621,19 @@ body, gradio-app, .gradio-container {{
 
 .wmv .pm {{ display: block; width: 100%; height: auto; }}
 .wmv .pm-cap {{
-  font-family: var(--wm-sans); font-size: 9.5px; font-weight: 700; letter-spacing: .16em;
-  text-transform: uppercase; fill: var(--wm-muted); opacity: 0; transition: opacity .5s ease;
+  font-family: var(--wm-sans); font-size: 12px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; fill: var(--wm-ink2); opacity: 0; transition: opacity .5s ease;
 }}
 .wmv .pm-chip {{ fill: none; stroke: var(--wm-axis); stroke-width: 1; }}
 .wmv .pm-word {{
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px;
   fill: var(--wm-ink);
 }}
 .wmv .pm-row {{ opacity: 0; transition: opacity .5s ease var(--d, 0ms); }}
 .wmv .pm-coin {{ opacity: 0; transition: opacity .45s ease var(--d, 0ms); }}
 .wmv .pm-coin circle {{ fill: none; stroke: var(--wm-axis); stroke-width: 1.3; }}
 .wmv .pm-coin text {{
-  font-family: var(--wm-sans); font-size: 11px; font-weight: 700;
+  font-family: var(--wm-sans); font-size: 14px; font-weight: 700;
   text-anchor: middle; fill: var(--wm-muted);
 }}
 .wmv .pm-coin[data-bit="1"] circle {{ fill: var(--wm-div_hi); stroke: var(--wm-div_hi); }}

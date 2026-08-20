@@ -87,6 +87,12 @@ export class Press {
     const { steps, wm } = this.data;
     for (; this.i < steps.length; this.i++) {
       if (this.stopped) return;
+      // Nobody waits three and a half minutes to reach the end. The first words
+      // are drawn at full length, because that is where the mechanism is legible
+      // and it only has to be understood once; after that the press does what a
+      // press does and speeds up. Touching Faster or Pause hands control over
+      // for good.
+      if (!this.paceHeld) this.pace = this.i < 6 ? 1 : this.i < 18 ? 2 : 4;
       const step = steps[this.i];
       await this.playStep(step, plateEl);
       if (this.stopped) return;

@@ -365,35 +365,35 @@ const PRIMER_BITS  = [1, 0, 0, 1];
  * is present from the start; the controller only sets data-beat on the wrapper
  * and CSS transitions the page from one beat to the next.
  */
-export function primerPlate(width = 660) {
-  const rowH = 32, top = 26, n = PRIMER_WORDS.length;
+export function primerPlate(width = 430) {
+  const rowH = 40, top = 30, n = PRIMER_WORDS.length;
   const height = top + n * rowH + 16;
-  const chipW = 150, chipX = 14, coinX = chipX + chipW + 20;
-  const winX = width - 186, winY = top + (n * rowH) / 2;
+  const chipW = 132, chipX = 8, coinX = chipX + chipW + 14;
+  const winX = width - 152, winY = top + (n * rowH) / 2;
 
   let s = `<svg viewBox="0 0 ${width} ${height}" class="pm" role="img" `
     + `aria-label="Candidate tokens, one g-value each, one survivor">`;
 
-  s += `<text class="pm-cap" x="${chipX}" y="16">the candidates</text>`;
-  s += `<text class="pm-cap" x="${coinX - 4}" y="16">its g-value</text>`;
-  s += `<text class="pm-cap pm-cap--win" x="${winX}" y="16">printed</text>`;
+  s += `<text class="pm-cap" x="${chipX}" y="20">the candidates</text>`;
+  s += `<text class="pm-cap" x="${coinX - 4}" y="20">its g-value</text>`;
+  s += `<text class="pm-cap pm-cap--win" x="${winX}" y="20">printed</text>`;
 
   PRIMER_WORDS.forEach((w, i) => {
     const y = top + (i + 0.5) * rowH;
     const win = PRIMER_BITS[i] === 1 && i === 0;
     s += `<g class="pm-row${win ? " is-win" : ""}" style="--d:${i * 70}ms">`
-      + `<rect class="pm-chip" x="${chipX}" y="${y - 12}" width="${chipW}" height="24" rx="1"/>`
-      + `<text class="pm-word" x="${chipX + 10}" y="${y + 4.5}">${esc(w)}</text>`
+      + `<rect class="pm-chip" x="${chipX}" y="${y - 15}" width="${chipW}" height="30" rx="1"/>`
+      + `<text class="pm-word" x="${chipX + 12}" y="${y + 5.5}">${esc(w)}</text>`
       + `<g class="pm-coin" data-bit="${PRIMER_BITS[i]}">`
-      + `<circle cx="${coinX + 11}" cy="${y}" r="11"/>`
-      + `<text x="${coinX + 11}" y="${y + 4}">${PRIMER_BITS[i]}</text></g>`
-      + `<path class="pm-link" d="M${coinX + 26} ${y} H${winX - 34} V${winY}"/>`
+      + `<circle cx="${coinX + 14}" cy="${y}" r="14"/>`
+      + `<text x="${coinX + 14}" y="${y + 5}">${PRIMER_BITS[i]}</text></g>`
+      + `<path class="pm-link" d="M${coinX + 30} ${y} H${winX - 16} V${winY}"/>`
       + `</g>`;
   });
 
   s += `<g class="pm-winner">`
-    + `<rect x="${winX}" y="${winY - 16}" width="150" height="32" rx="1"/>`
-    + `<text x="${winX + 12}" y="${winY + 5.5}">months</text></g>`;
+    + `<rect x="${winX}" y="${winY - 19}" width="144" height="38" rx="1"/>`
+    + `<text x="${winX + 14}" y="${winY + 6.5}">months</text></g>`;
   return s + "</svg>";
 }
 
