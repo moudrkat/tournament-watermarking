@@ -471,7 +471,8 @@ const STEPS = [
   ["The model offers many words",
    "Asked how long the keeper had not spoken, it will accept any of these. That freedom is the hiding place."],
   ["A secret key flips a coin for each",
-   "One fair coin per candidate. Nobody without the key can predict which way it lands."],
+   "One fair coin per candidate. Nobody without the key can predict which way it lands.",
+   true],   // carries the asterisk: this is where the key first appears
   ["Heads beats tails",
    "The survivor is printed. Every candidate was already plausible, so the sentence reads as it always would have."],
   ["Average the coins",
@@ -481,8 +482,10 @@ const STEPS = [
 function renderPrimer() {
   $("primerPlate").innerHTML = viz.primerPlate();
   $("equation").innerHTML = viz.equation();
-  $("primerSteps").innerHTML = STEPS.map(([h, b], i) =>
-    `<li><b>${i + 1}. ${viz.esc(h)}</b><span>${viz.esc(b)}</span></li>`).join("");
+  $("primerSteps").innerHTML = STEPS.map(([h, b, isKey], i) =>
+    `<li><b>${i + 1}. ${viz.esc(h)}${isKey
+      ? '<a class="wm-ast" href="#onthekey" title="What a key is">\u272E</a>' : ""}</b>`
+    + `<span>${viz.esc(b)}</span></li>`).join("");
 }
 
 /* ------------------------------------------------------------- the press */

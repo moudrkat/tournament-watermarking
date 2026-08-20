@@ -204,10 +204,18 @@ _DECKLE = (
     "width='1200' height='1700' preserveAspectRatio='none'%3E"
     "%3Cfilter id='d'%3E"
     "%3CfeTurbulence type='fractalNoise' baseFrequency='0.009 0.026' numOctaves='5' seed='17'/%3E"
-    "%3CfeDisplacementMap in='SourceGraphic' scale='42' xChannelSelector='R' yChannelSelector='G'/%3E"
+    "%3CfeDisplacementMap in='SourceGraphic' scale='64' xChannelSelector='R' yChannelSelector='G'/%3E"
     "%3C/filter%3E"
     "%3Cg filter='url(%23d)'%3E"
-    "%3Crect x='22' y='22' width='1156' height='1656' fill='%23fff'/%3E"
+    "%3Crect x='26' y='26' width='1148' height='1648' fill='%23fff'/%3E"
+    # satellites: displaced hard enough to tear off as loose scraps
+    "%3Crect x='6' y='210' width='30' height='96' fill='%23fff'/%3E"
+    "%3Crect x='1166' y='520' width='28' height='120' fill='%23fff'/%3E"
+    "%3Crect x='250' y='6' width='128' height='26' fill='%23fff'/%3E"
+    "%3Crect x='800' y='1666' width='150' height='26' fill='%23fff'/%3E"
+    "%3Crect x='10' y='1180' width='26' height='150' fill='%23fff'/%3E"
+    "%3Crect x='1170' y='1320' width='24' height='90' fill='%23fff'/%3E"
+    "%3Crect x='560' y='8' width='90' height='22' fill='%23fff'/%3E"
     # worn-through holes, kept to the margins and the gutter
     "%3Cellipse cx='58' cy='690' rx='16' ry='27' fill='%23000'/%3E"
     "%3Cellipse cx='1148' cy='1180' rx='19' ry='22' fill='%23000'/%3E"
@@ -229,6 +237,33 @@ def _bucket_rules(mode: str, prefix: str) -> str:
         for i in range(N_BUCKETS)
     )
 
+
+# Crumple. Straight gradient bands read as folds; a sheet that has been screwed
+# up and flattened has irregular wrinkles running every way. Fractal noise lit
+# from one side gives exactly that -- feDiffuseLighting turns the noise field
+# into a height map, so the highlights and shadows fall like creased paper.
+# Two scales: broad wrinkles, and finer ones over them.
+def _crumple(freq: str, octaves: int, seed: int, scale: float, tile: int) -> str:
+    return (
+        "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' "
+        f"width='{tile}' height='{tile}'%3E%3Cfilter id='c' x='0' y='0' "
+        "width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' "
+        f"baseFrequency='{freq}' numOctaves='{octaves}' seed='{seed}' "
+        "stitchTiles='stitch' result='t'/%3E%3CfeDiffuseLighting in='t' "
+        f"lighting-color='%23ffffff' surfaceScale='{scale}' result='l'%3E"
+        "%3CfeDistantLight azimuth='58' elevation='42'/%3E%3C/feDiffuseLighting%3E"
+        "%3CfeComponentTransfer in='l'%3E"
+        "%3CfeFuncR type='linear' slope='2.6' intercept='-1.240'/%3E"
+        "%3CfeFuncG type='linear' slope='2.6' intercept='-1.240'/%3E"
+        "%3CfeFuncB type='linear' slope='2.6' intercept='-1.240'/%3E"
+        "%3C/feComponentTransfer%3E"
+        f"%3C/filter%3E%3Crect width='{tile}' height='{tile}' filter='url(%23c)'/%3E"
+        "%3C/svg%3E\")"
+    )
+
+
+_CRUMPLE_BROAD = _crumple("0.0026 0.0038", 5, 11, 9.0, 1000)
+_CRUMPLE_FINE = _crumple("0.009 0.012", 4, 5, 4.5, 520)
 
 _LIGHT_VARS = _vars(LIGHT, STATUS_LIGHT)
 _DARK_VARS = _vars(DARK, STATUS_DARK)
@@ -291,6 +326,33 @@ body, gradio-app, .gradio-container {{
   :root:where(:not([data-theme="light"])) .wm-sheet {{ background-image: {_AGING_DARK}; }}
 }}
 :root[data-theme="dark"] .wm-sheet, .dark .wm-sheet {{ background-image: {_AGING_DARK}; }}
+
+/* the sheet has been screwed up and smoothed out again */
+.wmv .wm-sheet::after, .wm-sheet::after {{
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  mix-blend-mode: overlay; opacity: .78;
+  background-image: {_CRUMPLE_BROAD}, {_CRUMPLE_FINE};
+  background-size: 1000px 1000px, 520px 520px;
+  background-blend-mode: soft-light;
+  /* Crumple is not uniform: a sheet is screwed up hardest in a few places and
+     merely rumpled elsewhere. The mask concentrates it, over a faint base. */
+  -webkit-mask-image:
+    radial-gradient(ellipse 46% 15% at 16% 9%,  #000 0%, transparent 72%),
+    radial-gradient(ellipse 38% 12% at 86% 27%, #000 0%, transparent 72%),
+    radial-gradient(ellipse 52% 14% at 38% 51%, #000 0%, transparent 74%),
+    radial-gradient(ellipse 34% 11% at 78% 68%, #000 0%, transparent 72%),
+    radial-gradient(ellipse 44% 13% at 22% 84%, #000 0%, transparent 74%),
+    radial-gradient(ellipse 40% 12% at 66% 95%, #000 0%, transparent 72%),
+    linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.22));
+  mask-image:
+    radial-gradient(ellipse 46% 15% at 16% 9%,  #000 0%, transparent 72%),
+    radial-gradient(ellipse 38% 12% at 86% 27%, #000 0%, transparent 72%),
+    radial-gradient(ellipse 52% 14% at 38% 51%, #000 0%, transparent 74%),
+    radial-gradient(ellipse 34% 11% at 78% 68%, #000 0%, transparent 72%),
+    radial-gradient(ellipse 44% 13% at 22% 84%, #000 0%, transparent 74%),
+    radial-gradient(ellipse 40% 12% at 66% 95%, #000 0%, transparent 72%),
+    linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.22));
+}}
 
 /* press grain, multiplied over everything */
 .wmv .wm-sheet::before, .wm-sheet::before {{

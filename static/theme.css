@@ -193,7 +193,7 @@ body, gradio-app, .gradio-container {
   background-position: 0 0, 0 0;
   background-repeat: no-repeat, repeat;
   background-blend-mode: multiply, normal;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1700' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.009 0.026' numOctaves='5' seed='17'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='42' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg filter='url(%23d)'%3E%3Crect x='22' y='22' width='1156' height='1656' fill='%23fff'/%3E%3Cellipse cx='58' cy='690' rx='16' ry='27' fill='%23000'/%3E%3Cellipse cx='1148' cy='1180' rx='19' ry='22' fill='%23000'/%3E%3Cellipse cx='612' cy='1672' rx='34' ry='15' fill='%23000'/%3E%3Cellipse cx='1132' cy='300' rx='13' ry='18' fill='%23000'/%3E%3C/g%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1700' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.009 0.026' numOctaves='5' seed='17'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='42' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg filter='url(%23d)'%3E%3Crect x='22' y='22' width='1156' height='1656' fill='%23fff'/%3E%3Cellipse cx='58' cy='690' rx='16' ry='27' fill='%23000'/%3E%3Cellipse cx='1148' cy='1180' rx='19' ry='22' fill='%23000'/%3E%3Cellipse cx='612' cy='1672' rx='34' ry='15' fill='%23000'/%3E%3Cellipse cx='1132' cy='300' rx='13' ry='18' fill='%23000'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1700' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.009 0.026' numOctaves='5' seed='17'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='64' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg filter='url(%23d)'%3E%3Crect x='26' y='26' width='1148' height='1648' fill='%23fff'/%3E%3Crect x='6' y='210' width='30' height='96' fill='%23fff'/%3E%3Crect x='1166' y='520' width='28' height='120' fill='%23fff'/%3E%3Crect x='250' y='6' width='128' height='26' fill='%23fff'/%3E%3Crect x='800' y='1666' width='150' height='26' fill='%23fff'/%3E%3Crect x='10' y='1180' width='26' height='150' fill='%23fff'/%3E%3Crect x='1170' y='1320' width='24' height='90' fill='%23fff'/%3E%3Crect x='560' y='8' width='90' height='22' fill='%23fff'/%3E%3Cellipse cx='58' cy='690' rx='16' ry='27' fill='%23000'/%3E%3Cellipse cx='1148' cy='1180' rx='19' ry='22' fill='%23000'/%3E%3Cellipse cx='612' cy='1672' rx='34' ry='15' fill='%23000'/%3E%3Cellipse cx='1132' cy='300' rx='13' ry='18' fill='%23000'/%3E%3C/g%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1700' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.009 0.026' numOctaves='5' seed='17'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='64' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg filter='url(%23d)'%3E%3Crect x='26' y='26' width='1148' height='1648' fill='%23fff'/%3E%3Crect x='6' y='210' width='30' height='96' fill='%23fff'/%3E%3Crect x='1166' y='520' width='28' height='120' fill='%23fff'/%3E%3Crect x='250' y='6' width='128' height='26' fill='%23fff'/%3E%3Crect x='800' y='1666' width='150' height='26' fill='%23fff'/%3E%3Crect x='10' y='1180' width='26' height='150' fill='%23fff'/%3E%3Crect x='1170' y='1320' width='24' height='90' fill='%23fff'/%3E%3Crect x='560' y='8' width='90' height='22' fill='%23fff'/%3E%3Cellipse cx='58' cy='690' rx='16' ry='27' fill='%23000'/%3E%3Cellipse cx='1148' cy='1180' rx='19' ry='22' fill='%23000'/%3E%3Cellipse cx='612' cy='1672' rx='34' ry='15' fill='%23000'/%3E%3Cellipse cx='1132' cy='300' rx='13' ry='18' fill='%23000'/%3E%3C/g%3E%3C/svg%3E");
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
@@ -489,6 +489,33 @@ body, gradio-app, .gradio-container {
     radial-gradient(ellipse 22% 14% at 2% 99%, rgba(86,56,16,0.26), transparent 72%),
     radial-gradient(ellipse 26% 16% at 98% 98%, rgba(86,56,16,0.29), transparent 72%),
     radial-gradient(ellipse 94% 97% at 50% 50%, transparent 66%, rgba(74,52,22,0.34) 100%); }
+
+/* the sheet has been screwed up and smoothed out again */
+.wmv .wm-sheet::after, .wm-sheet::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  mix-blend-mode: overlay; opacity: .78;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0026 0.0038' numOctaves='5' seed='11' stitchTiles='stitch' result='t'/%3E%3CfeDiffuseLighting in='t' lighting-color='%23ffffff' surfaceScale='9.0' result='l'%3E%3CfeDistantLight azimuth='58' elevation='42'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='l'%3E%3CfeFuncR type='linear' slope='2.6' intercept='-1.240'/%3E%3CfeFuncG type='linear' slope='2.6' intercept='-1.240'/%3E%3CfeFuncB type='linear' slope='2.6' intercept='-1.240'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='1000' height='1000' filter='url(%23c)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.009 0.012' numOctaves='4' seed='5' stitchTiles='stitch' result='t'/%3E%3CfeDiffuseLighting in='t' lighting-color='%23ffffff' surfaceScale='4.5' result='l'%3E%3CfeDistantLight azimuth='58' elevation='42'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='l'%3E%3CfeFuncR type='linear' slope='2.6' intercept='-1.240'/%3E%3CfeFuncG type='linear' slope='2.6' intercept='-1.240'/%3E%3CfeFuncB type='linear' slope='2.6' intercept='-1.240'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23c)'/%3E%3C/svg%3E");
+  background-size: 1000px 1000px, 520px 520px;
+  background-blend-mode: soft-light;
+  /* Crumple is not uniform: a sheet is screwed up hardest in a few places and
+     merely rumpled elsewhere. The mask concentrates it, over a faint base. */
+  -webkit-mask-image:
+    radial-gradient(ellipse 46% 15% at 16% 9%,  #000 0%, transparent 72%),
+    radial-gradient(ellipse 38% 12% at 86% 27%, #000 0%, transparent 72%),
+    radial-gradient(ellipse 52% 14% at 38% 51%, #000 0%, transparent 74%),
+    radial-gradient(ellipse 34% 11% at 78% 68%, #000 0%, transparent 72%),
+    radial-gradient(ellipse 44% 13% at 22% 84%, #000 0%, transparent 74%),
+    radial-gradient(ellipse 40% 12% at 66% 95%, #000 0%, transparent 72%),
+    linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.22));
+  mask-image:
+    radial-gradient(ellipse 46% 15% at 16% 9%,  #000 0%, transparent 72%),
+    radial-gradient(ellipse 38% 12% at 86% 27%, #000 0%, transparent 72%),
+    radial-gradient(ellipse 52% 14% at 38% 51%, #000 0%, transparent 74%),
+    radial-gradient(ellipse 34% 11% at 78% 68%, #000 0%, transparent 72%),
+    radial-gradient(ellipse 44% 13% at 22% 84%, #000 0%, transparent 74%),
+    radial-gradient(ellipse 40% 12% at 66% 95%, #000 0%, transparent 72%),
+    linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.22));
+}
 
 /* press grain, multiplied over everything */
 .wmv .wm-sheet::before, .wm-sheet::before {
