@@ -40,7 +40,7 @@
         <h3>How the mark gets in</h3>
         <div id="primerPlate" style="margin-top:6px"></div>
         <p class="wm-colour-rule">
-          <b>Two colours, one meaning each, everywhere on this page.</b>
+          <b>Two colours, one meaning each, in every figure on this page.</b>
           <span class="wm-swatch wm-swatch-mark"></span>Red is the mark &mdash; a 1,
           the watermarked run, evidence the key was used.
           <span class="wm-swatch wm-swatch-plain"></span>Blue is its absence &mdash;
@@ -60,6 +60,13 @@
       <div class="wm-press-stat">word <b id="statWord">&mdash;</b></div>
       <div class="wm-press-stat">mean score <b id="statG">&mdash;</b></div>
       <div class="wm-press-stat">odds against chance <b id="statZ">&mdash;</b></div>
+    </div>
+    <div class="wm-press-controls">
+      <button class="wm-btn wm-btn--ghost" id="pressPause">Pause</button>
+      <button class="wm-btn wm-btn--ghost" id="pressFaster">Faster</button>
+      <span class="wm-press-note" id="liveNote">Nothing has been downloaded yet.
+        This is a recording of a real run &mdash; every candidate, every g-value, every
+        match.</span>
     </div>
 
     <div class="wm-press-grid">
@@ -107,13 +114,13 @@
         </svg>
         <span class="wm-lamp-label">Hold a light</span>
       </button>
-      <div class="wm-story">
+      <div class="wm-story" data-label="Watermarked">
         <h3>Watermarked</h3>
         <div class="wm-storyline"><span id="printedLine">setting&hellip;</span></div>
         <div class="wm-given-note">Grey: the prompt it was given. Black: what it wrote.</div>
         <div class="wm-stream" id="printed"></div>
       </div>
-      <div class="wm-story wm-story--control">
+      <div class="wm-story wm-story--control" data-label="Not watermarked">
         <h3>The same model, not watermarked</h3>
         <div class="wm-storyline"><span id="printedLinePl">setting&hellip;</span></div>
         <div class="wm-stream" id="printedPl"></div>
@@ -121,16 +128,15 @@
     </div>
     <div class="wm-lamp-tally" id="lampTally" aria-live="polite"></div>
     <div class="wm-lamp-note" id="litNote">
-      <b>What you are looking for.</b> Every word above was chosen out of eight the
-      model would have accepted, and the key gives each of the eight a hidden 1 or
-      0 &mdash; three bits per word. Without the key those bits fall like coin
-      tosses nobody can call: all three come up 1 in one word out of eight, and all
-      three come up 0 in one word out of eight, equally often. Tournament sampling
-      keeps the 1s, so the key tips that balance. Under the light only those two
-      extremes show &mdash; <b class="wm-lit-red">every bit 1</b> and
-      <b class="wm-lit-blue">every bit 0</b>. Text written without the key comes up
-      mixed. Watermarked text comes up red. Take the light and find out which
-      column is which.
+      <b>What you are looking for.</b> Each word carries three hidden bits, fixed
+      by the key. Without the key they fall like coin tosses nobody can call, so
+      all three come up 1 about as often as all three come up 0 &mdash; one word
+      in eight either way. Tournament sampling keeps the 1s, and tips that
+      balance. Under the light those two extremes are all that shows:
+      <b class="wm-lit-red">every bit 1</b> and <b class="wm-lit-blue">every bit
+      0</b>. The words themselves are untouched; the light comes from behind
+      them. Unwatermarked text lights up an even mixture. Watermarked text does
+      not. Take the light and find out which column is which.
     </div>
 
     <details class="wm-yours">
@@ -147,13 +153,6 @@
     </details>
     </div>
 
-    <div class="wm-press-controls">
-      <button class="wm-btn wm-btn--ghost" id="pressPause">Pause</button>
-      <button class="wm-btn wm-btn--ghost" id="pressFaster">Faster</button>
-      <span class="wm-press-note" id="liveNote">Nothing has been downloaded yet.
-        This is a recording of a real run &mdash; every candidate, every g-value, every
-        match.</span>
-    </div>
   </section>
 
   <div class="wm-orn">&#8258;</div>

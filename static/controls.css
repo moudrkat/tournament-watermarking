@@ -282,15 +282,19 @@ a[href^="#ref"]:hover { text-decoration: underline; }
    and the marked words do not, so the light appears to come through them. */
 .wm-tok.is-lit.wm-g8 {
   position: relative; z-index: 4;
+  /* Light, not paint. Red means the mark in the figures, where colour is doing
+     a job; forcing it into the light here only made the glow look like ink laid
+     on the page again. What comes through is warm, and the other is cool, which
+     is what light through paper does and needs no key to read. */
   text-shadow: 0 0 2px rgba(255,255,252,1), 0 0 5px rgba(255,252,236,1),
                0 0 11px rgba(255,244,206,1), 0 0 22px rgba(255,226,166,1),
                0 0 42px rgba(255,205,130,.9), 0 0 76px rgba(255,186,104,.6);
 }
 .wm-tok.is-lit.wm-g0 {
   position: relative; z-index: 4;
-  text-shadow: 0 0 2px rgba(246,251,255,1), 0 0 6px rgba(214,234,254,1),
-               0 0 13px rgba(160,202,246,.95), 0 0 26px rgba(112,172,232,.8),
-               0 0 48px rgba(78,146,214,.5);
+  text-shadow: 0 0 2px rgba(248,252,255,1), 0 0 6px rgba(220,238,254,1),
+               0 0 14px rgba(176,212,248,.92), 0 0 28px rgba(130,182,234,.72),
+               0 0 50px rgba(96,156,214,.44);
 }
 .wm-tok.is-lit.wm-skip { opacity: .06; }
 @media (prefers-reduced-motion: reduce) { .wm-lamp { transition: none; } }
@@ -373,8 +377,9 @@ a[href^="#ref"]:hover { text-decoration: underline; }
                0 0 19px rgba(255,212,158,.85);
 }
 .wm-lit-blue {
-  color: rgba(150,168,198,.42); background: rgba(28,22,14,.9); padding: .05em .4em;
-  text-shadow: 0 0 6px rgba(12,22,42,.9), 0 0 16px rgba(14,26,48,.7);
+  color: rgba(58,34,18,.96); background: rgba(28,22,14,.9); padding: .05em .4em;
+  text-shadow: 0 0 2px rgba(248,252,255,1), 0 0 6px rgba(224,240,254,1),
+               0 0 14px rgba(180,214,248,1), 0 0 28px rgba(132,184,236,.85);
 }
 /* Each figure sits under its own label. */
 .wm-tally-fig { grid-column: 1; grid-row: 2; opacity: .95; }
@@ -423,3 +428,8 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 }
 .wm-ednote-inline b { letter-spacing: .08em; text-transform: uppercase;
   font-size: 10px; color: var(--wm-mark); margin-right: 5px; }
+
+/* While the light is held, a drag moves it instead of scrolling the page.
+   Without this the torch is unusable on a phone: every attempt to move it
+   scrolls away from the thing you are trying to look at. */
+.wm-press-texts.is-holding { touch-action: none; }

@@ -63,6 +63,18 @@ body, gradio-app, .gradio-container {
 }
 .wm-sheet > * { position: relative; z-index: 1; }
 
+/* On a phone the sheet is about 370px wide, and a 96px torn border on each side
+   left barely 180px of middle -- the tear ate the column the text was set in.
+   The border scales with the sheet, and the text is given room to clear it. */
+@media (max-width: 700px) {
+  .wmv .wm-sheet::before, .wm-sheet::before { border-width: 34px; }
+  .wmv .wm-sheet, .wm-sheet { padding-left: 30px; padding-right: 30px; }
+}
+@media (max-width: 420px) {
+  .wmv .wm-sheet::before, .wm-sheet::before { border-width: 26px; }
+  .wmv .wm-sheet, .wm-sheet { padding-left: 24px; padding-right: 24px; }
+}
+
 /* halftone: the dot screen a cheap press leaves on any plate */
 .wmv .wm-figure { position: relative; }
 .wmv .wm-figure::after {

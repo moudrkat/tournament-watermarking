@@ -288,11 +288,12 @@ function lampSpots(wrap) {
 function shine(lamp, geo, cx, cy) {
   lamp.style.setProperty("--lx", `${(cx / geo.box.width) * 100}%`);
   lamp.style.setProperty("--ly", `${(cy / geo.box.height) * 100}%`);
-  // The light is wider than a column and always falls across both. Counting
-  // both would mix a watermarked text with an unwatermarked one; counting the
-  // half you are pointing at is one number about one text, which is the only
-  // thing a detector ever reports.
-  const side = cx < geo.box.width / 2 ? "wm" : "pl";
+  // The light is wider than a column and always falls across more than one.
+  // Counting both would mix a watermarked text with an unwatermarked one, so
+  // only the column the light is mostly on is counted -- one number about one
+  // text, which is all a detector ever reports. Decided by what is actually lit
+  // rather than by which half of the box the pointer is in: on a narrow screen
+  // the two columns stack, and there is no left or right to reason about.
   const seen = { wm: { under: 0, marked: 0, bare: 0 },
                  pl: { under: 0, marked: 0, bare: 0 } };
   for (const s of geo.spots) {
@@ -309,6 +310,7 @@ function shine(lamp, geo, cx, cy) {
   // A watermark is not visible in one word; it is visible in how many. Counting
   // what is under the light, against what chance would put there, is the only
   // way to read it at a glance without overstating what the glow shows.
+  const side = seen.wm.under >= seen.pl.under ? "wm" : "pl";
   const tally = $("lampTally");
   if (tally) {
     // Exact, not a rule of thumb: three g-values all landing on 1 has
@@ -332,9 +334,14 @@ function shine(lamp, geo, cx, cy) {
           <em>chance of ${marked} all&#8209;1 in ${under} words</em></span>
         </div>`;
     };
+    // The column's own short name, so the readout is right whether the two sit
+    // side by side or stacked one above the other on a narrow screen.
+    const heading = (id) =>
+      document.querySelector(`#${id}`)?.closest(".wm-story")?.dataset.label
+        || "This column";
     const html = side === "wm"
-      ? row("wm", "Left column", "\u25c9")
-      : row("pl", "Right column", "\u25cb");
+      ? row("wm", heading("printed"), "\u25c9")
+      : row("pl", heading("printedPl"), "\u25cb");
     tally.innerHTML = html;
   }
 }
