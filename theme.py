@@ -375,49 +375,27 @@ body, gradio-app, .gradio-container {{
 /* An object, not a background: torn edges, water blooms, foxing, crumple
    shading and press grain. Every layer is generated or inline, so the page
    stays self-contained. */
-.wm-paper {{
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)) drop-shadow(0 22px 50px rgba(0,0,0,.55));
-  transform: rotate(-0.32deg);
-}}
+/* No filter here. A drop-shadow on an element this tall re-rasterises on every
+   scrolled frame; the torn edge and its shadow are baked into the image
+   instead, which costs nothing to scroll. */
+.wm-paper {{ transform: rotate(-0.32deg); }}
 .wmv .wm-sheet, .wm-sheet {{
   position: relative;
-  background-color: var(--wm-surface);
-  background-image:
-    url("paper-tone.jpg"),
-    {_AGING_LIGHT};
-  background-size: {_AGING_SIZES};
+  /* One image, baked from the ageing layers by tools/bake_paper.py. Authored as
+     ~166 gradients, shipped as one: the browser was recompositing all of them
+     over a very tall sheet and scroll frames reached 450ms. */
+  background-image: url("paper-aged.webp");
+  background-size: 100% 100%;
   background-repeat: no-repeat;
-  background-blend-mode: {_AGING_BLEND};
-  -webkit-mask-image: {_DECKLE}; mask-image: {_DECKLE};
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }}
 @media (prefers-color-scheme: dark) {{
   :root:where(:not([data-theme="light"])) .wm-sheet {{ background-image: {_AGING_DARK}; }}
 }}
 :root[data-theme="dark"] .wm-sheet, .dark .wm-sheet {{ background-image: {_AGING_DARK}; }}
 
-/* the sheet has been screwed up and smoothed out again */
-.wmv .wm-sheet::after, .wm-sheet::after {{
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-  mix-blend-mode: overlay; opacity: .78;
-  background-image: {_CRUMPLE_BROAD}, {_CRUMPLE_FINE};
-  background-size: 1000px 1000px, 520px 520px;
-  background-blend-mode: soft-light;
-  /* Crumple is not uniform: a sheet is screwed up hardest in a few places and
-     merely rumpled elsewhere. The mask concentrates it, over a faint base. */
-  -webkit-mask-image:
-    {_CRUMPLE_MASK};
-  mask-image:
-    {_CRUMPLE_MASK};
-}}
-
-/* press grain, multiplied over everything */
-.wmv .wm-sheet::before, .wm-sheet::before {{
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-  opacity: .26; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
-}}
+/* Crumple and press grain are baked into paper-aged.jpg by tools/bake_paper.py.
+   They used to be two full-height overlays with blend modes, and that was what
+   scrolling was paying for. */
 .wm-sheet > * {{ position: relative; z-index: 1; }}
 
 /* halftone: the dot screen a cheap press leaves on any plate */
@@ -450,22 +428,55 @@ body, gradio-app, .gradio-container {{
 }}
 .wmv .wm-emblem svg {{ width: 100%; height: auto; }}
 
-/* Held to the light: the ink recedes into the stock and the mark comes up. */
-.wm-lit .wm-sheet {{ background-color: #fdf3d4; }}
+/* Held to the light.
+   The mark that comes up is the mark itself: every token whose g-value is 1
+   glows in its own place in the text, and everything else recedes. So what you
+   see through the paper is not an ornament standing for the watermark, it is
+   the watermark -- the same bits the detector reads, sitting over the words
+   they belong to. Do it while the unmarked column is beside it and the
+   difference is the whole argument. */
+.wm-lit .wm-sheet {{ background-color: #fbf1d6; }}
 .wm-lit .wm-emblem {{
-  color: rgba(120,84,26,.30); transform: translate(-50%, -50%) rotate(-7deg) scale(1.03);
+  color: rgba(120,84,26,.10); transform: translate(-50%, -50%) rotate(-7deg) scale(1.03);
 }}
 .wm-lit .wm-article, .wm-lit .wm-slug, .wm-lit .wm-dateline,
 .wm-lit .wm-tabs, .wm-lit .wm-panel > *:not(#streams):not(#evidence),
-.wm-lit .wm-colophon, .wm-lit .wm-orn, .wm-lit .wm-section-rule {{
-  opacity: .13; transition: opacity .55s ease;
+.wm-lit .wm-primer, .wm-lit .wm-press-bar, .wm-lit .wm-press-grid,
+.wm-lit .wm-press-controls, .wm-lit .wm-yours, .wm-lit .wm-modules,
+.wm-lit .wm-listings, .wm-lit .wm-colophon, .wm-lit .wm-orn,
+.wm-lit .wm-section-rule {{
+  opacity: .10; transition: opacity .55s ease;
 }}
-.wm-lit .wm-story h3, .wm-lit .wm-storyline {{ opacity: .18; transition: opacity .55s ease; }}
-.wm-lit .wm-stream {{ color: rgba(20,18,12,.14); column-rule-color: transparent; }}
-.wm-lit .wm-tok {{ filter: saturate(2.1) contrast(1.35); }}
-.wm-lit .wm-tok.wm-skip {{ opacity: .06; }}
-.wm-lit .wm-figure--live {{ opacity: .22; transition: opacity .55s ease; }}
-.wmv .wm-sheet, .wm-sheet {{ transition: background-color .55s ease; }}
+.wm-lit .wm-story h3 {{ opacity: .34; transition: opacity .55s ease; }}
+.wm-lit .wm-storyline, .wm-lit .wm-given-note {{ opacity: .16; }}
+.wm-lit .wm-stream {{ column-rule-color: transparent; }}
+
+/* the letters withdraw into the stock */
+.wm-lit .wm-stream .wm-tok {{
+  color: rgba(20,18,12,.22);
+  background: transparent !important;
+  transition: color .5s ease, background-color .5s ease, box-shadow .5s ease;
+}}
+.wm-lit .wm-given {{ opacity: .12; }}
+
+/* Only tokens carrying every g-value at 1 come through.
+   Lighting everything above a half was useless: unmarked text clears a half
+   about as often as marked text does, so both columns lit up and the eye saw
+   no difference. A full house is the discriminating event -- around a third of
+   marked tokens against an eighth of unmarked ones -- so that is what glows. */
+.wm-lit .wm-stream .wm-tok.wm-g7 {{ background: rgba(155,51,40,.14) !important; color: rgba(20,18,12,.34); }}
+.wm-lit .wm-stream .wm-tok.wm-g8 {{
+  background: rgba(155,51,40,.72) !important; color: rgba(255,248,232,.94);
+  box-shadow: 0 0 7px rgba(155,51,40,.5);
+}}
+.wm-lit .wm-stream .wm-tok.wm-skip {{ opacity: .05; }}
+
+/* a line that only exists while the page is held up */
+.wm-lit-note {{
+  display: none; font-family: var(--wm-serif); font-style: italic;
+  font-size: 13px; color: var(--wm-ink2); margin: 10px 0 2px;
+}}
+.wm-lit .wm-lit-note {{ display: block; opacity: 1 !important; }}
 
 /* the switch itself, set like a small standing head */
 .wmv .wm-light-btn {{

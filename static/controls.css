@@ -240,3 +240,58 @@ a[href^="#ref"]:hover { text-decoration: underline; }
   font-family: var(--wm-sans); font-size: 9px; letter-spacing: .11em;
   text-transform: uppercase; color: var(--wm-muted); margin: -4px 0 7px;
 }
+
+/* --- the lamp ---------------------------------------------------------- */
+/* A light passed behind the sheet. Where it falls the ink withdraws into the
+   stock and the tokens carrying the whole mark come up, so what you see through
+   the paper is the watermark itself rather than a picture of one. */
+/* The torch stands between the two columns, which is the only place it means
+   anything: one side carries the mark, the other does not. */
+.wm-lamp-btn {
+  position: absolute; left: 50%; top: -6px; transform: translateX(-50%);
+  z-index: 4; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  background: var(--wm-ink); color: var(--wm-surface);
+  border: 1px solid var(--wm-ink); border-radius: 0; padding: 7px 13px;
+  font-family: var(--wm-sans); font-size: 9.5px; font-weight: 700;
+  letter-spacing: .13em; text-transform: uppercase;
+  box-shadow: 2px 2px 0 rgba(20,18,12,.28);
+}
+.wm-torch { width: 17px; height: 17px; overflow: visible; }
+.wm-torch .body, .wm-torch .grip { fill: currentColor; }
+.wm-torch .beam { fill: currentColor; opacity: .55; }
+.wm-torch .ray { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; opacity: .75; }
+.wm-lamp-btn:hover .wm-torch .beam { opacity: .9; }
+.wm-lamp-btn:hover:not(:disabled) { background: var(--wm-mark); border-color: var(--wm-mark); }
+.wm-lamp-btn:disabled { opacity: .55; cursor: progress; }
+.wm-lamp-note {
+  font-family: var(--wm-serif); font-style: italic; font-size: 12.6px;
+  color: var(--wm-ink2); line-height: 1.45; margin: 10px 0 0;
+  border-top: 1px solid var(--wm-axis); padding-top: 8px;
+}
+.wm-lamp-note b { font-style: normal; color: var(--wm-ink); }
+
+.wm-press-texts { position: relative; padding-top: 8px; }
+.wm-press-texts.is-holding { cursor: none; }
+/* A light behind pale paper does not read as a glow, it reads as a spotlight:
+   bright where it falls, and the rest of the sheet dropping into shadow. The
+   centre travels by a custom property, so the hole moves rather than the box. */
+.wm-lamp {
+  position: absolute; inset: -16px; pointer-events: none; z-index: 3;
+  opacity: 0; transition: opacity .3s ease;
+  --lx: -20%; --ly: 50%;
+  background:
+    radial-gradient(ellipse 17% 40% at var(--lx) var(--ly),
+      rgba(255,247,222,.62) 0%, rgba(255,243,212,.30) 44%,
+      transparent 60%, rgba(34,24,10,.32) 74%, rgba(30,21,8,.55) 100%);
+}
+.wm-lamp.is-on { opacity: 1; }
+
+/* under the light: the letters recede, and only a full mark glows */
+.wm-tok.is-lit { color: rgba(20,18,12,.20); background: transparent !important; }
+.wm-tok.is-lit.wm-g7 { background: rgba(155,51,40,.16) !important; color: rgba(20,18,12,.34); }
+.wm-tok.is-lit.wm-g8 {
+  background: rgba(160,44,32,.92) !important; color: rgba(255,250,236,.99);
+  box-shadow: 0 0 10px rgba(190,70,50,.75), 0 0 22px rgba(255,220,170,.5);
+}
+.wm-tok.is-lit.wm-skip { opacity: .06; }
+@media (prefers-reduced-motion: reduce) { .wm-lamp { transition: none; } }

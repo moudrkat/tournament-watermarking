@@ -35,187 +35,18 @@ body, gradio-app, .gradio-container {
 /* An object, not a background: torn edges, water blooms, foxing, crumple
    shading and press grain. Every layer is generated or inline, so the page
    stays self-contained. */
-.wm-paper {
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)) drop-shadow(0 22px 50px rgba(0,0,0,.55));
-  transform: rotate(-0.32deg);
-}
+/* No filter here. A drop-shadow on an element this tall re-rasterises on every
+   scrolled frame; the torn edge and its shadow are baked into the image
+   instead, which costs nothing to scroll. */
+.wm-paper { transform: rotate(-0.32deg); }
 .wmv .wm-sheet, .wm-sheet {
   position: relative;
-  background-color: var(--wm-surface);
-  background-image:
-    url("paper-tone.jpg"),
-    radial-gradient(ellipse 28% 24% at 11% 30%, rgba(110,74,26,0.118) 0%, rgba(110,74,26,0.177) 62%, transparent 74%),
-    radial-gradient(ellipse 24% 26% at -3% 55%, rgba(110,74,26,0.077) 0%, rgba(110,74,26,0.116) 62%, transparent 74%),
-    radial-gradient(ellipse 32% 17% at 101% 4%, rgba(110,74,26,0.089) 0%, rgba(110,74,26,0.134) 62%, transparent 74%),
-    radial-gradient(ellipse 34% 15% at 83% 42%, rgba(110,74,26,0.107) 0%, rgba(110,74,26,0.160) 62%, transparent 74%),
-    radial-gradient(ellipse 39% 19% at 22% 36%, rgba(110,74,26,0.171) 0%, rgba(110,74,26,0.257) 62%, transparent 74%),
-    radial-gradient(ellipse 38% 28% at 13% 54%, rgba(110,74,26,0.117) 0%, rgba(110,74,26,0.175) 62%, transparent 74%),
-    radial-gradient(ellipse 26% 18% at 84% 70%, rgba(110,74,26,0.172) 0%, rgba(110,74,26,0.258) 62%, transparent 74%),
-    radial-gradient(ellipse 27% 23% at 86% 30%, rgba(110,74,26,0.179) 0%, rgba(110,74,26,0.269) 62%, transparent 74%),
-    radial-gradient(ellipse 40% 17% at 90% 65%, rgba(110,74,26,0.081) 0%, rgba(110,74,26,0.121) 62%, transparent 74%),
-    radial-gradient(ellipse 21% 13% at 58% 50%, rgba(110,74,26,0.055), transparent 70%),
-    radial-gradient(ellipse 21% 16% at 70% 87%, rgba(110,74,26,0.040), transparent 70%),
-    radial-gradient(ellipse 19% 16% at 59% 17%, rgba(110,74,26,0.078), transparent 70%),
-    radial-gradient(ellipse 26% 8% at 77% 17%, rgba(110,74,26,0.076), transparent 70%),
-    radial-gradient(ellipse 23% 15% at 31% 69%, rgba(110,74,26,0.068), transparent 70%),
-    radial-gradient(circle 1.43px at 76.67% 96.99%, rgba(120,70,24,0.363), transparent 100%),
-    radial-gradient(circle 2.50px at 85.73% 2.21%, rgba(120,70,24,0.382), transparent 100%),
-    radial-gradient(circle 1.47px at 72.54% 76.19%, rgba(120,70,24,0.220), transparent 100%),
-    radial-gradient(circle 2.59px at 42.14% 78.86%, rgba(120,70,24,0.355), transparent 100%),
-    radial-gradient(circle 1.63px at 35.59% 20.46%, rgba(120,70,24,0.319), transparent 100%),
-    radial-gradient(circle 2.02px at 55.76% 96.44%, rgba(120,70,24,0.201), transparent 100%),
-    radial-gradient(circle 2.30px at 32.74% 98.40%, rgba(120,70,24,0.433), transparent 100%),
-    radial-gradient(circle 1.37px at 31.41% 78.11%, rgba(120,70,24,0.426), transparent 100%),
-    radial-gradient(circle 0.81px at 57.42% 26.44%, rgba(120,70,24,0.357), transparent 100%),
-    radial-gradient(circle 1.40px at 33.63% 65.88%, rgba(120,70,24,0.388), transparent 100%),
-    radial-gradient(circle 1.72px at 52.86% 85.57%, rgba(120,70,24,0.398), transparent 100%),
-    radial-gradient(circle 2.20px at 17.52% 5.02%, rgba(120,70,24,0.427), transparent 100%),
-    radial-gradient(circle 0.70px at 96.96% 68.15%, rgba(120,70,24,0.185), transparent 100%),
-    radial-gradient(circle 2.06px at 2.24% 33.28%, rgba(120,70,24,0.354), transparent 100%),
-    radial-gradient(circle 1.46px at 64.76% 43.05%, rgba(120,70,24,0.249), transparent 100%),
-    radial-gradient(circle 2.14px at 26.12% 77.00%, rgba(120,70,24,0.271), transparent 100%),
-    radial-gradient(circle 0.83px at 65.68% 81.73%, rgba(120,70,24,0.425), transparent 100%),
-    radial-gradient(circle 0.97px at 48.43% 71.17%, rgba(120,70,24,0.316), transparent 100%),
-    radial-gradient(circle 0.51px at 53.07% 21.65%, rgba(120,70,24,0.385), transparent 100%),
-    radial-gradient(circle 1.73px at 33.14% 1.00%, rgba(120,70,24,0.456), transparent 100%),
-    radial-gradient(circle 0.84px at 41.82% 90.95%, rgba(120,70,24,0.226), transparent 100%),
-    radial-gradient(circle 0.58px at 26.03% 12.21%, rgba(120,70,24,0.237), transparent 100%),
-    radial-gradient(circle 0.58px at 68.13% 93.35%, rgba(120,70,24,0.443), transparent 100%),
-    radial-gradient(circle 1.79px at 5.12% 25.91%, rgba(120,70,24,0.286), transparent 100%),
-    radial-gradient(circle 2.50px at 58.18% 92.91%, rgba(120,70,24,0.210), transparent 100%),
-    radial-gradient(circle 2.49px at 65.06% 9.78%, rgba(120,70,24,0.452), transparent 100%),
-    radial-gradient(circle 2.10px at 95.50% 86.87%, rgba(120,70,24,0.335), transparent 100%),
-    radial-gradient(circle 1.63px at 22.40% 88.11%, rgba(120,70,24,0.298), transparent 100%),
-    radial-gradient(circle 0.59px at 79.33% 86.39%, rgba(120,70,24,0.446), transparent 100%),
-    radial-gradient(circle 1.80px at 3.44% 71.88%, rgba(120,70,24,0.337), transparent 100%),
-    radial-gradient(circle 0.80px at 52.49% 17.05%, rgba(120,70,24,0.451), transparent 100%),
-    radial-gradient(circle 2.36px at 60.09% 70.00%, rgba(120,70,24,0.274), transparent 100%),
-    radial-gradient(circle 1.62px at 8.39% 20.58%, rgba(120,70,24,0.406), transparent 100%),
-    radial-gradient(circle 2.52px at 69.71% 72.73%, rgba(120,70,24,0.258), transparent 100%),
-    radial-gradient(circle 2.41px at 47.36% 52.13%, rgba(120,70,24,0.336), transparent 100%),
-    radial-gradient(circle 2.46px at 82.23% 94.99%, rgba(120,70,24,0.417), transparent 100%),
-    radial-gradient(circle 2.50px at 52.83% 83.57%, rgba(120,70,24,0.228), transparent 100%),
-    radial-gradient(circle 1.84px at 38.48% 45.21%, rgba(120,70,24,0.306), transparent 100%),
-    radial-gradient(circle 2.58px at 11.48% 56.93%, rgba(120,70,24,0.315), transparent 100%),
-    radial-gradient(circle 1.30px at 97.98% 40.98%, rgba(120,70,24,0.377), transparent 100%),
-    radial-gradient(circle 1.32px at 10.15% 3.11%, rgba(120,70,24,0.251), transparent 100%),
-    radial-gradient(circle 2.09px at 25.74% 15.89%, rgba(120,70,24,0.287), transparent 100%),
-    radial-gradient(circle 1.78px at 36.05% 12.72%, rgba(120,70,24,0.340), transparent 100%),
-    radial-gradient(circle 0.60px at 62.47% 97.10%, rgba(120,70,24,0.324), transparent 100%),
-    radial-gradient(circle 0.69px at 51.13% 32.49%, rgba(120,70,24,0.396), transparent 100%),
-    radial-gradient(circle 2.09px at 26.47% 60.96%, rgba(120,70,24,0.317), transparent 100%),
-    radial-gradient(circle 1.23px at 63.07% 63.68%, rgba(120,70,24,0.448), transparent 100%),
-    radial-gradient(circle 1.33px at 97.44% 66.96%, rgba(120,70,24,0.219), transparent 100%),
-    radial-gradient(circle 0.84px at 14.22% 31.73%, rgba(120,70,24,0.373), transparent 100%),
-    radial-gradient(circle 1.19px at 0.03% 2.14%, rgba(120,70,24,0.303), transparent 100%),
-    radial-gradient(circle 0.62px at 90.95% 98.28%, rgba(120,70,24,0.257), transparent 100%),
-    radial-gradient(circle 1.76px at 89.26% 90.17%, rgba(120,70,24,0.252), transparent 100%),
-    radial-gradient(circle 1.40px at 46.80% 62.95%, rgba(120,70,24,0.215), transparent 100%),
-    radial-gradient(circle 1.50px at 47.72% 71.08%, rgba(120,70,24,0.266), transparent 100%),
-    radial-gradient(circle 2.58px at 60.30% 97.36%, rgba(120,70,24,0.428), transparent 100%),
-    radial-gradient(circle 1.82px at 68.40% 60.07%, rgba(120,70,24,0.370), transparent 100%),
-    radial-gradient(circle 2.30px at 72.03% 84.87%, rgba(120,70,24,0.326), transparent 100%),
-    radial-gradient(circle 0.58px at 50.27% 18.79%, rgba(120,70,24,0.391), transparent 100%),
-    radial-gradient(circle 0.74px at 78.84% 61.87%, rgba(120,70,24,0.205), transparent 100%),
-    radial-gradient(circle 1.34px at 89.42% 74.38%, rgba(120,70,24,0.409), transparent 100%),
-    radial-gradient(circle 2.21px at 90.52% 17.72%, rgba(120,70,24,0.342), transparent 100%),
-    radial-gradient(circle 1.94px at 82.70% 25.09%, rgba(120,70,24,0.326), transparent 100%),
-    radial-gradient(circle 2.24px at 91.98% 29.70%, rgba(120,70,24,0.371), transparent 100%),
-    radial-gradient(circle 1.03px at 60.50% 29.41%, rgba(120,70,24,0.440), transparent 100%),
-    radial-gradient(circle 1.52px at 64.75% 80.62%, rgba(120,70,24,0.421), transparent 100%),
-    radial-gradient(circle 2.42px at 32.79% 12.57%, rgba(120,70,24,0.258), transparent 100%),
-    radial-gradient(circle 0.54px at 61.69% 98.22%, rgba(120,70,24,0.197), transparent 100%),
-    radial-gradient(circle 2.01px at 30.34% 17.91%, rgba(120,70,24,0.437), transparent 100%),
-    radial-gradient(circle 1.93px at 31.33% 34.84%, rgba(120,70,24,0.237), transparent 100%),
-    radial-gradient(circle 0.90px at 1.46% 5.85%, rgba(120,70,24,0.329), transparent 100%),
-    radial-gradient(circle 1.39px at 38.39% 5.16%, rgba(120,70,24,0.231), transparent 100%),
-    radial-gradient(circle 1.16px at 97.79% 60.96%, rgba(120,70,24,0.327), transparent 100%),
-    radial-gradient(circle 0.57px at 42.61% 82.43%, rgba(120,70,24,0.394), transparent 100%),
-    radial-gradient(circle 1.85px at 80.13% 18.53%, rgba(120,70,24,0.214), transparent 100%),
-    radial-gradient(circle 0.82px at 36.72% 36.32%, rgba(120,70,24,0.324), transparent 100%),
-    radial-gradient(circle 1.89px at 20.78% 3.34%, rgba(120,70,24,0.315), transparent 100%),
-    radial-gradient(circle 2.16px at 18.21% 88.76%, rgba(120,70,24,0.291), transparent 100%),
-    radial-gradient(circle 1.50px at 74.68% 37.35%, rgba(120,70,24,0.409), transparent 100%),
-    radial-gradient(circle 0.86px at 36.29% 95.66%, rgba(120,70,24,0.264), transparent 100%),
-    radial-gradient(circle 0.90px at 27.41% 22.59%, rgba(120,70,24,0.420), transparent 100%),
-    radial-gradient(circle 1.48px at 26.92% 78.57%, rgba(120,70,24,0.349), transparent 100%),
-    radial-gradient(circle 0.61px at 9.17% 85.98%, rgba(120,70,24,0.412), transparent 100%),
-    radial-gradient(circle 1.04px at 89.78% 88.55%, rgba(120,70,24,0.197), transparent 100%),
-    radial-gradient(circle 0.81px at 63.49% 21.59%, rgba(120,70,24,0.322), transparent 100%),
-    radial-gradient(circle 0.95px at 29.22% 47.19%, rgba(120,70,24,0.181), transparent 100%),
-    radial-gradient(circle 2.48px at 95.69% 78.81%, rgba(120,70,24,0.427), transparent 100%),
-    radial-gradient(circle 2.20px at 18.90% 84.19%, rgba(120,70,24,0.424), transparent 100%),
-    radial-gradient(circle 2.59px at 69.28% 54.54%, rgba(120,70,24,0.298), transparent 100%),
-    radial-gradient(circle 2.15px at 49.57% 34.58%, rgba(120,70,24,0.411), transparent 100%),
-    radial-gradient(circle 1.60px at 93.13% 24.52%, rgba(120,70,24,0.437), transparent 100%),
-    radial-gradient(circle 1.13px at 77.96% 34.69%, rgba(120,70,24,0.273), transparent 100%),
-    radial-gradient(circle 1.29px at 90.93% 99.43%, rgba(120,70,24,0.351), transparent 100%),
-    radial-gradient(circle 2.60px at 56.75% 51.49%, rgba(120,70,24,0.308), transparent 100%),
-    radial-gradient(circle 1.74px at 21.40% 3.73%, rgba(120,70,24,0.421), transparent 100%),
-    radial-gradient(circle 1.12px at 4.45% 33.92%, rgba(120,70,24,0.352), transparent 100%),
-    radial-gradient(circle 1.67px at 70.23% 31.89%, rgba(120,70,24,0.368), transparent 100%),
-    radial-gradient(circle 1.78px at 56.17% 35.57%, rgba(120,70,24,0.201), transparent 100%),
-    radial-gradient(circle 2.59px at 84.11% 68.13%, rgba(120,70,24,0.205), transparent 100%),
-    radial-gradient(circle 2.25px at 5.81% 49.70%, rgba(120,70,24,0.391), transparent 100%),
-    radial-gradient(circle 1.57px at 21.99% 52.62%, rgba(120,70,24,0.298), transparent 100%),
-    radial-gradient(circle 1.35px at 34.00% 94.88%, rgba(120,70,24,0.341), transparent 100%),
-    radial-gradient(circle 1.84px at 87.86% 24.35%, rgba(120,70,24,0.372), transparent 100%),
-    radial-gradient(circle 1.36px at 78.35% 24.66%, rgba(120,70,24,0.370), transparent 100%),
-    radial-gradient(circle 2.45px at 1.26% 36.50%, rgba(120,70,24,0.337), transparent 100%),
-    radial-gradient(circle 0.66px at 40.62% 84.61%, rgba(120,70,24,0.192), transparent 100%),
-    radial-gradient(circle 1.57px at 12.27% 80.60%, rgba(120,70,24,0.456), transparent 100%),
-    radial-gradient(circle 1.96px at 3.21% 40.36%, rgba(120,70,24,0.215), transparent 100%),
-    radial-gradient(circle 2.00px at 11.01% 24.41%, rgba(120,70,24,0.400), transparent 100%),
-    radial-gradient(circle 0.53px at 28.06% 20.49%, rgba(120,70,24,0.252), transparent 100%),
-    radial-gradient(circle 2.37px at 13.22% 12.48%, rgba(120,70,24,0.276), transparent 100%),
-    radial-gradient(circle 1.05px at 88.75% 90.64%, rgba(120,70,24,0.240), transparent 100%),
-    radial-gradient(circle 2.50px at 68.47% 58.77%, rgba(120,70,24,0.217), transparent 100%),
-    radial-gradient(circle 2.18px at 21.28% 68.57%, rgba(120,70,24,0.374), transparent 100%),
-    radial-gradient(circle 2.25px at 93.34% 19.85%, rgba(120,70,24,0.297), transparent 100%),
-    radial-gradient(circle 0.81px at 20.34% 72.00%, rgba(120,70,24,0.443), transparent 100%),
-    radial-gradient(circle 1.60px at 69.70% 81.18%, rgba(120,70,24,0.254), transparent 100%),
-    radial-gradient(circle 0.52px at 90.18% 85.62%, rgba(120,70,24,0.458), transparent 100%),
-    radial-gradient(circle 2.25px at 56.50% 73.07%, rgba(120,70,24,0.259), transparent 100%),
-    radial-gradient(circle 0.68px at 13.99% 0.10%, rgba(120,70,24,0.192), transparent 100%),
-    radial-gradient(circle 0.98px at 92.65% 38.52%, rgba(120,70,24,0.364), transparent 100%),
-    linear-gradient(93deg, transparent 19.4%, rgba(70,48,16,0.032) 21.0%, rgba(255,250,235,0.022) 22.0%, transparent 22.6%),
-    linear-gradient(88deg, transparent 55.6%, rgba(70,48,16,0.026) 57.0%, rgba(255,250,235,0.018) 57.8%, transparent 58.4%),
-    linear-gradient(91deg, transparent 76.2%, rgba(70,48,16,0.022) 78.0%, rgba(255,250,235,0.015) 79.1%, transparent 79.8%),
-    linear-gradient(2deg, transparent 32.5%, rgba(70,48,16,0.024) 34.0%, rgba(255,250,235,0.017) 34.9%, transparent 35.5%),
-    linear-gradient(3deg, transparent 64.3%, rgba(70,48,16,0.020) 66.0%, rgba(255,250,235,0.014) 67.0%, transparent 67.7%),
-    linear-gradient(176deg, transparent 11.4%, rgba(70,48,16,0.076) 14.2%, rgba(255,252,240,0.114) 15.5%, rgba(70,48,16,0.034) 16.3%, transparent 16.9%),
-    linear-gradient(184deg, transparent 57.9%, rgba(70,48,16,0.239) 59.3%, rgba(255,252,240,0.602) 60.1%, rgba(70,48,16,0.107) 60.5%, transparent 60.8%),
-    linear-gradient(87deg, transparent 57.8%, rgba(70,48,16,0.046) 60.8%, rgba(255,252,240,0.061) 62.3%, rgba(70,48,16,0.021) 63.1%, transparent 63.7%),
-    linear-gradient(91deg, transparent 6.5%, rgba(70,48,16,0.277) 7.7%, rgba(255,252,240,0.766) 8.3%, rgba(70,48,16,0.125) 8.6%, transparent 8.8%),
-    linear-gradient(183deg, transparent 25.0%, rgba(70,48,16,0.014) 28.2%, rgba(255,252,240,0.015) 29.8%, rgba(70,48,16,0.006) 30.7%, transparent 31.4%),
-    linear-gradient(90deg, transparent 61.4%, rgba(70,48,16,0.144) 63.6%, rgba(255,252,240,0.276) 64.7%, rgba(70,48,16,0.065) 65.3%, transparent 65.8%),
-    linear-gradient(182deg, transparent 10.8%, rgba(70,48,16,0.110) 13.3%, rgba(255,252,240,0.187) 14.5%, rgba(70,48,16,0.049) 15.2%, transparent 15.8%),
-    linear-gradient(90deg, transparent 46.3%, rgba(70,48,16,0.034) 49.3%, rgba(255,252,240,0.041) 50.9%, rgba(70,48,16,0.015) 51.7%, transparent 52.4%),
-    linear-gradient(92deg, transparent 14.5%, rgba(70,48,16,0.093) 17.1%, rgba(255,252,240,0.150) 18.4%, rgba(70,48,16,0.042) 19.1%, transparent 19.7%),
-    linear-gradient(90deg, transparent 52.9%, rgba(70,48,16,0.114) 55.4%, rgba(255,252,240,0.197) 56.6%, rgba(70,48,16,0.051) 57.3%, transparent 57.8%),
-    linear-gradient(88deg, transparent 48.1%, rgba(70,48,16,0.034) 51.1%, rgba(255,252,240,0.042) 52.7%, rgba(70,48,16,0.015) 53.5%, transparent 54.2%),
-    linear-gradient(94deg, transparent 92.4%, rgba(70,48,16,0.108) 94.9%, rgba(255,252,240,0.182) 96.1%, rgba(70,48,16,0.048) 96.8%, transparent 97.3%),
-    linear-gradient(175deg, transparent 37.4%, rgba(70,48,16,0.069) 40.1%, rgba(255,252,240,0.100) 41.5%, rgba(70,48,16,0.031) 42.3%, transparent 42.9%),
-    linear-gradient(181deg, transparent 26.9%, rgba(70,48,16,0.260) 28.2%, rgba(255,252,240,0.691) 28.9%, rgba(70,48,16,0.117) 29.2%, transparent 29.5%),
-    radial-gradient(ellipse 9% 9% at 0% 0%, rgba(255,252,238,0.113) 55%, rgba(70,48,16,0.081) 72%, transparent 84%),
-    radial-gradient(ellipse 7% 7% at 100% 0%, rgba(255,252,238,0.042) 55%, rgba(70,48,16,0.030) 72%, transparent 84%),
-    radial-gradient(ellipse 14% 14% at 0% 100%, rgba(255,252,238,0.057) 55%, rgba(70,48,16,0.041) 72%, transparent 84%),
-    radial-gradient(ellipse 6% 6% at 100% 100%, rgba(255,252,238,0.105) 55%, rgba(70,48,16,0.075) 72%, transparent 84%),
-    linear-gradient(180.8deg, transparent 23.3%, rgba(70,48,16,0.027) 26.2%, rgba(255,252,240,0.040) 27.5%, transparent 29.1%),
-    linear-gradient(180.3deg, transparent 29.6%, rgba(70,48,16,0.029) 31.9%, rgba(255,252,240,0.044) 32.9%, transparent 34.2%),
-    linear-gradient(179.3deg, transparent 61.4%, rgba(70,48,16,0.020) 64.7%, rgba(255,252,240,0.029) 66.1%, transparent 67.9%),
-    linear-gradient(90.7deg, transparent 46.5%, rgba(60,40,12,0.055) 48.6%, rgba(255,252,240,0.075) 49.4%, rgba(60,40,12,0.035) 50.4%, transparent 52.5%),
-    radial-gradient(ellipse 20% 12% at 1% 1%, rgba(86,56,16,0.17), transparent 72%),
-    radial-gradient(ellipse 17% 11% at 99% 2%, rgba(86,56,16,0.15), transparent 72%),
-    radial-gradient(ellipse 22% 14% at 2% 99%, rgba(86,56,16,0.26), transparent 72%),
-    radial-gradient(ellipse 26% 16% at 98% 98%, rgba(86,56,16,0.29), transparent 72%),
-    radial-gradient(ellipse 94% 97% at 50% 50%, transparent 66%, rgba(74,52,22,0.24) 100%);
-  background-size: 100% 100%, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto;
+  /* One image, baked from the ageing layers by tools/bake_paper.py. Authored as
+     ~166 gradients, shipped as one: the browser was recompositing all of them
+     over a very tall sheet and scroll frames reached 450ms. */
+  background-image: url("paper-aged.webp");
+  background-size: 100% 100%;
   background-repeat: no-repeat;
-  background-blend-mode: multiply, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal, normal;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1700' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.009 0.026' numOctaves='5' seed='17'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='64' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg filter='url(%23d)'%3E%3Crect x='26' y='26' width='1148' height='1648' fill='%23fff'/%3E%3Crect x='6' y='210' width='30' height='96' fill='%23fff'/%3E%3Crect x='1166' y='520' width='28' height='120' fill='%23fff'/%3E%3Crect x='250' y='6' width='128' height='26' fill='%23fff'/%3E%3Crect x='800' y='1666' width='150' height='26' fill='%23fff'/%3E%3Crect x='10' y='1180' width='26' height='150' fill='%23fff'/%3E%3Crect x='1170' y='1320' width='24' height='90' fill='%23fff'/%3E%3Crect x='560' y='8' width='90' height='22' fill='%23fff'/%3E%3Cellipse cx='58' cy='690' rx='16' ry='27' fill='%23000'/%3E%3Cellipse cx='1148' cy='1180' rx='19' ry='22' fill='%23000'/%3E%3Cellipse cx='612' cy='1672' rx='34' ry='15' fill='%23000'/%3E%3Cellipse cx='1132' cy='300' rx='13' ry='18' fill='%23000'/%3E%3C/g%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1700' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.009 0.026' numOctaves='5' seed='17'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='64' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg filter='url(%23d)'%3E%3Crect x='26' y='26' width='1148' height='1648' fill='%23fff'/%3E%3Crect x='6' y='210' width='30' height='96' fill='%23fff'/%3E%3Crect x='1166' y='520' width='28' height='120' fill='%23fff'/%3E%3Crect x='250' y='6' width='128' height='26' fill='%23fff'/%3E%3Crect x='800' y='1666' width='150' height='26' fill='%23fff'/%3E%3Crect x='10' y='1180' width='26' height='150' fill='%23fff'/%3E%3Crect x='1170' y='1320' width='24' height='90' fill='%23fff'/%3E%3Crect x='560' y='8' width='90' height='22' fill='%23fff'/%3E%3Cellipse cx='58' cy='690' rx='16' ry='27' fill='%23000'/%3E%3Cellipse cx='1148' cy='1180' rx='19' ry='22' fill='%23000'/%3E%3Cellipse cx='612' cy='1672' rx='34' ry='15' fill='%23000'/%3E%3Cellipse cx='1132' cy='300' rx='13' ry='18' fill='%23000'/%3E%3C/g%3E%3C/svg%3E");
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) .wm-sheet { background-image: radial-gradient(ellipse 28% 24% at 11% 30%, rgba(150,120,70,0.065) 0%, rgba(150,120,70,0.097) 62%, transparent 74%),
@@ -552,57 +383,9 @@ body, gradio-app, .gradio-container {
     radial-gradient(ellipse 26% 16% at 98% 98%, rgba(86,56,16,0.29), transparent 72%),
     radial-gradient(ellipse 94% 97% at 50% 50%, transparent 66%, rgba(74,52,22,0.34) 100%); }
 
-/* the sheet has been screwed up and smoothed out again */
-.wmv .wm-sheet::after, .wm-sheet::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-  mix-blend-mode: overlay; opacity: .78;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0026 0.0038' numOctaves='5' seed='11' stitchTiles='stitch' result='t'/%3E%3CfeDiffuseLighting in='t' lighting-color='%23ffffff' surfaceScale='9.0' result='l'%3E%3CfeDistantLight azimuth='58' elevation='42'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='l'%3E%3CfeFuncR type='linear' slope='2.6' intercept='-1.240'/%3E%3CfeFuncG type='linear' slope='2.6' intercept='-1.240'/%3E%3CfeFuncB type='linear' slope='2.6' intercept='-1.240'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='1000' height='1000' filter='url(%23c)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.009 0.012' numOctaves='4' seed='5' stitchTiles='stitch' result='t'/%3E%3CfeDiffuseLighting in='t' lighting-color='%23ffffff' surfaceScale='4.5' result='l'%3E%3CfeDistantLight azimuth='58' elevation='42'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='l'%3E%3CfeFuncR type='linear' slope='2.6' intercept='-1.240'/%3E%3CfeFuncG type='linear' slope='2.6' intercept='-1.240'/%3E%3CfeFuncB type='linear' slope='2.6' intercept='-1.240'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23c)'/%3E%3C/svg%3E");
-  background-size: 1000px 1000px, 520px 520px;
-  background-blend-mode: soft-light;
-  /* Crumple is not uniform: a sheet is screwed up hardest in a few places and
-     merely rumpled elsewhere. The mask concentrates it, over a faint base. */
-  -webkit-mask-image:
-    radial-gradient(ellipse 36% 16% at 21% 62%, rgba(0,0,0,0.75) 0%, transparent 73%),
-    radial-gradient(ellipse 26% 8% at 75% 95%, rgba(0,0,0,0.93) 0%, transparent 75%),
-    radial-gradient(ellipse 28% 16% at 25% 90%, rgba(0,0,0,0.30) 0%, transparent 73%),
-    radial-gradient(ellipse 54% 13% at 44% 36%, rgba(0,0,0,0.53) 0%, transparent 72%),
-    radial-gradient(ellipse 48% 18% at 83% 23%, rgba(0,0,0,0.96) 0%, transparent 75%),
-    radial-gradient(ellipse 49% 15% at 46% 37%, rgba(0,0,0,0.45) 0%, transparent 78%),
-    radial-gradient(ellipse 40% 9% at 66% 28%, rgba(0,0,0,0.98) 0%, transparent 68%),
-    radial-gradient(ellipse 36% 18% at 71% 79%, rgba(0,0,0,0.56) 0%, transparent 77%),
-    radial-gradient(ellipse 49% 18% at 81% 70%, rgba(0,0,0,0.77) 0%, transparent 70%),
-    radial-gradient(ellipse 44% 16% at 59% 29%, rgba(0,0,0,0.48) 0%, transparent 74%),
-    radial-gradient(ellipse 23% 18% at 74% 39%, rgba(0,0,0,0.42) 0%, transparent 70%),
-    radial-gradient(ellipse 35% 13% at 3% 3%, rgba(0,0,0,0.53) 0%, transparent 75%),
-    radial-gradient(ellipse 42% 16% at 97% 4%, rgba(0,0,0,0.95) 0%, transparent 76%),
-    radial-gradient(ellipse 42% 10% at 4% 97%, rgba(0,0,0,0.79) 0%, transparent 71%),
-    radial-gradient(ellipse 47% 9% at 96% 96%, rgba(0,0,0,0.33) 0%, transparent 69%),
-    linear-gradient(rgba(0,0,0,.24), rgba(0,0,0,.24));
-  mask-image:
-    radial-gradient(ellipse 36% 16% at 21% 62%, rgba(0,0,0,0.75) 0%, transparent 73%),
-    radial-gradient(ellipse 26% 8% at 75% 95%, rgba(0,0,0,0.93) 0%, transparent 75%),
-    radial-gradient(ellipse 28% 16% at 25% 90%, rgba(0,0,0,0.30) 0%, transparent 73%),
-    radial-gradient(ellipse 54% 13% at 44% 36%, rgba(0,0,0,0.53) 0%, transparent 72%),
-    radial-gradient(ellipse 48% 18% at 83% 23%, rgba(0,0,0,0.96) 0%, transparent 75%),
-    radial-gradient(ellipse 49% 15% at 46% 37%, rgba(0,0,0,0.45) 0%, transparent 78%),
-    radial-gradient(ellipse 40% 9% at 66% 28%, rgba(0,0,0,0.98) 0%, transparent 68%),
-    radial-gradient(ellipse 36% 18% at 71% 79%, rgba(0,0,0,0.56) 0%, transparent 77%),
-    radial-gradient(ellipse 49% 18% at 81% 70%, rgba(0,0,0,0.77) 0%, transparent 70%),
-    radial-gradient(ellipse 44% 16% at 59% 29%, rgba(0,0,0,0.48) 0%, transparent 74%),
-    radial-gradient(ellipse 23% 18% at 74% 39%, rgba(0,0,0,0.42) 0%, transparent 70%),
-    radial-gradient(ellipse 35% 13% at 3% 3%, rgba(0,0,0,0.53) 0%, transparent 75%),
-    radial-gradient(ellipse 42% 16% at 97% 4%, rgba(0,0,0,0.95) 0%, transparent 76%),
-    radial-gradient(ellipse 42% 10% at 4% 97%, rgba(0,0,0,0.79) 0%, transparent 71%),
-    radial-gradient(ellipse 47% 9% at 96% 96%, rgba(0,0,0,0.33) 0%, transparent 69%),
-    linear-gradient(rgba(0,0,0,.24), rgba(0,0,0,.24));
-}
-
-/* press grain, multiplied over everything */
-.wmv .wm-sheet::before, .wm-sheet::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-  opacity: .26; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
-}
+/* Crumple and press grain are baked into paper-aged.jpg by tools/bake_paper.py.
+   They used to be two full-height overlays with blend modes, and that was what
+   scrolling was paying for. */
 .wm-sheet > * { position: relative; z-index: 1; }
 
 /* halftone: the dot screen a cheap press leaves on any plate */
@@ -635,22 +418,55 @@ body, gradio-app, .gradio-container {
 }
 .wmv .wm-emblem svg { width: 100%; height: auto; }
 
-/* Held to the light: the ink recedes into the stock and the mark comes up. */
-.wm-lit .wm-sheet { background-color: #fdf3d4; }
+/* Held to the light.
+   The mark that comes up is the mark itself: every token whose g-value is 1
+   glows in its own place in the text, and everything else recedes. So what you
+   see through the paper is not an ornament standing for the watermark, it is
+   the watermark -- the same bits the detector reads, sitting over the words
+   they belong to. Do it while the unmarked column is beside it and the
+   difference is the whole argument. */
+.wm-lit .wm-sheet { background-color: #fbf1d6; }
 .wm-lit .wm-emblem {
-  color: rgba(120,84,26,.30); transform: translate(-50%, -50%) rotate(-7deg) scale(1.03);
+  color: rgba(120,84,26,.10); transform: translate(-50%, -50%) rotate(-7deg) scale(1.03);
 }
 .wm-lit .wm-article, .wm-lit .wm-slug, .wm-lit .wm-dateline,
 .wm-lit .wm-tabs, .wm-lit .wm-panel > *:not(#streams):not(#evidence),
-.wm-lit .wm-colophon, .wm-lit .wm-orn, .wm-lit .wm-section-rule {
-  opacity: .13; transition: opacity .55s ease;
+.wm-lit .wm-primer, .wm-lit .wm-press-bar, .wm-lit .wm-press-grid,
+.wm-lit .wm-press-controls, .wm-lit .wm-yours, .wm-lit .wm-modules,
+.wm-lit .wm-listings, .wm-lit .wm-colophon, .wm-lit .wm-orn,
+.wm-lit .wm-section-rule {
+  opacity: .10; transition: opacity .55s ease;
 }
-.wm-lit .wm-story h3, .wm-lit .wm-storyline { opacity: .18; transition: opacity .55s ease; }
-.wm-lit .wm-stream { color: rgba(20,18,12,.14); column-rule-color: transparent; }
-.wm-lit .wm-tok { filter: saturate(2.1) contrast(1.35); }
-.wm-lit .wm-tok.wm-skip { opacity: .06; }
-.wm-lit .wm-figure--live { opacity: .22; transition: opacity .55s ease; }
-.wmv .wm-sheet, .wm-sheet { transition: background-color .55s ease; }
+.wm-lit .wm-story h3 { opacity: .34; transition: opacity .55s ease; }
+.wm-lit .wm-storyline, .wm-lit .wm-given-note { opacity: .16; }
+.wm-lit .wm-stream { column-rule-color: transparent; }
+
+/* the letters withdraw into the stock */
+.wm-lit .wm-stream .wm-tok {
+  color: rgba(20,18,12,.22);
+  background: transparent !important;
+  transition: color .5s ease, background-color .5s ease, box-shadow .5s ease;
+}
+.wm-lit .wm-given { opacity: .12; }
+
+/* Only tokens carrying every g-value at 1 come through.
+   Lighting everything above a half was useless: unmarked text clears a half
+   about as often as marked text does, so both columns lit up and the eye saw
+   no difference. A full house is the discriminating event -- around a third of
+   marked tokens against an eighth of unmarked ones -- so that is what glows. */
+.wm-lit .wm-stream .wm-tok.wm-g7 { background: rgba(155,51,40,.14) !important; color: rgba(20,18,12,.34); }
+.wm-lit .wm-stream .wm-tok.wm-g8 {
+  background: rgba(155,51,40,.72) !important; color: rgba(255,248,232,.94);
+  box-shadow: 0 0 7px rgba(155,51,40,.5);
+}
+.wm-lit .wm-stream .wm-tok.wm-skip { opacity: .05; }
+
+/* a line that only exists while the page is held up */
+.wm-lit-note {
+  display: none; font-family: var(--wm-serif); font-style: italic;
+  font-size: 13px; color: var(--wm-ink2); margin: 10px 0 2px;
+}
+.wm-lit .wm-lit-note { display: block; opacity: 1 !important; }
 
 /* the switch itself, set like a small standing head */
 .wmv .wm-light-btn {

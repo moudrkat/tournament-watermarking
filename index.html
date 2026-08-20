@@ -20,7 +20,6 @@
   <div class="wm-emblem" id="emblem"></div>
 
   <div class="wm-slug">
-    <button class="wm-light-btn" id="lightBtn">&#9681; Hold to the light</button>
     <span>Page 1</span>
     <b>Science &amp; Provenance</b>
     <span>Late edition</span>
@@ -85,7 +84,19 @@
       </div>
     </div>
 
-    <div class="wm-press-texts">
+    <div class="wm-press-texts" id="pressTexts">
+      <div class="wm-lamp" id="lamp" aria-hidden="true"></div>
+      <button class="wm-lamp-btn" id="lampBtn" title="Hold a light behind the page">
+        <svg class="wm-torch" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="beam" d="M9.4 6.6 2.2 3.1v17.8l7.2-3.5z"/>
+          <rect class="body" x="9" y="7.6" width="5.4" height="8.8" rx="1"/>
+          <rect class="grip" x="14.6" y="9.1" width="6.6" height="5.8" rx="1.4"/>
+          <line class="ray" x1="1.4" y1="12" x2="-2.4" y2="12"/>
+          <line class="ray" x1="2.2" y1="7.4" x2="-1.2" y2="5.2"/>
+          <line class="ray" x1="2.2" y1="16.6" x2="-1.2" y2="18.8"/>
+        </svg>
+        <span class="wm-lamp-label">Hold a light</span>
+      </button>
       <div class="wm-story">
         <h3>Watermarked</h3>
         <div class="wm-storyline"><span id="printedLine">setting&hellip;</span></div>
@@ -98,6 +109,8 @@
         <div class="wm-stream" id="printedPl"></div>
       </div>
     </div>
+    <div class="wm-lamp-note" id="litNote">The watermark is already in these two
+      columns. Take the light and pass it behind them.</div>
     <div class="wm-legend-slot" id="streamLegend"></div>
 
     <div class="wm-yours">

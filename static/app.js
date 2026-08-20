@@ -367,6 +367,116 @@ async function generate() {
   }
 }
 
+/**
+ * Pass a light behind the two columns.
+ *
+ * Token positions are measured once, then the lamp travels across and each
+ * token is lit while it lies inside the oval. What comes up is not an emblem
+ * standing for the watermark: it is the tokens whose g-values are all 1, in
+ * their own places in the text. Lighting everything above a half was useless --
+ * unmarked text clears a half about as often as marked text does, so both
+ * columns lit identically. A full mark is the discriminating event.
+ */
+let holding = false;
+
+/** Token centres, measured once: they do not move while the light does. */
+function lampSpots(wrap) {
+  const box = wrap.getBoundingClientRect();
+  return {
+    box,
+    rx: box.width * 0.17,
+    ry: box.height * 0.40,
+    spots: [...wrap.querySelectorAll(".wm-tok")].map((t) => {
+      const r = t.getBoundingClientRect();
+      return { el: t, x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+    }),
+  };
+}
+
+function shine(lamp, geo, cx, cy) {
+  lamp.style.setProperty("--lx", `${(cx / geo.box.width) * 100}%`);
+  lamp.style.setProperty("--ly", `${(cy / geo.box.height) * 100}%`);
+  for (const s of geo.spots) {
+    const dx = (s.x - cx) / geo.rx, dy = (s.y - cy) / geo.ry;
+    s.el.classList.toggle("is-lit", dx * dx + dy * dy <= 1);
+  }
+}
+
+/**
+ * Pick the light up. It sweeps once to show what it does, then follows the
+ * pointer so the light is held rather than watched -- move it over either
+ * column and the tokens carrying the whole mark come up under it, in their own
+ * places in the text. Not an emblem standing for the watermark: the watermark.
+ */
+async function sweepLight() {
+  const wrap = $("pressTexts"), lamp = $("lamp"), btn = $("lampBtn");
+  if (holding) return putItDown();
+  if (!wrap.querySelector(".wm-tok")) {
+    $("litNote").textContent = "Run the press first, then hold a light behind it.";
+    return;
+  }
+  holding = true;
+  wrap.classList.add("is-holding");
+  lamp.classList.add("is-on");
+  btn.querySelector(".wm-lamp-label").textContent = "Put it down";
+
+  let geo = lampSpots(wrap);
+  const onMove = (e) => {
+    const r = geo.box;
+    shine(lamp, geo, e.clientX - r.left, e.clientY - r.top);
+  };
+  const onResize = () => { geo = lampSpots(wrap); };
+  wrap._lampMove = onMove;
+  wrap._lampResize = onResize;
+  wrap.addEventListener("pointermove", onMove);
+  window.addEventListener("resize", onResize);
+
+  // one pass, so it is obvious the light can be moved
+  const travel = geo.box.width + geo.rx * 4;
+  const t0 = performance.now(), dur = 2400;
+  await new Promise((done) => {
+    const step = (now) => {
+      if (!holding) return done();
+      const k = Math.min(1, (now - t0) / dur);
+      shine(lamp, geo, -geo.rx * 2 + k * travel, geo.box.height / 2);
+      if (k < 1) requestAnimationFrame(step);
+      else done();
+    };
+    requestAnimationFrame(step);
+  });
+  if (holding) {
+    describeLight();
+    $("litNote").insertAdjacentHTML("beforeend",
+      ' <b>Move it over either column.</b>');
+  }
+}
+
+function putItDown() {
+  const wrap = $("pressTexts"), lamp = $("lamp"), btn = $("lampBtn");
+  holding = false;
+  wrap.classList.remove("is-holding");
+  lamp.classList.remove("is-on");
+  if (wrap._lampMove) wrap.removeEventListener("pointermove", wrap._lampMove);
+  if (wrap._lampResize) window.removeEventListener("resize", wrap._lampResize);
+  wrap.querySelectorAll(".wm-tok.is-lit").forEach((t) => t.classList.remove("is-lit"));
+  const lab = btn.querySelector(".wm-lamp-label");
+  if (lab) lab.textContent = "Hold a light";
+}
+
+/** What the light revealed, counted rather than asserted. */
+function describeLight() {
+  const note = $("litNote");
+  const full = (id) => document.querySelectorAll(`#${id} .wm-tok.wm-g8`).length;
+  const all = (id) => document.querySelectorAll(`#${id} .wm-tok`).length;
+  const a = full("printed"), b = full("printedPl");
+  const n = all("printed"), m = all("printedPl");
+  if (!n) return;
+  note.innerHTML = `Those are the tokens whose g-values are all 1 &mdash; not a picture
+    of the watermark, but the watermark, the same bits the detector adds up.
+    <b>${a} of ${n}</b> on the left, written under the key; <b>${b} of ${m}</b> on the
+    right, written without it. Chance alone gives one in eight.`;
+}
+
 /* ------------------------------------------------------------ bracket */
 
 function showBracket() {
@@ -677,10 +787,7 @@ async function boot() {
   $("stepIdx").addEventListener("input", showBracket);
 
   $("emblem").innerHTML = viz.watermarkEmblem();
-  $("lightBtn").addEventListener("click", () => {
-    const lit = document.body.classList.toggle("wm-lit");
-    $("lightBtn").innerHTML = lit ? "\u25D5 Lay it back down" : "\u25D1 Hold to the light";
-  });
+  $("lampBtn").addEventListener("click", sweepLight);
 
   $("article").innerHTML = await (await fetch("static/article.html")).text();
   // The still diagram is gone from the front page -- the press plate below
