@@ -540,7 +540,9 @@ async function startPress() {
         const scored = (i + 1) * d;
         $("statG").textContent = (0.5 + cumZ / (2 * Math.sqrt(scored))).toFixed(3);
       }
-      $("printedLine").textContent = `By ${rec.model} \u00b7 under key ${rec.cfg.key} \u00b7 ${i + 1} words`;
+      $("printedLine").innerHTML = `By ${rec.model} &middot; under key ${rec.cfg.key}`
+        + `<a class="wm-ast" href="#onthekey" title="What a key is">&#10038;</a>`
+        + ` &middot; ${i + 1} words`;
       $("printedLinePl").textContent = `By ${rec.model} \u00b7 no key \u00b7 ${i + 1} words`;
     },
   });
@@ -548,8 +550,10 @@ async function startPress() {
   await press.run($("plate"));
   if (!press.stopped) {
     $("pressTitle").textContent = "The edition is set";
-    $("printedLine").textContent =
-      `By ${rec.model} \u00b7 under key ${rec.cfg.key} \u00b7 mean g ${rec.wm.score.toFixed(3)}`;
+    $("printedLine").innerHTML =
+      `By ${rec.model} &middot; under key ${rec.cfg.key}`
+      + `<a class="wm-ast" href="#onthekey" title="What a key is">&#10038;</a>`
+      + ` &middot; mean g ${rec.wm.score.toFixed(3)}`;
     $("printedLinePl").textContent =
       `By ${rec.model} \u00b7 no key \u00b7 mean g ${rec.pl.score.toFixed(3)}`;
     $("sparkCaption").innerHTML = `Same model, same prompt, same number of words.

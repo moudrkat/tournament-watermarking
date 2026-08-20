@@ -66,8 +66,11 @@ VERDICT_STYLE = {
     "inconclusive":       ("warning", "△", "Too little text to judge"),
 }
 
-SERIF = ('"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",'
-         'Georgia,"Times New Roman",serif')
+# Newspapers set text in transitional faces, not humanist book faces: Times and
+# its metric-compatible clones. Named explicitly so Linux lands on Liberation
+# Serif or Nimbus Roman rather than falling through to a generic sans-ish serif.
+SERIF = ('"Times New Roman",Tinos,"Liberation Serif","Nimbus Roman",'
+         '"Nimbus Roman No9 L","Thorndale AMT",Times,"DejaVu Serif",serif')
 SANS = 'system-ui,-apple-system,"Segoe UI",sans-serif'
 
 
@@ -157,8 +160,8 @@ def _aging_layers(mode: str = "light") -> str:
 
     # crumple: long soft bands of light and shade across the sheet
     for angle, pos, width, a in (
-        (93, 21, 1.1, 0.075), (88, 57, 0.9, 0.06), (91, 78, 1.3, 0.05),
-        (2, 34, 1.0, 0.055), (3, 66, 1.2, 0.045),
+        (93, 21, 1.6, 0.032), (88, 57, 1.4, 0.026), (91, 78, 1.8, 0.022),
+        (2, 34, 1.5, 0.024), (3, 66, 1.7, 0.020),
     ):
         aa = a * (1.0 if mode == "light" else 0.45)
         layers.append(
@@ -170,10 +173,10 @@ def _aging_layers(mode: str = "light") -> str:
 
     # the fold this page was kept in for years
     layers.append(
-        "linear-gradient(91deg, transparent 47.2%, "
-        f"rgba(60,40,12,{0.16 if mode == 'light' else 0.16:.2f}) 48.4%, "
-        f"rgba(255,252,240,{0.20:.2f}) 49.3%, "
-        f"rgba(60,40,12,{0.10:.2f}) 50.2%, transparent 51.6%)"
+        "linear-gradient(91deg, transparent 46.5%, "
+        f"rgba(60,40,12,{0.055:.3f}) 48.6%, "
+        f"rgba(255,252,240,{0.075:.3f}) 49.4%, "
+        f"rgba(60,40,12,{0.035:.3f}) 50.4%, transparent 52.5%)"
     )
     # soiled corners, where hands and damp got at it
     for x, y, w, h, a in ((2, 2, 22, 14, .20), (98, 3, 18, 12, .17),
@@ -715,7 +718,7 @@ body, gradio-app, .gradio-container {{
 .wmv .wm-slug b {{ font-weight: 700; letter-spacing: .26em; }}
 
 /* --- nameplate, in the one colour the press could afford --------------- */
-.wmv .wm-masthead {{ margin: 0 0 2px; }}
+.wmv .wm-masthead {{ margin: 6px 0 2px; padding-top: 4px; }}
 .wmv .wm-masthead h1 {{
   position: relative; z-index: 1;
   font-family: var(--wm-serif); font-weight: 700; color: var(--wm-spot);

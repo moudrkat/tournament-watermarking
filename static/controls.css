@@ -100,3 +100,87 @@ details.wm-adv > div { margin-top: 14px; }
   font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--wm-muted);
   display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
 }
+
+/* --- footer set as newspaper modules ---------------------------------- */
+/* Boxed items with centred serif headings and dense type, the way the foot of
+   a broadsheet page carries its weather, listings and small notices. */
+.wm-modules {
+  display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: 18px; margin-top: 26px;
+}
+@media (max-width: 860px) { .wm-modules { grid-template-columns: 1fr; } }
+
+.wm-module { border: 1px solid var(--wm-ink); padding: 0 13px 12px; }
+.wm-module h4 {
+  font-family: var(--wm-serif); font-size: 17px; font-weight: 700; text-align: center;
+  color: var(--wm-ink); margin: 0 -13px 11px; padding: 7px 10px 6px;
+  border-bottom: 1px solid var(--wm-ink); letter-spacing: -.01em;
+}
+.wm-module p {
+  margin: 0 0 6px; font-family: var(--wm-serif); font-size: 12.2px; line-height: 1.42;
+  color: var(--wm-ink); text-align: justify; hyphens: auto;
+}
+.wm-module p:last-child { margin-bottom: 0; }
+
+.wm-maths-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 11px 22px;
+}
+.wm-maths-grid > div { min-width: 0; }
+.wm-maths .eqn {
+  margin: 0 0 4px; font-family: var(--wm-serif); font-size: 15.5px; line-height: 1.3;
+  color: var(--wm-ink); overflow-x: auto; white-space: nowrap; text-align: left;
+}
+.wm-maths .gl {
+  margin: 0; padding-top: 4px; border-top: 1px solid var(--wm-grid);
+  font-family: var(--wm-serif); font-size: 11.4px; line-height: 1.35;
+  color: var(--wm-ink2); font-style: italic; white-space: normal; text-align: left;
+}
+
+/* the references set like classified listings: small, dense, many columns */
+.wm-listings { border-top: 1px solid var(--wm-ink); margin-top: 18px; padding-top: 0; }
+.wm-listings h4 {
+  font-family: var(--wm-sans); font-size: 9px; font-weight: 700; letter-spacing: .24em;
+  text-transform: uppercase; text-align: center; color: var(--wm-ink);
+  margin: 0 0 9px; padding: 5px 0 6px; border-bottom: 1px solid var(--wm-axis);
+}
+.wm-listings ol {
+  margin: 0; padding-left: 1.35em; columns: 3 245px; column-gap: 26px;
+  column-rule: 1px solid var(--wm-grid);
+}
+.wm-listings li {
+  font-family: var(--wm-serif); font-size: 11.4px; line-height: 1.38;
+  color: var(--wm-ink); margin-bottom: 7px; break-inside: avoid; text-align: left;
+}
+.wm-listings a { color: var(--wm-ink); text-decoration: underline; text-underline-offset: 2px; }
+.wm-listings a:hover { color: var(--wm-mark); }
+.wm-listings li:target { background: color-mix(in srgb, var(--wm-mark) 14%, transparent); }
+a[href^="#ref"] {
+  color: var(--wm-mark); text-decoration: none; font-variant-numeric: tabular-nums;
+}
+a[href^="#ref"]:hover { text-decoration: underline; }
+
+.wm-depth-note {
+  border-top: 1px solid var(--wm-axis); margin-top: 8px; padding-top: 7px;
+  font-style: normal;
+}
+.wm-depth-note b { color: var(--wm-mark); font-style: normal; }
+.wm-ednote {
+  display: block; border-left: 3px solid var(--wm-mark);
+  padding: 7px 0 7px 12px; margin: 0 0 12px;
+  font-family: var(--wm-serif); font-size: 12.8px; line-height: 1.45;
+  color: var(--wm-ink2); max-width: 82ch;
+}
+.wm-ednote b {
+  display: inline; font-family: var(--wm-sans); font-size: 9.5px; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--wm-mark);
+  margin-right: 8px;
+}
+
+/* the asterisk that points at the explanation of the key */
+.wm-ast {
+  color: var(--wm-mark); text-decoration: none; font-size: .85em;
+  vertical-align: super; line-height: 0; padding: 0 1px 0 2px;
+}
+.wm-ast:hover { text-decoration: underline; }
+#onthekey:target { outline: 2px solid var(--wm-mark); outline-offset: 2px; }

@@ -233,88 +233,63 @@
   <!-- --------------------------------------------------------- about -->
   <section class="wm-panel wm-prose" data-panel="about" hidden></section>
 
-  <div class="wm-maths">
-    <b>The arithmetic in full</b>
-    <dl>
-      <div>
-        <dt><i>g</i><sub>&#8467;</sub>(<i>x<sub>t</sub></i>) = <i>f</i>&#8202;(<i>k</i>, <i>x</i><sub><i>t&minus;H</i></sub>&hellip;<i>x</i><sub><i>t&minus;</i>1</sub>, <i>x<sub>t</sub></i>, &#8467;) &#8712; {0,&#8202;1}</dt>
-        <dd>One coin. It falls out of the key, the H words before this one, the word
-          itself, and which round it is. Without <i>k</i> it is unpredictable; with
-          <i>k</i> anyone can recompute it from the finished text.</dd>
+  <div class="wm-modules">
+    <section class="wm-module wm-module--wide">
+      <h4>The Arithmetic</h4>
+      <div class="wm-maths-grid">
+        <div><p class="eqn"><i>g</i><sub>&#8467;</sub>(<i>x<sub>t</sub></i>) = <i>f</i>&#8202;(<i>k</i>,&nbsp;<i>x</i><sub><i>t&minus;H</i></sub>&hellip;<i>x</i><sub><i>t&minus;</i>1</sub>,&nbsp;<i>x<sub>t</sub></i>,&nbsp;&#8467;)</p>
+          <p class="gl">One coin. Unpredictable without the key, recomputable with it.</p></div>
+        <div><p class="eqn"><i>ḡ</i> = <sup>1</sup>&frasl;<sub><i>Nm</i></sub> &#8721; &#8721; <i>g</i><sub>&#8467;</sub>(<i>x<sub>t</sub></i>)</p>
+          <p class="gl">The average of every coin. This number is the watermark.</p></div>
+        <div><p class="eqn">E[<i>ḡ</i>] = &#189;</p>
+          <p class="gl">What fair coins do. Anything unkeyed sits here.</p></div>
+        <div><p class="eqn"><i>z</i> = (<i>S</i> &minus; <i>Nm</i>&frasl;2) &#8725; &radic;(<i>Nm</i>&frasl;4)</p>
+          <p class="gl">How far from fair, in standard deviations. The climbing line.</p></div>
+        <div><p class="eqn"><i>p</i> = P[&#8202;Binom(<i>Nm</i>,&nbsp;&#189;) &#8805; <i>S</i>&#8202;]</p>
+          <p class="gl">The chance fairness did this. Computed exactly.</p></div>
+        <div><p class="eqn"><i>z</i> &prop; &radic;(<i>Nm</i>)</p>
+          <p class="gl">Why both length and depth buy certainty, and neither is free.</p></div>
       </div>
-      <div>
-        <dt><i>ḡ</i> = <span class="frac"><span>1</span><span><i>Nm</i></span></span>
-          &#8721;<sub><i>t</i></sub> &#8721;<sub>&#8467;</sub> <i>g</i><sub>&#8467;</sub>(<i>x<sub>t</sub></i>)</dt>
-        <dd>The average of every coin in the text: <i>N</i> words, <i>m</i> coins each.
-          This single number is the entire watermark.</dd>
-      </div>
-      <div>
-        <dt>E[<i>ḡ</i>] = <span class="frac"><span>1</span><span>2</span></span>
-          &nbsp;<span class="gloss">when the key never touched the text</span></dt>
-        <dd>Fair coins have no opinion. Anything written without <i>k</i> &mdash; by a
-          person, by a model, by this same model unkeyed &mdash; sits here.</dd>
-      </div>
-      <div>
-        <dt><i>z</i> = <span class="frac"><span><i>S</i> &minus; <i>Nm</i>/2</span><span>&radic;(<i>Nm</i>/4)</span></span></dt>
-        <dd>How far the count of heads <i>S</i> has drifted from fair, measured in
-          standard deviations. This is the line that climbs on the chart.</dd>
-      </div>
-      <div>
-        <dt><i>p</i> = P[&#8202;Binom(<i>Nm</i>, &#189;) &#8805; <i>S</i>&#8202;]</dt>
-        <dd>The chance that honest coins would have drifted this far. Computed exactly,
-          not approximated.</dd>
-      </div>
-      <div>
-        <dt><i>z</i> &prop; &radic;(<i>Nm</i>)</dt>
-        <dd>Why length and depth both matter, and why neither is free: four times the
-          text, or four times the coins per word, buys twice the certainty.</dd>
-      </div>
-    </dl>
+    </section>
+
+    <section class="wm-module" id="onthekey">
+      <h4>On the Key</h4>
+      <p>A key is simply a secret number, and it is the seed for every coin: the
+        g-value of a word falls out of the key, the few words before it, and the word
+        itself. Change the key and every coin changes.</p>
+      <p>Nothing is added to the text. The bias is already in the word choices; the key
+        is what lets you recompute the coins and measure it. It cannot be published,
+        because whoever holds it can strip or forge the mark as readily as read it.</p>
+      <p>Anthropic&rsquo;s key is secret. This page runs one of its own
+        (<span class="wm-mono">20260819</span>), so it demonstrates the mechanism and
+        detects nothing but itself.</p>
+    </section>
   </div>
 
-  <div class="wm-refs">
-    <b>References</b>
+  <section class="wm-listings">
+    <h4>References</h4>
     <ol>
-      <li id="ref1">S.&nbsp;Dathathri, A.&nbsp;See, S.&nbsp;Ghaisas, P.-S.&nbsp;Huang, R.&nbsp;McAdam,
-        J.&nbsp;Welbl <i>et&nbsp;al.</i>,
-        <a href="https://www.nature.com/articles/s41586-024-08025-4">&ldquo;Scalable watermarking
-        for identifying large language model outputs&rdquo;</a>,
-        <i>Nature</i> <b>634</b>, 818&ndash;823 (2024). doi:10.1038/s41586-024-08025-4.
-        <span>The scheme implemented here.</span></li>
-      <li id="ref2">Anthropic,
-        <a href="https://www.anthropic.com/news/claude-text-watermark">&ldquo;How Claude&rsquo;s text
-        watermarking works&rdquo;</a> (12&nbsp;August&nbsp;2026).
-        <span>States that Claude&rsquo;s watermark is a version of SynthID-Text, and discloses
-        no parameters.</span></li>
-      <li id="ref3">Google&nbsp;DeepMind,
-        <a href="https://deepmind.google/science/synthid/ai-generated-text/">SynthID &mdash;
-        AI-generated text</a>, and the
-        <a href="https://ai.google.dev/responsible/docs/safeguards/synthid">Responsible GenAI
-        Toolkit</a>. <span>The originating lab&rsquo;s own account, and the open-sourced tooling.</span></li>
-      <li id="ref4"><a href="https://huggingface.co/docs/transformers/en/internal/generation_utils"><code>SynthIDTextWatermarkLogitsProcessor</code></a>,
-        Hugging&nbsp;Face <code>transformers</code>.
-        <span>The reference implementation. Its <code>keys</code> (one per layer) and
-        <code>ngram_len</code> are what the parameters here were checked against.</span></li>
-      <li id="ref5"><a href="https://arxiv.org/html/2603.03410v2">&ldquo;On Google&rsquo;s SynthID-Text
-        watermarking system: theoretical analysis and empirical validation&rdquo;</a>.
-        <span>An independent restatement of the algorithm and the mean-score detector.</span></li>
-      <li id="ref6"><a href="https://www.root.cz/zpravicky/watermarking-u-claude-code-je-tu/">Root.cz,
-        &ldquo;Watermarking u Claude Code je tu&rdquo;</a>.
-        <span>The report that prompted this page.</span></li>
+      <li id="ref1">Dathathri&nbsp;S. <i>et&nbsp;al.</i>
+        <a href="https://www.nature.com/articles/s41586-024-08025-4">Scalable watermarking for
+        identifying large language model outputs</a>. <i>Nature</i> <b>634</b>, 818&ndash;823 (2024).</li>
+      <li id="ref2">Anthropic.
+        <a href="https://www.anthropic.com/news/claude-text-watermark">How Claude&rsquo;s text
+        watermarking works</a> (2026).</li>
+      <li id="ref3">Google&nbsp;DeepMind.
+        <a href="https://deepmind.google/science/synthid/ai-generated-text/">SynthID: AI-generated
+        text</a>; <a href="https://ai.google.dev/responsible/docs/safeguards/synthid">Responsible
+        GenAI Toolkit</a>.</li>
+      <li id="ref4">Hugging&nbsp;Face.
+        <a href="https://huggingface.co/docs/transformers/en/internal/generation_utils">SynthIDTextWatermarkLogitsProcessor</a>
+        &mdash; the reference implementation.</li>
+      <li id="ref5"><a href="https://arxiv.org/html/2603.03410v2">On Google&rsquo;s SynthID-Text
+        watermarking system: theoretical analysis and empirical validation</a>.</li>
+      <li id="ref6">Root.cz.
+        <a href="https://www.root.cz/zpravicky/watermarking-u-claude-code-je-tu/">Watermarking
+        u Claude Code je tu</a> &mdash; the report that prompted this page.</li>
     </ol>
-  </div>
+  </section>
 
-  <div class="wm-colophon-note">
-    <b>On the key.</b> A key is simply a secret number, and it is the seed for every
-    coin: the g-value of a word is a function of the key, the few words before it,
-    and the word itself. Change the key and every coin changes. Nothing is added to
-    the text &mdash; the bias is already in the word choices, and the key is what
-    lets you recompute the coins and measure it. It cannot be published, because
-    whoever holds it can strip or forge the mark as readily as read it.
-    Anthropic&rsquo;s key is secret; this page runs one of its own
-    (<span class="wm-mono">20260819</span>), so it demonstrates the mechanism and
-    detects nothing but itself.
-  </div>
   <div class="wm-colophon">
     <span>Set in the browser &middot; no server, no telemetry</span>
     <span>Implements Dathathri et&nbsp;al., Nature 634 (2024)</span>

@@ -568,6 +568,7 @@ export class SparkChart {
     const zlab = this.svg.querySelector(".pp-spark-zero-lab");
     zlab.setAttribute("x", this.w - padR + 5); zlab.setAttribute("y", (zeroY + 3).toFixed(1));
 
+    const tips = [];
     this.series.forEach((s, i) => {
       // the newest point eases out from the one before it
       const vals = s.values.slice();
@@ -593,8 +594,15 @@ export class SparkChart {
       if (tipX != null) {
         dot.setAttribute("cx", tipX.toFixed(1)); dot.setAttribute("cy", tipY.toFixed(1));
         dot.setAttribute("opacity", 1);
+        // Early on the runs sit on top of each other; nudge the labels apart so
+        // neither is unreadable at the moment the difference matters least.
+        let labY = tipY;
+        for (const prev of tips) {
+          if (Math.abs(labY - prev) < 11) labY = prev + (labY >= prev ? 11 : -11);
+        }
+        tips.push(labY);
         lab.setAttribute("x", (tipX + 7).toFixed(1));
-        lab.setAttribute("y", (tipY + 3.5).toFixed(1));
+        lab.setAttribute("y", (labY + 3.5).toFixed(1));
         lab.setAttribute("opacity", 1);
       }
     });
