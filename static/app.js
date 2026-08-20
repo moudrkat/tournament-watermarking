@@ -194,12 +194,15 @@ function readCfg(tokenizer) {
   return {
     maxNewTokens: +$("nTok").value,
     temperature: +$("temp").value,
-    topK: +$("topk").value,
+    topK: 40,
     topP: 0.95,
-    depth: +$("depth").value,
-    contextWidth: +$("ctx").value,
-    key: +$("key").value,
-    seed: +$("seed").value,
+    // Fixed, not offered. Depth 3 is what the bracket on the front page draws,
+    // so a reader who changed it would be shown a winner that is not the word
+    // that got printed; the rest were controls with nothing to teach.
+    depth: 3,
+    contextWidth: 4,
+    key: 20260819,
+    seed: 0,
     repetitionPenalty: 1.15,
     eos: tokenizer.model?.eos_token_id ?? tokenizer.eos_token_id ?? 50256,
   };
@@ -393,8 +396,8 @@ function lampSpots(wrap) {
   const box = wrap.getBoundingClientRect();
   return {
     box,
-    rx: box.width * 0.17,
-    ry: box.height * 0.40,
+    rx: box.width * 0.23,
+    ry: box.height * 0.55,
     spots: [...wrap.querySelectorAll(".wm-tok")].map((t) => {
       const r = t.getBoundingClientRect();
       return {
@@ -479,7 +482,7 @@ async function sweepLight() {
   window.addEventListener("resize", onResize);
 
   // one pass, so it is obvious the light can be moved
-  const travel = geo.box.width + geo.rx * 4;
+  const travel = geo.box.width / 2 + geo.rx * 2;
   const t0 = performance.now(), dur = 2400;
   await new Promise((done) => {
     const step = (now) => {
@@ -851,14 +854,6 @@ async function boot() {
   $("lampBtn").addEventListener("click", sweepLight);
 
   $("article").innerHTML = await (await fetch("static/article.html")).text();
-  // The still diagram is gone from the front page -- the press plate below
-  // animates the same mechanism. It survives in the explainer tab.
-  const about = document.querySelector('[data-panel="about"]');
-  about.innerHTML = await (await fetch("static/about.html")).text();
-  about.insertAdjacentHTML("afterbegin",
-    `<figure class="wm-figure"><div class="wm-figure-body">${viz.mechanismDiagram()}</div>`
-    + `<figcaption><b>Fig.&nbsp;1</b> &mdash; One word, start to finish.</figcaption></figure>`);
-
   $("examples").innerHTML = EXAMPLES.map((e, i) =>
     `<button class="wm-chip" data-ex="${i}">${viz.esc(chipLabel(e))}</button>`).join("");
   $("examples").addEventListener("click", (ev) => {

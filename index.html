@@ -45,8 +45,6 @@
           of 1, the run written under the key, evidence that the key was used.
           <span class="wm-swatch wm-swatch-plain"></span>Blue is its absence: a
           g-value of 0, the run written without the key, what chance does anyway.
-          Nothing else here means anything by colour, and no figure asks you to
-          read colour alone &mdash; every value is written out beside it.
         </p>
       </div>
       <div>
@@ -108,7 +106,6 @@
         </svg>
         <span class="wm-lamp-label">Hold a light</span>
       </button>
-      <div class="wm-lamp-tally" id="lampTally" aria-live="polite"></div>
       <div class="wm-story">
         <h3>Watermarked</h3>
         <div class="wm-storyline"><span id="printedLine">setting&hellip;</span></div>
@@ -121,6 +118,7 @@
         <div class="wm-stream" id="printedPl"></div>
       </div>
     </div>
+    <div class="wm-lamp-tally" id="lampTally" aria-live="polite"></div>
     <div class="wm-lamp-note" id="litNote">
       <b>What you are looking for.</b> Every word above was chosen out of eight the
       model would have accepted. The key gives each of those eight a hidden 1 or 0
@@ -131,8 +129,7 @@
       luck alone manages for one word in eight, and glows faintly when two of three
       are. Count the bright ones against that one-in-eight and you have the whole
       detector &mdash; the same count the chart above accumulates, one word at a time.
-      Both columns came from the same model and the same prompt. Only one was
-      written under the key. Take the light and find out which.
+      Take the light and find out which column was written under the key.
     </div>
     <div class="wm-legend-slot" id="streamLegend"></div>
 
@@ -170,7 +167,6 @@
     <button role="tab" data-tab="step" aria-selected="false">Inside one token</button>
     <button role="tab" data-tab="score" aria-selected="false">Score any text</button>
     <button role="tab" data-tab="robust" aria-selected="false">Robustness</button>
-    <button role="tab" data-tab="about" aria-selected="false">How it works</button>
   </nav>
 
   <!-- ------------------------------------------------------ generate -->
@@ -195,24 +191,12 @@
     <div class="wm-status" id="status">The model downloads once, then runs entirely on your machine &mdash; nothing you type leaves the browser.<span class="wm-bar"><i></i></span></div>
 
     <details class="wm-adv">
-      <summary>Sampling and watermark settings</summary>
+      <summary>Settings</summary>
       <div class="wm-row">
-        <div class="wm-col"><label class="wm-field"><span>Tokens to generate <b class="wm-range-val" data-for="nTok">140</b></span>
+        <div class="wm-col"><label class="wm-field"><span>Words to write <b class="wm-range-val" data-for="nTok">140</b><br><i class="wm-hint">more words, surer reading</i></span>
           <input type="range" id="nTok" min="32" max="260" step="4" value="140"></label></div>
-        <div class="wm-col"><label class="wm-field"><span>Temperature <b class="wm-range-val" data-for="temp">1.00</b><br><i class="wm-hint">higher = more entropy = stronger mark</i></span>
+        <div class="wm-col"><label class="wm-field"><span>Temperature <b class="wm-range-val" data-for="temp">1.00</b><br><i class="wm-hint">how freely the model picks &mdash; the mark needs that freedom</i></span>
           <input type="range" id="temp" min="0.3" max="1.6" step="0.05" value="1"></label></div>
-        <div class="wm-col"><label class="wm-field"><span>Top-k <b class="wm-range-val" data-for="topk">40</b></span>
-          <input type="range" id="topk" min="5" max="200" step="5" value="40"></label></div>
-      </div>
-      <div class="wm-row">
-        <div class="wm-col"><label class="wm-field"><span>Tournament depth M <b class="wm-range-val" data-for="depth">3</b><br><i class="wm-hint">2<sup>M</sup> candidates, M g-values per token</i></span>
-          <input type="range" id="depth" min="1" max="4" step="1" value="3"></label></div>
-        <div class="wm-col"><label class="wm-field"><span>Context width H <b class="wm-range-val" data-for="ctx">4</b><br><i class="wm-hint">tokens of history seeding the hash</i></span>
-          <input type="range" id="ctx" min="1" max="6" step="1" value="4"></label></div>
-        <div class="wm-col"><label class="wm-field"><span>Watermark key</span>
-          <input type="number" id="key" value="20260819"></label></div>
-        <div class="wm-col"><label class="wm-field"><span>Sampling seed</span>
-          <input type="number" id="seed" value="0"></label></div>
       </div>
     </details>
 
@@ -275,7 +259,6 @@
   </section>
 
   <!-- --------------------------------------------------------- about -->
-  <section class="wm-panel wm-prose" data-panel="about" hidden></section>
 
   <div class="wm-modules">
     <section class="wm-module wm-module--wide">

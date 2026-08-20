@@ -309,20 +309,23 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 
 /* what the light is standing on, counted as it moves */
 .wm-lamp-tally {
-  position: absolute; left: 50%; top: 32px; transform: translateX(-50%);
-  z-index: 5; width: max-content; max-width: 46ch; text-align: center;
-  pointer-events: none;
+  position: relative; margin: 10px 0 0; z-index: 5; width: 100%;
+  text-align: center; pointer-events: none;
   font-family: var(--wm-sans); font-size: 10px; line-height: 1.45;
   letter-spacing: .04em; color: var(--wm-surface);
-  background: rgba(20,16,8,.82); padding: 5px 9px;
+  background: rgba(20,16,8,.9); padding: 7px 12px;
 }
 .wm-lamp-tally:empty { display: none; }
 .wm-lamp-tally b { color: #ffd9a8; font-size: 12px; }
+.wm-lamp-tally { display: flex; flex-wrap: wrap; gap: 0 26px; align-items: stretch; }
 .wm-tally-row {
-  display: grid; grid-template-columns: 1fr auto; gap: 1px 10px;
-  align-items: baseline; text-align: left; padding: 3px 0;
+  display: grid; grid-template-columns: 1fr auto; gap: 1px 12px;
+  align-items: baseline; text-align: left; padding: 2px 0; flex: 1 1 26ch;
 }
-.wm-tally-row + .wm-tally-row { border-top: 1px solid rgba(255,255,255,.14); }
+.wm-tally-row + .wm-tally-row {
+  border-left: 1px solid rgba(255,255,255,.16); padding-left: 26px; margin-left: -13px;
+}
+.wm-tally-foot { flex: 1 0 100%; }
 .wm-tally-key { grid-column: 1; grid-row: 1; font-weight: 700; letter-spacing: .1em;
   text-transform: uppercase; }
 .wm-tally-wm .wm-tally-key { color: var(--wm-mark_lit); }
