@@ -20,15 +20,15 @@
 
 <h2>What a key is</h2>
 <p>
-  The key is a secret number, and it is the seed for every coin. The function that
+  The watermarking key is a secret number, and it seeds every g-value. The function that
   produces a g-value takes <code>(key, the previous H tokens, the candidate token,
-  the layer)</code> and returns one bit. Change the key and every coin in the text
+  the layer)</code> and returns one bit. Change the key and every g-value in the text
   changes with it.
 </p>
 <p>
   Nothing is added to the text &mdash; no marker, no metadata, no invisible
   character. The bias is already in the word choices; the key is what lets you
-  recompute the coins and measure it. That also means the key cannot be published:
+  recompute the g-values and measure it. That also means the key cannot be published:
   whoever holds it can strip or forge the mark as easily as detect it. Anthropic&rsquo;s
   key is secret, which is why this page &mdash; running a key of its own &mdash;
   cannot tell you whether a text came from Claude.
@@ -45,7 +45,7 @@
   Anthropic <strong>discloses no parameters</strong>. Not the tournament depth, not
   the context window, nothing about key handling. Nobody outside Anthropic knows
   those numbers, and this page does not claim to. What it does claim is that the
-  mechanism &mdash; keyed coins, a knockout among candidates, an averaged score
+  mechanism &mdash; a key fixing a g-value for every candidate, a knockout among them, an averaged score
   &mdash; is the published one.
 </p>
 <p>
@@ -61,7 +61,7 @@
   They also state plainly that &ldquo;there's nothing in the watermark, or its key,
   that would allow anyone to recover any information about the user, their
   organization, or their chats with Claude&rdquo; <a href="#ref2">[2]</a> &mdash;
-  which the mechanism bears out: the key is a seed for coins, and carries no
+  which the mechanism bears out: the key only seeds g-values, and carries no
   payload. A detection API is promised but not yet shipped.
 </p>
 
@@ -86,7 +86,7 @@
 </table>
 <p>Where this deliberately differs, and what it costs:</p>
 <ul>
-  <li><strong>Depth.</strong> This page uses m = 3: eight candidates, three coins
+  <li><strong>Depth.</strong> This page uses m = 3: eight candidates, three g-values
     per word. The reference config ships nine keys, one per layer, and the published
     evaluations go to thirty, reached through a formulation over the whole vocabulary
     that never materialises 2<sup>m</sup> draws. Depth is a parameter of the same
@@ -107,18 +107,18 @@
 </ul>
 
 <h2>The mechanism</h2>
-<h3>1 &mdash; A keyed coin for every token</h3>
+<h3>1 &mdash; A g-value for every candidate</h3>
 <p>
   A pseudorandom function turns <code>(watermark key, the last H tokens, a candidate
-  token, layer m)</code> into a bit called a <em>g-value</em>. Without the key those
-  bits are indistinguishable from fair coin flips. With the key, anyone can recompute
-  them from the text alone.
+  token, layer m)</code> into a single bit, called a <em>g-value</em>. Without the key
+  those bits cannot be told apart from random noise; with the key, anyone can
+  recompute every one of them from the finished text alone.
 </p>
 <h3>2 &mdash; Generation biases toward the 1s</h3>
 <p>
   Instead of drawing one token, the model draws <code>2^M</code> candidates from its own
   distribution and runs a knockout bracket. Layer <em>m</em> is refereed by g-value
-  <em>m</em>: a 1 beats a 0, and a tie is settled by a fair coin. The winner is emitted.
+  <em>m</em>: a 1 beats a 0, and a tie is settled at random. The winner is emitted.
   The model's beliefs are untouched — the watermark only decides <em>which</em> of
   several plausible continuations wins, so the text stays fluent.
 </p>
@@ -135,7 +135,7 @@
   <li><strong>No identifiers.</strong> The mark carries no user, organisation or
     conversation ID. It answers "did this key generate this text", nothing more.</li>
   <li><strong>Entropy is the budget.</strong> When the model is certain what comes next,
-    every bracket slot holds the same token, every match is a tie, and the coin flips
+    every bracket slot holds the same token, every match is a tie, and the g-values
     leave nothing behind. Drag the temperature down to watch the signal fade.</li>
   <li><strong>Length matters.</strong> Evidence grows with the square root of the token
     count.</li>
@@ -162,10 +162,10 @@
 </table>
 <p>
   Depth behaves the same way, and for the same reason &mdash; every layer adds one
-  more coin per word. Measured on 200 tokens at a fixed bias:
+  more g-value per token. Measured on 200 tokens at a fixed bias:
 </p>
 <table>
-  <thead><tr><th>depth m</th><th>coins</th><th>z</th><th>p</th></tr></thead>
+  <thead><tr><th>depth m</th><th>g-values</th><th>z</th><th>p</th></tr></thead>
   <tbody>
     <tr><td>1</td><td>200</td><td>+6.22</td><td>2e-10</td></tr>
     <tr><td>2</td><td>400</td><td>+9.20</td><td>6e-21</td></tr>
@@ -177,7 +177,7 @@
 </table>
 <p>
   The ratio between m = 1 and m = 8 is 2.96, against &radic;8 = 2.83 &mdash; evidence
-  grows as the square root of the coin count, exactly as the arithmetic says.
+  grows as the square root of the number of g-values, exactly as the arithmetic says.
 </p>
 
 <h2>Implementation</h2>

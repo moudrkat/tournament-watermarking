@@ -50,7 +50,7 @@
     <div class="wm-press-bar">
       <h3 id="pressTitle">The press is running</h3>
       <div class="wm-press-stat">word <b id="statWord">&mdash;</b></div>
-      <div class="wm-press-stat">coins heads <b id="statG">&mdash;</b></div>
+      <div class="wm-press-stat">mean score <b id="statG">&mdash;</b></div>
       <div class="wm-press-stat">evidence <i>(z)</i> <b id="statZ">&mdash;</b></div>
     </div>
 
@@ -58,11 +58,11 @@
       <div>
         <div id="plate"></div>
         <div class="wm-press-caption" id="plateCaption">
-          Eight words the model would accept. The key flips a coin for each.
+          Eight candidate tokens the model would accept. The key fixes a g-value for each.
         </div>
         <div class="wm-press-caption wm-depth-note">
           <b>A deliberately shallow bracket.</b> Three rounds, eight candidates, three
-          coins per word &mdash; small enough to draw and to count by eye. The reference
+          g-values per token &mdash; small enough to draw and to count by eye. The reference
           implementation ships nine layers <a href="#ref4">[4]</a> and the published
           evaluations run to thirty <a href="#ref5">[5]</a>. Depth is a parameter of the
           same algorithm, so nothing here is different in kind; it just means this page
@@ -74,7 +74,7 @@
         <div class="wm-eyebrow">Evidence, accumulating</div>
         <div id="sparkKey"></div>
         <div class="wm-axis-heads">
-          <span>odds against chance</span>
+          <span>p-value &mdash; chance of this without the key</span>
           <span>z-score</span>
         </div>
         <div id="spark"></div>
@@ -87,13 +87,13 @@
 
     <div class="wm-press-texts">
       <div class="wm-story">
-        <h3>Under the key</h3>
+        <h3>Watermarked</h3>
         <div class="wm-storyline"><span id="printedLine">setting&hellip;</span></div>
         <div class="wm-given-note">Grey: the prompt it was given. Black: what it wrote.</div>
         <div class="wm-stream" id="printed"></div>
       </div>
       <div class="wm-story wm-story--control">
-        <h3>The same model, unkeyed</h3>
+        <h3>The same model, not watermarked</h3>
         <div class="wm-storyline"><span id="printedLinePl">setting&hellip;</span></div>
         <div class="wm-stream" id="printedPl"></div>
       </div>
@@ -192,7 +192,7 @@
     <div class="wm-prose" style="margin-bottom:16px">
       Every emitted token is the survivor of a knockout bracket. Red nodes carry the
       g-bit <strong>1</strong> for the match they are in, blue nodes <strong>0</strong>;
-      1 beats 0, and &#10227; marks a tie settled by a coin flip &mdash; a match that
+      1 beats 0, and &#10227; marks a tie settled at random &mdash; a match that
       contributed no watermark signal at all.
     </div>
     <label class="wm-field"><span>Generation step <b class="wm-range-val" data-for="stepIdx">1</b></span>
@@ -244,11 +244,11 @@
       <h4>The Arithmetic</h4>
       <div class="wm-maths-grid">
         <div><p class="eqn"><i>g</i><sub>&#8467;</sub>(<i>x<sub>t</sub></i>) = <i>f</i>&#8202;(<i>k</i>,&nbsp;<i>x</i><sub><i>t&minus;H</i></sub>&hellip;<i>x</i><sub><i>t&minus;</i>1</sub>,&nbsp;<i>x<sub>t</sub></i>,&nbsp;&#8467;)</p>
-          <p class="gl">One coin. Unpredictable without the key, recomputable with it.</p></div>
+          <p class="gl">One g-value: a single bit. Unpredictable without the key, recomputable with it.</p></div>
         <div><p class="eqn"><i>ḡ</i> = <sup>1</sup>&frasl;<sub><i>Nm</i></sub> &#8721; &#8721; <i>g</i><sub>&#8467;</sub>(<i>x<sub>t</sub></i>)</p>
-          <p class="gl">The average of every coin. This number is the watermark.</p></div>
+          <p class="gl">The mean score: the average of every g-value. This number is the watermark.</p></div>
         <div><p class="eqn">E[<i>ḡ</i>] = &#189;</p>
-          <p class="gl">What fair coins do. Anything unkeyed sits here.</p></div>
+          <p class="gl">What text written without the key comes to.</p></div>
         <div><p class="eqn"><i>z</i> = (<i>S</i> &minus; <i>Nm</i>&frasl;2) &#8725; &radic;(<i>Nm</i>&frasl;4)</p>
           <p class="gl">How far from fair, in standard deviations. The climbing line.</p></div>
         <div><p class="eqn"><i>p</i> = P[&#8202;Binom(<i>Nm</i>,&nbsp;&#189;) &#8805; <i>S</i>&#8202;]</p>
@@ -260,11 +260,11 @@
 
     <section class="wm-module" id="onthekey">
       <h4><span class="wm-ast-here">&#10038;</span>On the Key</h4>
-      <p>A key is simply a secret number, and it is the seed for every coin: the
-        g-value of a word falls out of the key, the few words before it, and the word
-        itself. Change the key and every coin changes.</p>
+      <p>The watermarking key is a secret number, and it seeds every g-value: the
+        g-value of a token falls out of the key, the few tokens before it, and the
+        token itself. Change the key and every g-value changes.</p>
       <p>Nothing is added to the text. The bias is already in the word choices; the key
-        is what lets you recompute the coins and measure it. It cannot be published,
+        is what lets you recompute the g-values and measure it. It cannot be published,
         because whoever holds it can strip or forge the mark as readily as read it.</p>
       <p>Anthropic&rsquo;s key is secret. This page runs one of its own
         (<span class="wm-mono">20260819</span>), so it demonstrates the mechanism and

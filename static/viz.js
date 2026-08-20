@@ -285,7 +285,7 @@ export function bracket(trace, candidateText, width = 880) {
     }
     if (m.tie) {
       const [x1, y1] = pos(childCol, childIdx);
-      s += `<text x="${(x1 - 13).toFixed(1)}" y="${(y1 + 4).toFixed(1)}" font-size="12" text-anchor="middle" fill="var(--wm-warning)" aria-label="tie broken by coin flip">⟳</text>`;
+      s += `<text x="${(x1 - 13).toFixed(1)}" y="${(y1 + 4).toFixed(1)}" font-size="12" text-anchor="middle" fill="var(--wm-warning)" aria-label="tie settled at random">⟳</text>`;
     }
   }
 
@@ -355,8 +355,8 @@ export function mechanismDiagram(width = 880) {
 
   const [x2, p2] = panel(1, "2", "The key referees");
   s += p2 + line(x2 + 14, top + 50, "key + the last H tokens → one fair")
-    + line(x2 + 14, top + 64, "coin per candidate: its g-value.")
-    + line(x2 + 14, top + 78, "A 1 beats a 0. Ties go to a coin.");
+    + line(x2 + 14, top + 64, "g-value per candidate: one bit.")
+    + line(x2 + 14, top + 78, "A 1 beats a 0. Ties settled at random.");
   const bx0 = x2 + 22, by0 = top + 92, nh = 9, ngap = 3;
   const cols = [8, 4, 2, 1], span = cols[0] * (nh + ngap), colw = (pw - 62) / 3;
   cols.forEach((cnt, c) => {
@@ -406,7 +406,7 @@ export function mechanismDiagram(width = 880) {
 /* ------------------------------------------------------- paper emblem */
 
 /**
- * The mark in the paper itself: a coin seal with the bracket etched into it,
+ * The mark in the paper itself: a seal with the tournament bracket etched into it,
  * laid into the stock at almost nothing. Hold the page to the light and it
  * comes up -- which is the whole conceit of a watermark.
  */
@@ -415,7 +415,7 @@ export function watermarkEmblem(size = 520) {
   let s = `<svg viewBox="0 0 ${size} ${size}" role="presentation" aria-hidden="true">`;
   s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
   s += `<circle cx="${c}" cy="${c}" r="${r * 0.93}" fill="none" stroke="currentColor" stroke-width="1"/>`;
-  // rim ticks, one per degree of a coin's milling
+  // milled rim, as on a struck seal
   for (let i = 0; i < 72; i++) {
     const a = (i / 72) * Math.PI * 2;
     const r1 = r * 0.955, r2 = r * (i % 6 === 0 ? 0.90 : 0.925);
@@ -467,7 +467,7 @@ export function pressPlate(step, depth, width = 940) {
   }
   const pos = (col, i) => [20 + col * colW, top + (i + 0.5) * (n * rowH) / cols[col].length];
 
-  const heads = ["the draws", ...Array.from({ length: depth }, (_, i) => `coin ${i + 1}`)];
+  const heads = ["the draws", ...Array.from({ length: depth }, (_, i) => `g-value ${i + 1}`)];
   let s = `<svg viewBox="0 0 ${width} ${height}" class="pp" role="img" `
     + `aria-label="The knockout bracket that chose this word">`;
 
@@ -513,8 +513,8 @@ export function pressPlate(step, depth, width = 940) {
 /**
  * The running-evidence trace. Mounted once and updated in place: each new value
  * is drawn in over a few frames rather than appearing, so the line is seen to
- * grow. Red is the keyed run, blue the unkeyed one -- the same meaning those
- * colours carry everywhere else on the page.
+ * grow. Red is the watermarked run, blue the one written without the secret
+ * number -- the same meaning those colours carry everywhere else on the page.
  */
 export class SparkChart {
   constructor(el, series, { width = 430, height = 152, grow = 420 } = {}) {
@@ -531,7 +531,7 @@ export class SparkChart {
      labelled by what the reading is worth: chance, one in a thousand, one in a
      million. These are the z values at which those odds occur. */
   static ODDS = [
-    [0,     "an even bet"],
+    [0,     "1 in 2"],
     [2.326, "1 in 100"],
     [3.090, "1 in 1,000"],
     [4.753, "1 in a million"],
@@ -669,10 +669,10 @@ export function primerPlate(width = 660) {
   const winX = width - 186, winY = top + (n * rowH) / 2;
 
   let s = `<svg viewBox="0 0 ${width} ${height}" class="pm" role="img" `
-    + `aria-label="Six words the model would accept, one coin each, one survivor">`;
+    + `aria-label="Candidate tokens, one g-value each, one survivor">`;
 
   s += `<text class="pm-cap" x="${chipX}" y="16">the candidates</text>`;
-  s += `<text class="pm-cap" x="${coinX - 4}" y="16">its coin</text>`;
+  s += `<text class="pm-cap" x="${coinX - 4}" y="16">its g-value</text>`;
   s += `<text class="pm-cap pm-cap--win" x="${winX}" y="16">printed</text>`;
 
   PRIMER_WORDS.forEach((w, i) => {
@@ -700,7 +700,7 @@ export function primerPlate(width = 660) {
  */
 export function equation() {
   return `
-<div class="wm-eq" aria-label="mean g equals the sum of the coins divided by how many were counted">
+<div class="wm-eq" aria-label="the mean score equals the sum of the g-values divided by how many were counted">
   <div class="wm-eq-line">
     <span class="eq-t eq-mean"><i>ḡ</i></span>
     <span class="eq-op">=</span>
@@ -711,14 +711,14 @@ export function equation() {
     </span>
   </div>
   <dl class="wm-eq-keys">
-    <div class="eq-key" data-for="sum"><dt>g</dt><dd>one coin: <b>1</b> for heads, <b>0</b> for tails</dd></div>
-    <div class="eq-key" data-for="n"><dt>N</dt><dd>how many coins were counted</dd></div>
-    <div class="eq-key" data-for="mean"><dt><i>ḡ</i></dt><dd>their average &mdash; the whole watermark</dd></div>
+    <div class="eq-key" data-for="sum"><dt>g</dt><dd>one <b>g-value</b>: a single bit, 1 or 0</dd></div>
+    <div class="eq-key" data-for="n"><dt>N</dt><dd>how many g-values were counted</dd></div>
+    <div class="eq-key" data-for="mean"><dt><i>ḡ</i></dt><dd>the <b>mean score</b>: their average, and the whole watermark</dd></div>
   </dl>
   <div class="wm-eq-verdict">
-    <div class="eq-side"><b>0.500</b><span>fair coins &middot; no key</span></div>
+    <div class="eq-side"><b>0.500</b><span>without the key</span></div>
     <div class="eq-arrow" aria-hidden="true">&rarr;</div>
-    <div class="eq-side eq-side--marked"><b id="eqMarked">0.714</b><span>the page below &middot; keyed</span></div>
+    <div class="eq-side eq-side--marked"><b id="eqMarked">0.714</b><span>the page below &middot; watermarked</span></div>
   </div>
 </div>`;
 }

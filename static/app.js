@@ -302,7 +302,7 @@ async function generate() {
           { label: "unmarked", values: live.pl, color: "var(--wm-plain)" }])}</div>
         <figcaption><b>Fig.&nbsp;2</b> &mdash; The evidence, as it accumulates. Every
         word nudges the running score. The marked line walks out of the band an
-        unmarked text stays inside; the shaded band is where fair coins spend
+        unmarked text stays inside; the shaded band is where text without the key spends
         95 per cent of their time.</figcaption></figure>`;
     };
     drawPlate();
@@ -317,7 +317,7 @@ async function generate() {
     const pl = await runOnce(bundle, promptIds, cfg, false, rng(cfg.seed),
       (t, gf, ctx, g) => pPl.token(bundle.tokenizer.decode([t]), gf, ctx, g));
 
-    setStatus("Reading the coins back…", 0.92);
+    setStatus("Computing the mean score…", 0.92);
     const rWm = detect(wm.tokens, cfg.key, cfg.depth, cfg.contextWidth, wm.promptTokens);
     const rPl = detect(pl.tokens, cfg.key, cfg.depth, cfg.contextWidth, pl.promptTokens);
     await pWm.done(rWm.score);
@@ -350,15 +350,15 @@ async function generate() {
     $("entropy").innerHTML = viz.entropyChart(wm.entropy)
       + `<div class="wm-note">Entropy is the watermark's raw material. Where the model
       is certain what comes next, every candidate in the bracket is the same token,
-      every match is a tie, and the coin flips leave no signal.</div>`;
+      every match is a tie, and the g-values leave no signal.</div>`;
 
     const slider = $("stepIdx");
     slider.max = String(Math.max(state.traces.length - 1, 0));
     slider.value = "0";
     slider.dispatchEvent(new Event("input"));
     showBracket();
-    setStatus(`Done — ${wm.tokens.length} words. The keyed run's coins came up heads `
-      + `${(rWm.score * 100).toFixed(1)}% of the time. Odds against chance: ${oddsInWords(rWm.pValue)}.`, 1);
+    setStatus(`Done — ${wm.tokens.length} tokens. Mean score ${rWm.score.toFixed(3)} `
+      + `against 0.5 without the key. Chance of that: ${oddsInWords(rWm.pValue)}.`, 1);
   } catch (err) {
     console.error(err);
     setStatus(`Something went wrong: ${err.message}`, 0);
@@ -476,17 +476,20 @@ function oddsInWords(prob) {
 
 // The press is the thing that moves. The explanation beside it holds still, so
 // there is only ever one animation asking for attention.
+// Only the paper's own terms: candidate tokens, watermarking key, g-value,
+// tournament sampling, mean score. Each is defined where it first appears.
 const STEPS = [
-  ["The model offers many words",
-   "Asked how long the keeper had not spoken, it will accept any of these. That freedom is the hiding place."],
-  // {*} marks where the footnote marker goes: directly after the word itself
-  ["A secret key{*} flips a coin for each",
-   "One fair coin per candidate. Nobody without the key can predict which way it lands."],
-  ["Heads beats tails",
-   "The survivor is printed. Every candidate was already plausible, so the sentence reads as it always would have."],
-  ["Average the coins",
-   "Over a whole page, fair coins land on 0.500. A keyed page does not — and that gap is the watermark."],
+  ["The model proposes candidate tokens",
+   "A model rarely has one right next token. Asked how long the keeper had not spoken, it will accept any of these. They are the candidates."],
+  ["The key fixes a g-value for each{*}",
+   "A g-value is one bit, 0 or 1. The watermarking key and the preceding few tokens determine it. Without the key it cannot be predicted; with the key it can be recomputed from the finished text."],
+  ["Tournament sampling picks the winner",
+   "The candidates are paired off. In each match the token whose g-value is 1 beats the token whose g-value is 0, and a tie is settled at random. The survivor is emitted."],
+  ["The detector takes the mean score",
+   "The mean score is the average of every g-value in the text. Without the key it comes to 0.5. Watermarked text comes to more."],
 ];
+
+
 
 function renderPrimer() {
   $("primerPlate").innerHTML = viz.primerPlate();
@@ -514,12 +517,12 @@ async function startPress() {
   $("streamLegend").innerHTML = viz.streamLegend();
 
   $("sparkKey").innerHTML = viz.legend([
-    ["written with the key", "var(--wm-mark)"],
-    ["written without it", "var(--wm-plain)"],
+    ["watermarked", "var(--wm-mark)"],
+    ["not watermarked", "var(--wm-plain)"],
   ]);
   spark = new viz.SparkChart($("spark"), [
-    { color: "var(--wm-mark)", label: "with the key" },
-    { color: "var(--wm-plain)", label: "without it", dash: true },
+    { color: "var(--wm-mark)", label: "watermarked" },
+    { color: "var(--wm-plain)", label: "not watermarked", dash: true },
   ]);
 
   const ink = (el, piece, gFrac, depth) => {
@@ -534,9 +537,9 @@ async function startPress() {
   };
 
   const ROUND = {
-    draws: () => "eight words the model would accept, drawn from its own distribution",
-    flip: (l) => `flipping coin ${l + 1} for every survivor\u2026`,
-    called: (l) => `coin ${l + 1} called \u2014 the ones that came up heads go through`,
+    draws: () => "eight candidate tokens, drawn from the model's own distribution",
+    flip: (l) => `reading g-value ${l + 1} for every survivor\u2026`,
+    called: (l) => `g-value ${l + 1} read \u2014 the tokens whose bit is 1 go through`,
   };
 
   press = new Press(rec, {
@@ -557,13 +560,13 @@ async function startPress() {
       if (cumZ != null) {
         $("statZ").textContent = cumZ.toFixed(2);
         const scored = (i + 1) * d;
-        $("statG").textContent =
-          ((0.5 + cumZ / (2 * Math.sqrt(scored))) * 100).toFixed(1) + "%";
+        $("statG").textContent = (0.5 + cumZ / (2 * Math.sqrt(scored))).toFixed(3);
       }
-      $("printedLine").innerHTML = `By ${rec.model} &middot; under key`
+      $("printedLine").innerHTML = `By ${rec.model} &middot; watermarked with the secret number`
         + `<a class="wm-ast" href="#onthekey" title="What a key is">&#10038;</a>`
         + ` ${rec.cfg.key} &middot; ${i + 1} words`;
-      $("printedLinePl").textContent = `By ${rec.model} \u00b7 no key \u00b7 ${i + 1} words`;
+      $("printedLinePl").textContent =
+        `By ${rec.model} \u00b7 no secret number, no watermark \u00b7 ${i + 1} words`;
     },
   });
 
@@ -571,19 +574,21 @@ async function startPress() {
   if (!press.stopped) {
     $("pressTitle").textContent = "The edition is set";
     $("printedLine").innerHTML =
-      `By ${rec.model} &middot; under key`
+      `By ${rec.model} &middot; watermarked with the secret number`
       + `<a class="wm-ast" href="#onthekey" title="What a key is">&#10038;</a>`
-      + ` ${rec.cfg.key} &middot; coins heads ${(rec.wm.score * 100).toFixed(1)}%`;
+      + ` ${rec.cfg.key} &middot; mean score ${rec.wm.score.toFixed(3)}`;
     $("printedLinePl").textContent =
-      `By ${rec.model} \u00b7 no key \u00b7 coins heads ${(rec.pl.score * 100).toFixed(1)}%`;
+      `By ${rec.model} \u00b7 no secret number, no watermark`
+      + ` \u00b7 mean score ${rec.pl.score.toFixed(3)}`;
     $("sparkCaption").innerHTML = `Same model, same prompt, same number of words.
-      Only the key differs. For the page written under it, the words fell this way
-      by chance <b>${oddsInWords(rec.wm.p)}</b>. For the page written without it,
+      Only the secret number differs. For the watermarked page, the words fell this
+      way by chance <b>${oddsInWords(rec.wm.p)}</b>. For the other,
       <b>${oddsInWords(rec.pl.p)}</b> &mdash; which is to say, nothing unusual happened.`;
-    $("plateCaption").innerHTML = `Every word above went through that bracket.
-      Over ${rec.wm.nTokens} of them the coins came up heads
-      <b>${(rec.wm.score * 100).toFixed(1)}%</b> of the time, where chance says 50%.
-      The odds of honest coins doing that: <b>${oddsInWords(rec.wm.p)}</b>.`;
+    $("plateCaption").innerHTML = `Every token above went through that tournament.
+      Across ${rec.wm.nTokens} of them the mean score is
+      <b>${rec.wm.score.toFixed(3)}</b>, where text written without the key comes to
+      0.5. The chance of that happening on its own:
+      <b>${oddsInWords(rec.wm.p)}</b>.`;
   }
 }
 
@@ -617,9 +622,9 @@ async function scoreMine() {
 
     note.innerHTML = r.nScored < 24
       ? `Only ${r.nTokens} words could be scored \u2014 too few to say anything. Paste a paragraph.`
-      : `Of your ${r.nTokens} words, the coins came up heads
-         <b>${(r.score * 100).toFixed(1)}%</b> of the time, where chance says 50%.
-         Odds of that happening by itself: <b>${oddsInWords(r.pValue)}</b> \u2014 ${
+      : `Across your ${r.nTokens} tokens the mean score is
+         <b>${r.score.toFixed(3)}</b>, against 0.5 for text written without this key.
+         The chance of that on its own: <b>${oddsInWords(r.pValue)}</b> \u2014 ${
            marked ? "this key wrote that." : "nothing unusual, exactly as expected for text this key never touched."}`;
   } catch (e) {
     console.error(e);
