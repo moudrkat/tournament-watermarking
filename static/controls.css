@@ -295,3 +295,26 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 }
 .wm-tok.is-lit.wm-skip { opacity: .06; }
 @media (prefers-reduced-motion: reduce) { .wm-lamp { transition: none; } }
+
+/* --- the mark is invisible until you look for it ----------------------- */
+/* In the printed columns the g-values carry no colour of their own. That is
+   the honest depiction: a watermark is not visible in the ink, and if it were
+   you would not need a detector. The torch is the only thing that brings it
+   out. Elsewhere -- scoring your own text, where the whole point is to read
+   the per-token evidence -- the tints stay. */
+.wm-press-texts .wm-tok { background: transparent !important; }
+.wm-press-texts .wm-tok.wm-skip { opacity: 1; }
+.wm-press-texts .wm-tok.is-lit.wm-g7 { background: rgba(155,51,40,.16) !important; }
+.wm-press-texts .wm-tok.is-lit.wm-g8 { background: rgba(160,44,32,.92) !important; }
+
+/* what the light is standing on, counted as it moves */
+.wm-lamp-tally {
+  position: absolute; left: 50%; top: 32px; transform: translateX(-50%);
+  z-index: 5; max-width: 34ch; text-align: center; pointer-events: none;
+  font-family: var(--wm-sans); font-size: 10px; line-height: 1.45;
+  letter-spacing: .04em; color: var(--wm-surface);
+  background: rgba(20,16,8,.82); padding: 5px 9px;
+}
+.wm-lamp-tally:empty { display: none; }
+.wm-lamp-tally b { color: #ffd9a8; font-size: 12px; }
+.wm-lamp-tally span { display: block; margin-top: 2px; opacity: .85; }

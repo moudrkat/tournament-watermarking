@@ -388,10 +388,6 @@ body, gradio-app, .gradio-container {{
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }}
-@media (prefers-color-scheme: dark) {{
-  :root:where(:not([data-theme="light"])) .wm-sheet {{ background-image: {_AGING_DARK}; }}
-}}
-:root[data-theme="dark"] .wm-sheet, .dark .wm-sheet {{ background-image: {_AGING_DARK}; }}
 
 /* Crumple and press grain are baked into paper-aged.jpg by tools/bake_paper.py.
    They used to be two full-height overlays with blend modes, and that was what

@@ -6,7 +6,7 @@ import {
   AutoTokenizer, AutoModelForCausalLM, LogitsProcessor, LogitsProcessorList,
 } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6";
 
-import { tournamentStep, plainStep, detect, rng, contextHash, gValues } from "./synthid.js";
+import { tournamentStep, plainStep, detect, rng, contextHash, gValues, binomSf } from "./synthid.js";
 import * as viz from "./viz.js";
 import { Press, loadRecording } from "./press.js";
 
@@ -377,6 +377,15 @@ async function generate() {
  * unmarked text clears a half about as often as marked text does, so both
  * columns lit identically. A full mark is the discriminating event.
  */
+/** Upper tail of the normal, so the running head can speak in odds. */
+function erfcApprox(x) {
+  const z = Math.abs(x), t = 1 / (1 + z / 2);
+  const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 +
+    t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 +
+    t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+  return x >= 0 ? r : 2 - r;
+}
+
 let holding = false;
 
 /** Token centres, measured once: they do not move while the light does. */
@@ -388,7 +397,10 @@ function lampSpots(wrap) {
     ry: box.height * 0.40,
     spots: [...wrap.querySelectorAll(".wm-tok")].map((t) => {
       const r = t.getBoundingClientRect();
-      return { el: t, x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+      return {
+        el: t, full: t.classList.contains("wm-g8"),
+        x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top,
+      };
     }),
   };
 }
@@ -396,9 +408,26 @@ function lampSpots(wrap) {
 function shine(lamp, geo, cx, cy) {
   lamp.style.setProperty("--lx", `${(cx / geo.box.width) * 100}%`);
   lamp.style.setProperty("--ly", `${(cy / geo.box.height) * 100}%`);
+  let under = 0, marked = 0;
   for (const s of geo.spots) {
     const dx = (s.x - cx) / geo.rx, dy = (s.y - cy) / geo.ry;
-    s.el.classList.toggle("is-lit", dx * dx + dy * dy <= 1);
+    const lit = dx * dx + dy * dy <= 1;
+    s.el.classList.toggle("is-lit", lit);
+    if (lit) { under += 1; if (s.full) marked += 1; }
+  }
+  // A watermark is not visible in one word; it is visible in how many. Counting
+  // what is under the light, against what chance would put there, is the only
+  // way to read it at a glance without overstating what the glow shows.
+  const tally = $("lampTally");
+  if (tally) {
+    if (under < 4) { tally.textContent = ""; return; }
+    // Exact, not a rule of thumb: three g-values all landing on 1 has
+    // probability one in eight, so what is under the light is a binomial tail.
+    const expect = under / 8;
+    const p = binomSf(marked, under, 1 / 8);
+    tally.innerHTML = `<b>${marked}</b> of <b>${under}</b> words here carry the full mark.
+      <span>Chance would give ${expect.toFixed(1)}. Odds of this by luck:
+      <b>${oddsShort(p)}</b>.</span>`;
   }
 }
 
@@ -459,6 +488,7 @@ function putItDown() {
   if (wrap._lampMove) wrap.removeEventListener("pointermove", wrap._lampMove);
   if (wrap._lampResize) window.removeEventListener("resize", wrap._lampResize);
   wrap.querySelectorAll(".wm-tok.is-lit").forEach((t) => t.classList.remove("is-lit"));
+  $("lampTally").textContent = "";
   const lab = btn.querySelector(".wm-lamp-label");
   if (lab) lab.textContent = "Hold a light";
 }
@@ -574,6 +604,18 @@ function robustness() {
 
 /* --------------------------------------------------------------- boot */
 
+/** The same probability, short enough for a running head: 1 in 35 bn. */
+function oddsShort(prob) {
+  if (!(prob > 0)) return "1 in \u221e";
+  if (prob > 0.2) return "even";
+  const n = 1 / prob;
+  const units = [[1e12, "tn"], [1e9, "bn"], [1e6, "M"], [1e3, "k"]];
+  for (const [v, u] of units) {
+    if (n >= v) return `1 in ${(n / v).toFixed(n / v < 10 ? 1 : 0)} ${u}`;
+  }
+  return `1 in ${Math.round(n)}`;
+}
+
 /** A probability said in words. "1 in 1" is not a sentence anyone should read. */
 function oddsInWords(prob) {
   if (!(prob > 0)) return "less than 1 in 10 million billion";
@@ -624,7 +666,9 @@ async function startPress() {
   // reader can see where the prompt stops and the machine starts.
   const given = `<span class="wm-given">${viz.esc(rec.prompt)}</span>`;
   printed.innerHTML = given; printedPl.innerHTML = given;
-  $("streamLegend").innerHTML = viz.streamLegend();
+  $("streamLegend").innerHTML = '<div class="wm-legend"><span>Nothing shows in the '
+    + 'ink. A watermark you could see would not need a detector \u2014 take the torch '
+    + 'above and pass it over the words.</span></div>';
 
   $("sparkKey").innerHTML = viz.legend([
     ["watermarked", "var(--wm-mark)"],
@@ -668,7 +712,8 @@ async function startPress() {
 
       $("statWord").textContent = `${i + 1} / ${rec.steps.length}`;
       if (cumZ != null) {
-        $("statZ").textContent = cumZ.toFixed(2);
+        // z means nothing to a first-time reader; the same number as odds does
+        $("statZ").textContent = oddsShort(0.5 * erfcApprox(cumZ / Math.SQRT2));
         const scored = (i + 1) * d;
         $("statG").textContent = (0.5 + cumZ / (2 * Math.sqrt(scored))).toFixed(3);
       }
