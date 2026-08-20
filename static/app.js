@@ -484,7 +484,7 @@ const STEPS = [
   ["The key fixes a g-value for each{*}",
    "A g-value is one bit, 0 or 1. The watermarking key and the preceding few tokens determine it. Without the key it cannot be predicted; with the key it can be recomputed from the finished text."],
   ["Tournament sampling picks the winner",
-   "The candidates are paired off. In each match the token whose g-value is 1 beats the token whose g-value is 0, and a tie is settled at random. The survivor is emitted."],
+   "The candidates are paired off. In each match the token whose g-value is 1 beats the token whose g-value is 0. Ties are settled at random, and ties are common: the eight draws often contain the same token twice, and two different tokens agree half the time anyway. So the winner need not carry a 1 at all \u2014 in this recording it does in the last round about three times in four."],
   ["The detector takes the mean score",
    "The mean score is the average of every g-value in the text. Without the key it comes to 0.5. Watermarked text comes to more."],
 ];
@@ -539,7 +539,7 @@ async function startPress() {
   const ROUND = {
     draws: () => "eight candidate tokens, drawn from the model's own distribution",
     flip: (l) => `reading g-value ${l + 1} for every survivor\u2026`,
-    called: (l) => `g-value ${l + 1} read \u2014 the tokens whose bit is 1 go through`,
+    called: (l) => `g-value ${l + 1} read \u2014 1 beats 0, and \u27f3 marks a tie, settled at random`,
   };
 
   press = new Press(rec, {
