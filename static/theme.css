@@ -1,14 +1,14 @@
 /* GENERATED from theme.py by tools/build_css.py -- do not edit. */
 
-:root, .wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#25231f;--wm-ink:#14120c;--wm-ink2:#2a2721;--wm-muted:#6a6252;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(20,18,12,0.34);--wm-spot:#a8231b;--wm-spot2:#1f4f86;--wm-mark:#a8231b;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#a8231b;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22;
+:root, .wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#25231f;--wm-ink:#4a4235;--wm-ink2:#5a5245;--wm-muted:#6b6355;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(74,66,53,0.42);--wm-spot:#9b3328;--wm-spot2:#1f4f86;--wm-mark:#9b3328;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#9b3328;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22;
   --wm-serif: "Times New Roman",Tinos,"Liberation Serif","Nimbus Roman","Nimbus Roman No9 L","Thorndale AMT",Times,"DejaVu Serif",serif; --wm-sans: system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])),
-  :root:where(:not([data-theme="light"])) .wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#141310;--wm-ink:#14120c;--wm-ink2:#2a2721;--wm-muted:#6a6252;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(20,18,12,0.34);--wm-spot:#a8231b;--wm-spot2:#1f4f86;--wm-mark:#a8231b;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#a8231b;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22; }
+  :root:where(:not([data-theme="light"])) .wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#141310;--wm-ink:#4a4235;--wm-ink2:#5a5245;--wm-muted:#6b6355;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(74,66,53,0.42);--wm-spot:#9b3328;--wm-spot2:#1f4f86;--wm-mark:#9b3328;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#9b3328;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22; }
 }
 :root[data-theme="dark"], :root[data-theme="dark"] .wmv,
-.dark, .dark .wmv, .dark.wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#141310;--wm-ink:#14120c;--wm-ink2:#2a2721;--wm-muted:#6a6252;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(20,18,12,0.34);--wm-spot:#a8231b;--wm-spot2:#1f4f86;--wm-mark:#a8231b;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#a8231b;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22; }
+.dark, .dark .wmv, .dark.wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#141310;--wm-ink:#4a4235;--wm-ink2:#5a5245;--wm-muted:#6b6355;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(74,66,53,0.42);--wm-spot:#9b3328;--wm-spot2:#1f4f86;--wm-mark:#9b3328;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#9b3328;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22; }
 
 /* --- the page is a sheet of stock ------------------------------------- */
 body, gradio-app, .gradio-container {
@@ -183,6 +183,24 @@ body, gradio-app, .gradio-container {
     linear-gradient(91deg, transparent 76.2%, rgba(70,48,16,0.022) 78.0%, rgba(255,250,235,0.015) 79.1%, transparent 79.8%),
     linear-gradient(2deg, transparent 32.5%, rgba(70,48,16,0.024) 34.0%, rgba(255,250,235,0.017) 34.9%, transparent 35.5%),
     linear-gradient(3deg, transparent 64.3%, rgba(70,48,16,0.020) 66.0%, rgba(255,250,235,0.014) 67.0%, transparent 67.7%),
+    linear-gradient(176deg, transparent 11.7%, rgba(70,48,16,0.032) 14.2%, rgba(255,252,240,0.041) 15.4%, rgba(70,48,16,0.014) 16.1%, transparent 16.6%),
+    linear-gradient(184deg, transparent 58.0%, rgba(70,48,16,0.089) 59.3%, rgba(255,252,240,0.181) 60.0%, rgba(70,48,16,0.040) 60.4%, transparent 60.7%),
+    linear-gradient(87deg, transparent 58.1%, rgba(70,48,16,0.021) 60.8%, rgba(255,252,240,0.025) 62.1%, rgba(70,48,16,0.010) 62.9%, transparent 63.5%),
+    linear-gradient(91deg, transparent 6.6%, rgba(70,48,16,0.102) 7.7%, rgba(255,252,240,0.227) 8.2%, rgba(70,48,16,0.046) 8.5%, transparent 8.7%),
+    linear-gradient(183deg, transparent 25.3%, rgba(70,48,16,0.010) 28.2%, rgba(255,252,240,0.010) 29.6%, rgba(70,48,16,0.005) 30.4%, transparent 31.1%),
+    linear-gradient(90deg, transparent 61.6%, rgba(70,48,16,0.055) 63.6%, rgba(255,252,240,0.089) 64.6%, rgba(70,48,16,0.025) 65.2%, transparent 65.6%),
+    linear-gradient(182deg, transparent 11.1%, rgba(70,48,16,0.043) 13.3%, rgba(255,252,240,0.063) 14.4%, rgba(70,48,16,0.020) 15.1%, transparent 15.5%),
+    linear-gradient(90deg, transparent 46.6%, rgba(70,48,16,0.017) 49.3%, rgba(255,252,240,0.018) 50.7%, rgba(70,48,16,0.008) 51.5%, transparent 52.1%),
+    linear-gradient(92deg, transparent 14.7%, rgba(70,48,16,0.038) 17.1%, rgba(255,252,240,0.052) 18.2%, rgba(70,48,16,0.017) 18.9%, transparent 19.4%),
+    linear-gradient(90deg, transparent 53.2%, rgba(70,48,16,0.045) 55.4%, rgba(255,252,240,0.066) 56.5%, rgba(70,48,16,0.020) 57.1%, transparent 57.6%),
+    linear-gradient(88deg, transparent 48.4%, rgba(70,48,16,0.017) 51.1%, rgba(255,252,240,0.019) 52.5%, rgba(70,48,16,0.008) 53.3%, transparent 53.9%),
+    linear-gradient(94deg, transparent 92.6%, rgba(70,48,16,0.043) 94.9%, rgba(255,252,240,0.061) 96.0%, rgba(70,48,16,0.019) 96.6%, transparent 97.1%),
+    linear-gradient(175deg, transparent 37.6%, rgba(70,48,16,0.029) 40.1%, rgba(255,252,240,0.037) 41.4%, rgba(70,48,16,0.013) 42.1%, transparent 42.7%),
+    linear-gradient(181deg, transparent 27.0%, rgba(70,48,16,0.096) 28.2%, rgba(255,252,240,0.206) 28.8%, rgba(70,48,16,0.043) 29.1%, transparent 29.4%),
+    radial-gradient(circle 9% at 0% 0%, rgba(255,252,238,0.113) 55%, rgba(70,48,16,0.081) 72%, transparent 84%),
+    radial-gradient(circle 7% at 100% 0%, rgba(255,252,238,0.042) 55%, rgba(70,48,16,0.030) 72%, transparent 84%),
+    radial-gradient(circle 14% at 0% 100%, rgba(255,252,238,0.057) 55%, rgba(70,48,16,0.041) 72%, transparent 84%),
+    radial-gradient(circle 6% at 100% 100%, rgba(255,252,238,0.105) 55%, rgba(70,48,16,0.075) 72%, transparent 84%),
     linear-gradient(91deg, transparent 46.5%, rgba(60,40,12,0.055) 48.6%, rgba(255,252,240,0.075) 49.4%, rgba(60,40,12,0.035) 50.4%, transparent 52.5%),
     radial-gradient(ellipse 20% 12% at 1% 1%, rgba(86,56,16,0.17), transparent 72%),
     radial-gradient(ellipse 17% 11% at 99% 2%, rgba(86,56,16,0.15), transparent 72%),
@@ -337,6 +355,24 @@ body, gradio-app, .gradio-container {
     linear-gradient(91deg, transparent 76.2%, rgba(70,48,16,0.010) 78.0%, rgba(255,250,235,0.007) 79.1%, transparent 79.8%),
     linear-gradient(2deg, transparent 32.5%, rgba(70,48,16,0.011) 34.0%, rgba(255,250,235,0.008) 34.9%, transparent 35.5%),
     linear-gradient(3deg, transparent 64.3%, rgba(70,48,16,0.009) 66.0%, rgba(255,250,235,0.006) 67.0%, transparent 67.7%),
+    linear-gradient(176deg, transparent 11.7%, rgba(70,48,16,0.014) 14.2%, rgba(255,252,240,0.018) 15.4%, rgba(70,48,16,0.006) 16.1%, transparent 16.6%),
+    linear-gradient(184deg, transparent 58.0%, rgba(70,48,16,0.040) 59.3%, rgba(255,252,240,0.082) 60.0%, rgba(70,48,16,0.018) 60.4%, transparent 60.7%),
+    linear-gradient(87deg, transparent 58.1%, rgba(70,48,16,0.010) 60.8%, rgba(255,252,240,0.011) 62.1%, rgba(70,48,16,0.004) 62.9%, transparent 63.5%),
+    linear-gradient(91deg, transparent 6.6%, rgba(70,48,16,0.046) 7.7%, rgba(255,252,240,0.102) 8.2%, rgba(70,48,16,0.021) 8.5%, transparent 8.7%),
+    linear-gradient(183deg, transparent 25.3%, rgba(70,48,16,0.005) 28.2%, rgba(255,252,240,0.005) 29.6%, rgba(70,48,16,0.002) 30.4%, transparent 31.1%),
+    linear-gradient(90deg, transparent 61.6%, rgba(70,48,16,0.025) 63.6%, rgba(255,252,240,0.040) 64.6%, rgba(70,48,16,0.011) 65.2%, transparent 65.6%),
+    linear-gradient(182deg, transparent 11.1%, rgba(70,48,16,0.020) 13.3%, rgba(255,252,240,0.028) 14.4%, rgba(70,48,16,0.009) 15.1%, transparent 15.5%),
+    linear-gradient(90deg, transparent 46.6%, rgba(70,48,16,0.008) 49.3%, rgba(255,252,240,0.008) 50.7%, rgba(70,48,16,0.003) 51.5%, transparent 52.1%),
+    linear-gradient(92deg, transparent 14.7%, rgba(70,48,16,0.017) 17.1%, rgba(255,252,240,0.023) 18.2%, rgba(70,48,16,0.008) 18.9%, transparent 19.4%),
+    linear-gradient(90deg, transparent 53.2%, rgba(70,48,16,0.020) 55.4%, rgba(255,252,240,0.030) 56.5%, rgba(70,48,16,0.009) 57.1%, transparent 57.6%),
+    linear-gradient(88deg, transparent 48.4%, rgba(70,48,16,0.008) 51.1%, rgba(255,252,240,0.008) 52.5%, rgba(70,48,16,0.003) 53.3%, transparent 53.9%),
+    linear-gradient(94deg, transparent 92.6%, rgba(70,48,16,0.019) 94.9%, rgba(255,252,240,0.028) 96.0%, rgba(70,48,16,0.009) 96.6%, transparent 97.1%),
+    linear-gradient(175deg, transparent 37.6%, rgba(70,48,16,0.013) 40.1%, rgba(255,252,240,0.017) 41.4%, rgba(70,48,16,0.006) 42.1%, transparent 42.7%),
+    linear-gradient(181deg, transparent 27.0%, rgba(70,48,16,0.043) 28.2%, rgba(255,252,240,0.093) 28.8%, rgba(70,48,16,0.019) 29.1%, transparent 29.4%),
+    radial-gradient(circle 9% at 0% 0%, rgba(255,252,238,0.113) 55%, rgba(70,48,16,0.081) 72%, transparent 84%),
+    radial-gradient(circle 7% at 100% 0%, rgba(255,252,238,0.042) 55%, rgba(70,48,16,0.030) 72%, transparent 84%),
+    radial-gradient(circle 14% at 0% 100%, rgba(255,252,238,0.057) 55%, rgba(70,48,16,0.041) 72%, transparent 84%),
+    radial-gradient(circle 6% at 100% 100%, rgba(255,252,238,0.105) 55%, rgba(70,48,16,0.075) 72%, transparent 84%),
     linear-gradient(91deg, transparent 46.5%, rgba(60,40,12,0.055) 48.6%, rgba(255,252,240,0.075) 49.4%, rgba(60,40,12,0.035) 50.4%, transparent 52.5%),
     radial-gradient(ellipse 20% 12% at 1% 1%, rgba(86,56,16,0.17), transparent 72%),
     radial-gradient(ellipse 17% 11% at 99% 2%, rgba(86,56,16,0.15), transparent 72%),
@@ -483,6 +519,24 @@ body, gradio-app, .gradio-container {
     linear-gradient(91deg, transparent 76.2%, rgba(70,48,16,0.010) 78.0%, rgba(255,250,235,0.007) 79.1%, transparent 79.8%),
     linear-gradient(2deg, transparent 32.5%, rgba(70,48,16,0.011) 34.0%, rgba(255,250,235,0.008) 34.9%, transparent 35.5%),
     linear-gradient(3deg, transparent 64.3%, rgba(70,48,16,0.009) 66.0%, rgba(255,250,235,0.006) 67.0%, transparent 67.7%),
+    linear-gradient(176deg, transparent 11.7%, rgba(70,48,16,0.014) 14.2%, rgba(255,252,240,0.018) 15.4%, rgba(70,48,16,0.006) 16.1%, transparent 16.6%),
+    linear-gradient(184deg, transparent 58.0%, rgba(70,48,16,0.040) 59.3%, rgba(255,252,240,0.082) 60.0%, rgba(70,48,16,0.018) 60.4%, transparent 60.7%),
+    linear-gradient(87deg, transparent 58.1%, rgba(70,48,16,0.010) 60.8%, rgba(255,252,240,0.011) 62.1%, rgba(70,48,16,0.004) 62.9%, transparent 63.5%),
+    linear-gradient(91deg, transparent 6.6%, rgba(70,48,16,0.046) 7.7%, rgba(255,252,240,0.102) 8.2%, rgba(70,48,16,0.021) 8.5%, transparent 8.7%),
+    linear-gradient(183deg, transparent 25.3%, rgba(70,48,16,0.005) 28.2%, rgba(255,252,240,0.005) 29.6%, rgba(70,48,16,0.002) 30.4%, transparent 31.1%),
+    linear-gradient(90deg, transparent 61.6%, rgba(70,48,16,0.025) 63.6%, rgba(255,252,240,0.040) 64.6%, rgba(70,48,16,0.011) 65.2%, transparent 65.6%),
+    linear-gradient(182deg, transparent 11.1%, rgba(70,48,16,0.020) 13.3%, rgba(255,252,240,0.028) 14.4%, rgba(70,48,16,0.009) 15.1%, transparent 15.5%),
+    linear-gradient(90deg, transparent 46.6%, rgba(70,48,16,0.008) 49.3%, rgba(255,252,240,0.008) 50.7%, rgba(70,48,16,0.003) 51.5%, transparent 52.1%),
+    linear-gradient(92deg, transparent 14.7%, rgba(70,48,16,0.017) 17.1%, rgba(255,252,240,0.023) 18.2%, rgba(70,48,16,0.008) 18.9%, transparent 19.4%),
+    linear-gradient(90deg, transparent 53.2%, rgba(70,48,16,0.020) 55.4%, rgba(255,252,240,0.030) 56.5%, rgba(70,48,16,0.009) 57.1%, transparent 57.6%),
+    linear-gradient(88deg, transparent 48.4%, rgba(70,48,16,0.008) 51.1%, rgba(255,252,240,0.008) 52.5%, rgba(70,48,16,0.003) 53.3%, transparent 53.9%),
+    linear-gradient(94deg, transparent 92.6%, rgba(70,48,16,0.019) 94.9%, rgba(255,252,240,0.028) 96.0%, rgba(70,48,16,0.009) 96.6%, transparent 97.1%),
+    linear-gradient(175deg, transparent 37.6%, rgba(70,48,16,0.013) 40.1%, rgba(255,252,240,0.017) 41.4%, rgba(70,48,16,0.006) 42.1%, transparent 42.7%),
+    linear-gradient(181deg, transparent 27.0%, rgba(70,48,16,0.043) 28.2%, rgba(255,252,240,0.093) 28.8%, rgba(70,48,16,0.019) 29.1%, transparent 29.4%),
+    radial-gradient(circle 9% at 0% 0%, rgba(255,252,238,0.113) 55%, rgba(70,48,16,0.081) 72%, transparent 84%),
+    radial-gradient(circle 7% at 100% 0%, rgba(255,252,238,0.042) 55%, rgba(70,48,16,0.030) 72%, transparent 84%),
+    radial-gradient(circle 14% at 0% 100%, rgba(255,252,238,0.057) 55%, rgba(70,48,16,0.041) 72%, transparent 84%),
+    radial-gradient(circle 6% at 100% 100%, rgba(255,252,238,0.105) 55%, rgba(70,48,16,0.075) 72%, transparent 84%),
     linear-gradient(91deg, transparent 46.5%, rgba(60,40,12,0.055) 48.6%, rgba(255,252,240,0.075) 49.4%, rgba(60,40,12,0.035) 50.4%, transparent 52.5%),
     radial-gradient(ellipse 20% 12% at 1% 1%, rgba(86,56,16,0.17), transparent 72%),
     radial-gradient(ellipse 17% 11% at 99% 2%, rgba(86,56,16,0.15), transparent 72%),
@@ -500,21 +554,39 @@ body, gradio-app, .gradio-container {
   /* Crumple is not uniform: a sheet is screwed up hardest in a few places and
      merely rumpled elsewhere. The mask concentrates it, over a faint base. */
   -webkit-mask-image:
-    radial-gradient(ellipse 46% 15% at 16% 9%,  #000 0%, transparent 72%),
-    radial-gradient(ellipse 38% 12% at 86% 27%, #000 0%, transparent 72%),
-    radial-gradient(ellipse 52% 14% at 38% 51%, #000 0%, transparent 74%),
-    radial-gradient(ellipse 34% 11% at 78% 68%, #000 0%, transparent 72%),
-    radial-gradient(ellipse 44% 13% at 22% 84%, #000 0%, transparent 74%),
-    radial-gradient(ellipse 40% 12% at 66% 95%, #000 0%, transparent 72%),
-    linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.22));
+    radial-gradient(ellipse 36% 16% at 21% 62%, rgba(0,0,0,0.75) 0%, transparent 73%),
+    radial-gradient(ellipse 26% 8% at 75% 95%, rgba(0,0,0,0.93) 0%, transparent 75%),
+    radial-gradient(ellipse 28% 16% at 25% 90%, rgba(0,0,0,0.30) 0%, transparent 73%),
+    radial-gradient(ellipse 54% 13% at 44% 36%, rgba(0,0,0,0.53) 0%, transparent 72%),
+    radial-gradient(ellipse 48% 18% at 83% 23%, rgba(0,0,0,0.96) 0%, transparent 75%),
+    radial-gradient(ellipse 49% 15% at 46% 37%, rgba(0,0,0,0.45) 0%, transparent 78%),
+    radial-gradient(ellipse 40% 9% at 66% 28%, rgba(0,0,0,0.98) 0%, transparent 68%),
+    radial-gradient(ellipse 36% 18% at 71% 79%, rgba(0,0,0,0.56) 0%, transparent 77%),
+    radial-gradient(ellipse 49% 18% at 81% 70%, rgba(0,0,0,0.77) 0%, transparent 70%),
+    radial-gradient(ellipse 44% 16% at 59% 29%, rgba(0,0,0,0.48) 0%, transparent 74%),
+    radial-gradient(ellipse 23% 18% at 74% 39%, rgba(0,0,0,0.42) 0%, transparent 70%),
+    radial-gradient(ellipse 35% 13% at 3% 3%, rgba(0,0,0,0.53) 0%, transparent 75%),
+    radial-gradient(ellipse 42% 16% at 97% 4%, rgba(0,0,0,0.95) 0%, transparent 76%),
+    radial-gradient(ellipse 42% 10% at 4% 97%, rgba(0,0,0,0.79) 0%, transparent 71%),
+    radial-gradient(ellipse 47% 9% at 96% 96%, rgba(0,0,0,0.33) 0%, transparent 69%),
+    linear-gradient(rgba(0,0,0,.24), rgba(0,0,0,.24));
   mask-image:
-    radial-gradient(ellipse 46% 15% at 16% 9%,  #000 0%, transparent 72%),
-    radial-gradient(ellipse 38% 12% at 86% 27%, #000 0%, transparent 72%),
-    radial-gradient(ellipse 52% 14% at 38% 51%, #000 0%, transparent 74%),
-    radial-gradient(ellipse 34% 11% at 78% 68%, #000 0%, transparent 72%),
-    radial-gradient(ellipse 44% 13% at 22% 84%, #000 0%, transparent 74%),
-    radial-gradient(ellipse 40% 12% at 66% 95%, #000 0%, transparent 72%),
-    linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.22));
+    radial-gradient(ellipse 36% 16% at 21% 62%, rgba(0,0,0,0.75) 0%, transparent 73%),
+    radial-gradient(ellipse 26% 8% at 75% 95%, rgba(0,0,0,0.93) 0%, transparent 75%),
+    radial-gradient(ellipse 28% 16% at 25% 90%, rgba(0,0,0,0.30) 0%, transparent 73%),
+    radial-gradient(ellipse 54% 13% at 44% 36%, rgba(0,0,0,0.53) 0%, transparent 72%),
+    radial-gradient(ellipse 48% 18% at 83% 23%, rgba(0,0,0,0.96) 0%, transparent 75%),
+    radial-gradient(ellipse 49% 15% at 46% 37%, rgba(0,0,0,0.45) 0%, transparent 78%),
+    radial-gradient(ellipse 40% 9% at 66% 28%, rgba(0,0,0,0.98) 0%, transparent 68%),
+    radial-gradient(ellipse 36% 18% at 71% 79%, rgba(0,0,0,0.56) 0%, transparent 77%),
+    radial-gradient(ellipse 49% 18% at 81% 70%, rgba(0,0,0,0.77) 0%, transparent 70%),
+    radial-gradient(ellipse 44% 16% at 59% 29%, rgba(0,0,0,0.48) 0%, transparent 74%),
+    radial-gradient(ellipse 23% 18% at 74% 39%, rgba(0,0,0,0.42) 0%, transparent 70%),
+    radial-gradient(ellipse 35% 13% at 3% 3%, rgba(0,0,0,0.53) 0%, transparent 75%),
+    radial-gradient(ellipse 42% 16% at 97% 4%, rgba(0,0,0,0.95) 0%, transparent 76%),
+    radial-gradient(ellipse 42% 10% at 4% 97%, rgba(0,0,0,0.79) 0%, transparent 71%),
+    radial-gradient(ellipse 47% 9% at 96% 96%, rgba(0,0,0,0.33) 0%, transparent 69%),
+    linear-gradient(rgba(0,0,0,.24), rgba(0,0,0,.24));
 }
 
 /* press grain, multiplied over everything */
@@ -946,8 +1018,7 @@ body, gradio-app, .gradio-container {
   font-size: clamp(26px, 5.1vw, 54px); line-height: .9; margin: 0;
   letter-spacing: -0.035em; text-transform: uppercase; transform: scaleY(1.14);
   transform-origin: bottom left;
-  text-shadow: 0.6px 0 0 rgba(168,35,27,.42), -0.5px 0.4px 0 rgba(120,20,14,.30),
-               0 1px 1.5px rgba(20,18,12,.20);
+  text-shadow: 0.5px 0 0 rgba(155,51,40,.30), -0.4px 0.3px 0 rgba(120,40,30,.20);
 }
 .wmv .wm-dateline {
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -1095,7 +1166,7 @@ gradio-app, .gradio-container {
   font-family: var(--wm-serif); font-weight: 700; color: var(--wm-ink);
   font-size: clamp(24px, 3.9vw, 42px); line-height: 1.0; letter-spacing: -0.028em;
   margin: 0 0 8px; transform: scaleY(1.06); transform-origin: bottom left;
-  text-shadow: 0.45px 0.3px 0 rgba(20,18,12,.45), -0.35px 0 0 rgba(20,18,12,.22);
+  text-shadow: 0.4px 0.25px 0 rgba(74,66,53,.32);
 }
 .wm-deck {
   font-family: var(--wm-serif); font-size: clamp(14px, 1.6vw, 16.5px); line-height: 1.4;
@@ -1113,7 +1184,7 @@ gradio-app, .gradio-container {
 .wm-columns p {
   font-family: var(--wm-serif); font-size: 14px; line-height: 1.42;
   color: var(--wm-ink); margin: 0 0 9px; text-align: justify; hyphens: auto;
-  text-shadow: 0.28px 0.18px 0.35px rgba(20,18,12,.32);
+  text-shadow: 0.25px 0.15px 0.3px rgba(74,66,53,.24);
   font-variant-numeric: oldstyle-nums;
 }
 .wm-columns h3 {
@@ -1164,4 +1235,4 @@ gradio-app, .gradio-container {
 .wm-story--lead .wm-stream { columns: 3 220px; font-size: 15.5px; }
 .wm-story--lead h3 { font-size: clamp(24px, 3.4vw, 38px); }
 .wm-columns-lede { columns: 2 320px; }
-.wmv .wm-g0{background:#9fa8ad;}.wmv .wm-g1{background:#adb0af;}.wmv .wm-g2{background:#bbb8b1;}.wmv .wm-g3{background:#c8c0b2;}.wmv .wm-g4{background:#d6c8b4;}.wmv .wm-g5{background:#d3bca9;}.wmv .wm-g6{background:#cfaf9d;}.wmv .wm-g7{background:#cca392;}.wmv .wm-g8{background:#c89686;}@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .wmv .wm-g0{background:#9fa8ad;}:root:where(:not([data-theme="light"])) .wmv .wm-g1{background:#adb0af;}:root:where(:not([data-theme="light"])) .wmv .wm-g2{background:#bbb8b1;}:root:where(:not([data-theme="light"])) .wmv .wm-g3{background:#c8c0b2;}:root:where(:not([data-theme="light"])) .wmv .wm-g4{background:#d6c8b4;}:root:where(:not([data-theme="light"])) .wmv .wm-g5{background:#d3bca9;}:root:where(:not([data-theme="light"])) .wmv .wm-g6{background:#cfaf9d;}:root:where(:not([data-theme="light"])) .wmv .wm-g7{background:#cca392;}:root:where(:not([data-theme="light"])) .wmv .wm-g8{background:#c89686;}}.dark .wmv .wm-g0{background:#9fa8ad;}.dark .wmv .wm-g1{background:#adb0af;}.dark .wmv .wm-g2{background:#bbb8b1;}.dark .wmv .wm-g3{background:#c8c0b2;}.dark .wmv .wm-g4{background:#d6c8b4;}.dark .wmv .wm-g5{background:#d3bca9;}.dark .wmv .wm-g6{background:#cfaf9d;}.dark .wmv .wm-g7{background:#cca392;}.dark .wmv .wm-g8{background:#c89686;}:root[data-theme="dark"] .wmv .wm-g0{background:#9fa8ad;}:root[data-theme="dark"] .wmv .wm-g1{background:#adb0af;}:root[data-theme="dark"] .wmv .wm-g2{background:#bbb8b1;}:root[data-theme="dark"] .wmv .wm-g3{background:#c8c0b2;}:root[data-theme="dark"] .wmv .wm-g4{background:#d6c8b4;}:root[data-theme="dark"] .wmv .wm-g5{background:#d3bca9;}:root[data-theme="dark"] .wmv .wm-g6{background:#cfaf9d;}:root[data-theme="dark"] .wmv .wm-g7{background:#cca392;}:root[data-theme="dark"] .wmv .wm-g8{background:#c89686;}
+.wmv .wm-g0{background:#9fa8ad;}.wmv .wm-g1{background:#adb0af;}.wmv .wm-g2{background:#bbb8b1;}.wmv .wm-g3{background:#c8c0b2;}.wmv .wm-g4{background:#d6c8b4;}.wmv .wm-g5{background:#d2bdaa;}.wmv .wm-g6{background:#cdb29f;}.wmv .wm-g7{background:#c9a694;}.wmv .wm-g8{background:#c49b8a;}@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .wmv .wm-g0{background:#9fa8ad;}:root:where(:not([data-theme="light"])) .wmv .wm-g1{background:#adb0af;}:root:where(:not([data-theme="light"])) .wmv .wm-g2{background:#bbb8b1;}:root:where(:not([data-theme="light"])) .wmv .wm-g3{background:#c8c0b2;}:root:where(:not([data-theme="light"])) .wmv .wm-g4{background:#d6c8b4;}:root:where(:not([data-theme="light"])) .wmv .wm-g5{background:#d2bdaa;}:root:where(:not([data-theme="light"])) .wmv .wm-g6{background:#cdb29f;}:root:where(:not([data-theme="light"])) .wmv .wm-g7{background:#c9a694;}:root:where(:not([data-theme="light"])) .wmv .wm-g8{background:#c49b8a;}}.dark .wmv .wm-g0{background:#9fa8ad;}.dark .wmv .wm-g1{background:#adb0af;}.dark .wmv .wm-g2{background:#bbb8b1;}.dark .wmv .wm-g3{background:#c8c0b2;}.dark .wmv .wm-g4{background:#d6c8b4;}.dark .wmv .wm-g5{background:#d2bdaa;}.dark .wmv .wm-g6{background:#cdb29f;}.dark .wmv .wm-g7{background:#c9a694;}.dark .wmv .wm-g8{background:#c49b8a;}:root[data-theme="dark"] .wmv .wm-g0{background:#9fa8ad;}:root[data-theme="dark"] .wmv .wm-g1{background:#adb0af;}:root[data-theme="dark"] .wmv .wm-g2{background:#bbb8b1;}:root[data-theme="dark"] .wmv .wm-g3{background:#c8c0b2;}:root[data-theme="dark"] .wmv .wm-g4{background:#d6c8b4;}:root[data-theme="dark"] .wmv .wm-g5{background:#d2bdaa;}:root[data-theme="dark"] .wmv .wm-g6{background:#cdb29f;}:root[data-theme="dark"] .wmv .wm-g7{background:#c9a694;}:root[data-theme="dark"] .wmv .wm-g8{background:#c49b8a;}

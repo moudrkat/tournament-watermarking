@@ -16,20 +16,20 @@ from __future__ import annotations
 LIGHT = {
     "surface": "#d6c8b4",   # matched to the photographs: sat 0.16, not fresh cream
     "plane": "#25231f",     # the ground the sheet is lying on
-    "ink": "#14120c",       # press black
-    "ink2": "#2a2721",
-    "muted": "#6a6252",
+    "ink": "#4a4235",       # aged ink: 6.0:1, not 11.4:1
+    "ink2": "#5a5245",
+    "muted": "#6b6355",
     "grid": "#bdae97",
     "axis": "#9a8b76",
-    "border": "rgba(20,18,12,0.34)",
-    "spot": "#a8231b",      # the one spot colour a cheap press could afford
+    "border": "rgba(74,66,53,0.42)",
+    "spot": "#9b3328",      # the one spot colour a cheap press could afford, faded
     "spot2": "#1f4f86",     # the second, for table rules
     # --- the page's whole colour vocabulary ----------------------------
     # Red means the mark: heads, g = 1, the keyed run, evidence for.
     # Blue means its absence: tails, g = 0, the unkeyed run, chance.
     # Green is a different axis entirely -- how much freedom the model had.
     # Nothing else on the page carries meaning through colour.
-    "mark": "#a8231b",
+    "mark": "#9b3328",
     "plain": "#1f5f9e",
     "entropy": "#1a7f5a",
     "s1": "#1f5f9e",        # press blue
@@ -37,7 +37,7 @@ LIGHT = {
     "s3": "#1a7f5a",        # ink green
     "div_lo": "#1f5f9e",    # = plain
     "div_mid": "#d6c8b4",
-    "div_hi": "#a8231b",    # = mark
+    "div_hi": "#9b3328",    # = mark
 }
 
 # The sheet is a physical object, so it does not invert. A dark-mode viewer gets
@@ -171,6 +171,36 @@ def _aging_layers(mode: str = "light") -> str:
             f"transparent {pos + width:.1f}%)"
         )
 
+    # Creases where a page kept badly picks them up: a main fold, a scatter of
+    # lesser ones at odd angles, and dog-ears at every corner.
+    # Creases are not alike. Strength is drawn skewed, so most are faint
+    # rumples and a few are hard folds; a hard fold is also a narrower, sharper
+    # line with a brighter ridge beside it, the way a real crease catches light.
+    for _ in range(14):
+        strength = rnd.random() ** 2.1          # mostly small, occasionally 1
+        near_vert = rnd.random() < 0.55
+        angle = rnd.uniform(86, 95) if near_vert else rnd.uniform(175, 185)
+        pos = rnd.uniform(5, 95)
+        wdt = 2.9 - strength * 2.1              # hard creases are tight
+        aa = (0.010 + strength * 0.105) * (1.0 if mode == "light" else 0.45)
+        ridge = aa * (1.0 + strength * 1.4)     # and throw a brighter highlight
+        layers.append(
+            f"linear-gradient({angle:.0f}deg, transparent {pos - wdt:.1f}%, "
+            f"rgba(70,48,16,{aa:.3f}) {pos:.1f}%, "
+            f"rgba(255,252,240,{ridge:.3f}) {pos + wdt * 0.5:.1f}%, "
+            f"rgba(70,48,16,{aa * 0.45:.3f}) {pos + wdt * 0.78:.1f}%, "
+            f"transparent {pos + wdt:.1f}%)"
+        )
+    # dog-eared corners, folded back and flattened again
+    for cx, cy in ((0, 0), (100, 0), (0, 100), (100, 100)):
+        r = rnd.uniform(5, 15)
+        aa = (0.02 + (rnd.random() ** 1.7) * 0.11)
+        layers.append(
+            f"radial-gradient(circle {r:.0f}% at {cx}% {cy}%, "
+            f"rgba(255,252,238,{aa * 1.4:.3f}) 55%, "
+            f"rgba(70,48,16,{aa:.3f}) 72%, transparent 84%)"
+        )
+
     # the fold this page was kept in for years
     layers.append(
         "linear-gradient(91deg, transparent 46.5%, "
@@ -265,6 +295,27 @@ def _crumple(freq: str, octaves: int, seed: int, scale: float, tile: int) -> str
 _CRUMPLE_BROAD = _crumple("0.0026 0.0038", 5, 11, 9.0, 1000)
 _CRUMPLE_FINE = _crumple("0.009 0.012", 4, 5, 4.5, 520)
 
+def _crumple_mask(seed: int = 4241) -> str:
+    """Where the sheet was screwed up hardest. Scattered, with the corners
+    always included -- those are handled worst of all."""
+    import random
+
+    rnd = random.Random(seed)
+    spots = [(rnd.uniform(6, 94), rnd.uniform(4, 96)) for _ in range(11)]
+    spots += [(3, 3), (97, 4), (4, 97), (96, 96)]
+    parts = [
+        f"radial-gradient(ellipse {rnd.uniform(22, 58):.0f}% "
+        f"{rnd.uniform(8, 19):.0f}% at {x:.0f}% {y:.0f}%, "
+        f"rgba(0,0,0,{0.30 + (rnd.random() ** 1.6) * 0.70:.2f}) 0%, transparent "
+        f"{rnd.uniform(68, 80):.0f}%)"
+        for x, y in spots
+    ]
+    parts.append("linear-gradient(rgba(0,0,0,.24), rgba(0,0,0,.24))")
+    return ",\n    ".join(parts)
+
+
+_CRUMPLE_MASK = _crumple_mask()
+
 _LIGHT_VARS = _vars(LIGHT, STATUS_LIGHT)
 _DARK_VARS = _vars(DARK, STATUS_DARK)
 
@@ -337,21 +388,9 @@ body, gradio-app, .gradio-container {{
   /* Crumple is not uniform: a sheet is screwed up hardest in a few places and
      merely rumpled elsewhere. The mask concentrates it, over a faint base. */
   -webkit-mask-image:
-    radial-gradient(ellipse 46% 15% at 16% 9%,  #000 0%, transparent 72%),
-    radial-gradient(ellipse 38% 12% at 86% 27%, #000 0%, transparent 72%),
-    radial-gradient(ellipse 52% 14% at 38% 51%, #000 0%, transparent 74%),
-    radial-gradient(ellipse 34% 11% at 78% 68%, #000 0%, transparent 72%),
-    radial-gradient(ellipse 44% 13% at 22% 84%, #000 0%, transparent 74%),
-    radial-gradient(ellipse 40% 12% at 66% 95%, #000 0%, transparent 72%),
-    linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.22));
+    {_CRUMPLE_MASK};
   mask-image:
-    radial-gradient(ellipse 46% 15% at 16% 9%,  #000 0%, transparent 72%),
-    radial-gradient(ellipse 38% 12% at 86% 27%, #000 0%, transparent 72%),
-    radial-gradient(ellipse 52% 14% at 38% 51%, #000 0%, transparent 74%),
-    radial-gradient(ellipse 34% 11% at 78% 68%, #000 0%, transparent 72%),
-    radial-gradient(ellipse 44% 13% at 22% 84%, #000 0%, transparent 74%),
-    radial-gradient(ellipse 40% 12% at 66% 95%, #000 0%, transparent 72%),
-    linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.22));
+    {_CRUMPLE_MASK};
 }}
 
 /* press grain, multiplied over everything */
@@ -783,8 +822,7 @@ body, gradio-app, .gradio-container {{
   font-size: clamp(26px, 5.1vw, 54px); line-height: .9; margin: 0;
   letter-spacing: -0.035em; text-transform: uppercase; transform: scaleY(1.14);
   transform-origin: bottom left;
-  text-shadow: 0.6px 0 0 rgba(168,35,27,.42), -0.5px 0.4px 0 rgba(120,20,14,.30),
-               0 1px 1.5px rgba(20,18,12,.20);
+  text-shadow: 0.5px 0 0 rgba(155,51,40,.30), -0.4px 0.3px 0 rgba(120,40,30,.20);
 }}
 .wmv .wm-dateline {{
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -936,7 +974,7 @@ CSS += """
   font-family: var(--wm-serif); font-weight: 700; color: var(--wm-ink);
   font-size: clamp(24px, 3.9vw, 42px); line-height: 1.0; letter-spacing: -0.028em;
   margin: 0 0 8px; transform: scaleY(1.06); transform-origin: bottom left;
-  text-shadow: 0.45px 0.3px 0 rgba(20,18,12,.45), -0.35px 0 0 rgba(20,18,12,.22);
+  text-shadow: 0.4px 0.25px 0 rgba(74,66,53,.32);
 }
 .wm-deck {
   font-family: var(--wm-serif); font-size: clamp(14px, 1.6vw, 16.5px); line-height: 1.4;
@@ -954,7 +992,7 @@ CSS += """
 .wm-columns p {
   font-family: var(--wm-serif); font-size: 14px; line-height: 1.42;
   color: var(--wm-ink); margin: 0 0 9px; text-align: justify; hyphens: auto;
-  text-shadow: 0.28px 0.18px 0.35px rgba(20,18,12,.32);
+  text-shadow: 0.25px 0.15px 0.3px rgba(74,66,53,.24);
   font-variant-numeric: oldstyle-nums;
 }
 .wm-columns h3 {
