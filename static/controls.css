@@ -9,7 +9,9 @@ body {
 }
 .wm-sheet {
   max-width: 1160px; margin: 0 auto;
-  padding: 26px clamp(16px, 3.4vw, 44px) 48px;
+  /* generous margins: the deckle mask chews the outer ~40px, and nothing
+     should be set into the torn edge */
+  padding: 58px clamp(26px, 4vw, 58px) 66px;
 }
 
 .wm-tabs {
@@ -184,3 +186,10 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 }
 .wm-ast:hover { text-decoration: underline; }
 #onthekey:target { outline: 2px solid var(--wm-mark); outline-offset: 2px; }
+
+/* On a narrow screen the page tilt widens the bounding box past the viewport,
+   and the wide margins that keep type out of the torn edge are unaffordable. */
+@media (max-width: 760px) {
+  .wm-paper { transform: none; }
+  .wm-sheet { padding: 38px 18px 46px; }
+}

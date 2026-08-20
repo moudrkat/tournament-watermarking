@@ -14,13 +14,13 @@ these print inks clear every gate in both modes.
 from __future__ import annotations
 
 LIGHT = {
-    "surface": "#e9d9ae",   # aged newsprint, yellowed and foxed
-    "plane": "#2b2924",     # the ground the sheet is lying on
+    "surface": "#d6c8b4",   # matched to the photographs: sat 0.16, not fresh cream
+    "plane": "#25231f",     # the ground the sheet is lying on
     "ink": "#14120c",       # press black
     "ink2": "#2a2721",
     "muted": "#6a6252",
-    "grid": "#c6b48a",
-    "axis": "#9c8a68",
+    "grid": "#bdae97",
+    "axis": "#9a8b76",
     "border": "rgba(20,18,12,0.34)",
     "spot": "#a8231b",      # the one spot colour a cheap press could afford
     "spot2": "#1f4f86",     # the second, for table rules
@@ -36,7 +36,7 @@ LIGHT = {
     "s2": "#b8482a",        # vermilion
     "s3": "#1a7f5a",        # ink green
     "div_lo": "#1f5f9e",    # = plain
-    "div_mid": "#e9d9ae",
+    "div_mid": "#d6c8b4",
     "div_hi": "#a8231b",    # = mark
 }
 
@@ -130,7 +130,7 @@ def _aging_layers(mode: str = "light") -> str:
         x = rnd.choice([rnd.uniform(-4, 26), rnd.uniform(74, 104)])
         y = rnd.uniform(-4, 104)
         w, h = rnd.uniform(16, 46), rnd.uniform(10, 30)
-        a = rnd.uniform(0.045, 0.11) * (1.0 if mode == "light" else 0.55)
+        a = rnd.uniform(0.075, 0.19) * (1.0 if mode == "light" else 0.55)
         layers.append(
             f"radial-gradient(ellipse {w:.0f}% {h:.0f}% at {x:.0f}% {y:.0f}%, "
             f"rgba({warm[0]},{warm[1]},{warm[2]},{a:.3f}) 0%, "
@@ -142,7 +142,7 @@ def _aging_layers(mode: str = "light") -> str:
     for _ in range(5):
         x, y = rnd.uniform(20, 80), rnd.uniform(8, 96)
         w, h = rnd.uniform(10, 26), rnd.uniform(6, 16)
-        a = rnd.uniform(0.02, 0.055) * (1.0 if mode == "light" else 0.5)
+        a = rnd.uniform(0.035, 0.095) * (1.0 if mode == "light" else 0.5)
         layers.append(
             f"radial-gradient(ellipse {w:.0f}% {h:.0f}% at {x:.0f}% {y:.0f}%, "
             f"rgba({warm[0]},{warm[1]},{warm[2]},{a:.3f}), transparent 70%)"
@@ -152,7 +152,7 @@ def _aging_layers(mode: str = "light") -> str:
     for _ in range(120):
         x, y = rnd.uniform(0, 100), rnd.uniform(0, 100)
         r = rnd.uniform(0.5, 2.6)
-        a = rnd.uniform(0.14, 0.38) * (1.0 if mode == "light" else 0.4)
+        a = rnd.uniform(0.18, 0.46) * (1.0 if mode == "light" else 0.4)
         layers.append(
             f"radial-gradient(circle {r:.2f}px at {x:.2f}% {y:.2f}%, "
             f"rgba(120,70,24,{a:.3f}), transparent 100%)"
@@ -179,8 +179,8 @@ def _aging_layers(mode: str = "light") -> str:
         f"rgba(60,40,12,{0.035:.3f}) 50.4%, transparent 52.5%)"
     )
     # soiled corners, where hands and damp got at it
-    for x, y, w, h, a in ((2, 2, 22, 14, .20), (98, 3, 18, 12, .17),
-                          (3, 98, 20, 13, .19), (97, 97, 24, 15, .22)):
+    for x, y, w, h, a in ((1, 1, 20, 12, .17), (99, 2, 17, 11, .15),
+                          (2, 99, 22, 14, .26), (98, 98, 26, 16, .29)):
         layers.append(
             f"radial-gradient(ellipse {w}% {h}% at {x}% {y}%, "
             f"rgba(86,56,16,{a:.2f}), transparent 72%)"
@@ -188,8 +188,8 @@ def _aging_layers(mode: str = "light") -> str:
 
     # edges darken with age
     layers.append(
-        "radial-gradient(ellipse 86% 90% at 50% 48%, transparent 48%, "
-        f"rgba(96,64,18,{0.13 if mode == 'light' else 0.34:.2f}) 100%)"
+        "radial-gradient(ellipse 94% 97% at 50% 50%, transparent 66%, "
+        f"rgba(74,52,22,{0.24 if mode == 'light' else 0.34:.2f}) 100%)"
     )
     return ",\n    ".join(layers)
 
@@ -277,7 +277,12 @@ body, gradio-app, .gradio-container {{
   position: relative;
   background-color: var(--wm-surface);
   background-image:
+    url("paper-tone.jpg"),
     {_AGING_LIGHT};
+  background-size: 100% 100%, auto;
+  background-position: 0 0, 0 0;
+  background-repeat: no-repeat, repeat;
+  background-blend-mode: multiply, normal;
   -webkit-mask-image: {_DECKLE}; mask-image: {_DECKLE};
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
@@ -287,23 +292,10 @@ body, gradio-app, .gradio-container {{
 }}
 :root[data-theme="dark"] .wm-sheet, .dark .wm-sheet {{ background-image: {_AGING_DARK}; }}
 
-/* Real paper, taken from a photograph of a 2007 newspaper: the low-frequency
-   tone only -- damp blooms, creases, the shadow of a fold. Two copies at
-   different scales and mirrored, so the sheet never visibly repeats. */
-.wmv .wm-sheet::after, .wm-sheet::after {{
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-  opacity: .62; mix-blend-mode: multiply;
-  background-image: url("paper-tone.jpg"), url("paper-tone.jpg");
-  background-size: 100% 62%, 100% 100%;
-  background-position: 0 0, 0 100%;
-  background-repeat: no-repeat, no-repeat;
-  transform: scaleX(-1);
-}}
-
 /* press grain, multiplied over everything */
 .wmv .wm-sheet::before, .wm-sheet::before {{
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-  opacity: .30; mix-blend-mode: multiply;
+  opacity: .26; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
 }}
 .wm-sheet > * {{ position: relative; z-index: 1; }}
@@ -358,12 +350,16 @@ body, gradio-app, .gradio-container {{
 /* the switch itself, set like a small standing head */
 .wmv .wm-light-btn {{
   position: relative; z-index: 7; order: 3;
-  margin: -2px 0 0 12px; cursor: pointer; background: transparent;
-  border: 1px solid var(--wm-ink); border-radius: 0; padding: 4px 10px;
-  font-family: var(--wm-sans); font-size: 9.5px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase; color: var(--wm-ink);
+  margin: -2px 0 0 12px; cursor: pointer;
+  background: var(--wm-ink); color: var(--wm-surface);
+  border: 1px solid var(--wm-ink); border-radius: 0; padding: 5px 12px;
+  font-family: var(--wm-sans); font-size: 10px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  box-shadow: 2px 2px 0 rgba(20,18,12,.30);
 }}
-.wmv .wm-light-btn:hover {{ background: var(--wm-ink); color: var(--wm-surface); }}
+.wmv .wm-light-btn:hover {{
+  background: var(--wm-mark); border-color: var(--wm-mark); color: var(--wm-surface);
+}}
 .wm-lit .wm-light-btn {{ opacity: 1 !important; background: var(--wm-ink); color: var(--wm-surface); }}
 
 /* the ink sits in the fibre, not on top of it */

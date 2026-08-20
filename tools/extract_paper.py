@@ -86,7 +86,7 @@ def tone_map(img: Image.Image, mask: np.ndarray, width: int = 68) -> Image.Image
     lum /= np.median(lum)                    # 1.0 == clean paper
     lum = np.clip(lum, 0.55, 1.30)
     lum = (lum - lum.min()) / (lum.max() - lum.min())
-    lum = 0.78 + 0.22 * lum          # compress into a light range for multiply
+    lum = 0.84 + 0.16 * lum          # a mottle, not a weather map
     out = Image.fromarray((lum * 255).astype(np.uint8), "L")
     return out.filter(ImageFilter.GaussianBlur(1.1))
 
