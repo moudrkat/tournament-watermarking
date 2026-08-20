@@ -889,10 +889,10 @@ body, gradio-app, .gradio-container {
   text-transform: uppercase; fill: var(--wm-muted); opacity: .8;
 }
 .wmv .pp-edge {
-  fill: none; stroke: var(--wm-axis); stroke-width: 1; opacity: 0;
+  fill: none; stroke: var(--wm-axis); stroke-width: 1; opacity: .22;
   transition: opacity .45s ease, stroke-width .45s ease;
 }
-.wmv .pp-edge.is-live { opacity: .30; }
+.wmv .pp-edge.is-live { opacity: .42; }
 .wmv .pp-edge.is-won  { opacity: .95; stroke-width: 2; stroke: var(--wm-ink); }
 
 .wmv .pp-node rect {
@@ -903,9 +903,9 @@ body, gradio-app, .gradio-container {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px;
   fill: var(--wm-ink); transition: fill .5s ease;
 }
-.wmv .pp-node { opacity: 0; transition: opacity .45s ease, transform .55s cubic-bezier(.2,.7,.3,1); }
+.wmv .pp-node { opacity: .48; transition: opacity .45s ease, transform .55s cubic-bezier(.2,.7,.3,1); }
 .wmv .pp-node.is-in   { opacity: 1; }
-.wmv .pp-node.is-out  { opacity: .30; }
+.wmv .pp-node.is-out  { opacity: .34; }
 .wmv .pp-node.is-live rect { stroke: var(--wm-ink); stroke-width: 1.4; }
 .wmv .pp-node.is-winner rect {
   stroke: var(--wm-spot); stroke-width: 2.4;

@@ -76,7 +76,10 @@ export class Press {
 
     svg.querySelectorAll(`.pp-node[data-col="${d}"]`).forEach((el) =>
       el.classList.add("is-winner", "is-in"));
-    await T(210);
+    // The completed bracket is the whole point; hold it long enough to read.
+    // Before this it was on screen for a fraction of each step and the plate
+    // looked empty most of the time.
+    await T(620);
   }
 
   /** Play the whole recording. Resolves when it reaches the end or is stopped. */
