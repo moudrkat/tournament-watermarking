@@ -181,9 +181,9 @@ def _aging_layers(mode: str = "light") -> str:
         near_vert = rnd.random() < 0.55
         angle = rnd.uniform(86, 95) if near_vert else rnd.uniform(175, 185)
         pos = rnd.uniform(5, 95)
-        wdt = 2.9 - strength * 2.1              # hard creases are tight
-        aa = (0.010 + strength * 0.105) * (1.0 if mode == "light" else 0.45)
-        ridge = aa * (1.0 + strength * 1.4)     # and throw a brighter highlight
+        wdt = 3.2 - strength * 2.3              # hard creases are tight
+        aa = (0.014 + strength * 0.30) * (1.0 if mode == "light" else 0.45)
+        ridge = aa * (1.1 + strength * 1.9)     # and throw a brighter highlight
         layers.append(
             f"linear-gradient({angle:.0f}deg, transparent {pos - wdt:.1f}%, "
             f"rgba(70,48,16,{aa:.3f}) {pos:.1f}%, "
@@ -196,7 +196,7 @@ def _aging_layers(mode: str = "light") -> str:
         r = rnd.uniform(5, 15)
         aa = (0.02 + (rnd.random() ** 1.7) * 0.11)
         layers.append(
-            f"radial-gradient(circle {r:.0f}% at {cx}% {cy}%, "
+            f"radial-gradient(ellipse {r:.0f}% {r:.0f}% at {cx}% {cy}%, "
             f"rgba(255,252,238,{aa * 1.4:.3f}) 55%, "
             f"rgba(70,48,16,{aa:.3f}) 72%, transparent 84%)"
         )
@@ -226,6 +226,12 @@ def _aging_layers(mode: str = "light") -> str:
 
 _AGING_LIGHT = _aging_layers("light")
 _AGING_DARK = _aging_layers("dark")
+
+# One background-size and one blend mode per layer: the photographed tone
+# multiplies into the stock, every generated layer composites normally.
+_N_AGING = _AGING_LIGHT.count(",\n    ") + 1
+_AGING_SIZES = "100% 100%, " + ", ".join(["auto"] * _N_AGING)
+_AGING_BLEND = "multiply, " + ", ".join(["normal"] * _N_AGING)
 
 # The sheet's outline: a rectangle chewed by turbulence, with a few worn-through
 # holes punched near the margins. White shows the paper, black eats it away.
@@ -365,10 +371,9 @@ body, gradio-app, .gradio-container {{
   background-image:
     url("paper-tone.jpg"),
     {_AGING_LIGHT};
-  background-size: 100% 100%, auto;
-  background-position: 0 0, 0 0;
-  background-repeat: no-repeat, repeat;
-  background-blend-mode: multiply, normal;
+  background-size: {_AGING_SIZES};
+  background-repeat: no-repeat;
+  background-blend-mode: {_AGING_BLEND};
   -webkit-mask-image: {_DECKLE}; mask-image: {_DECKLE};
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;

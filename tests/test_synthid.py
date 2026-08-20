@@ -196,3 +196,32 @@ def test_p_values_are_uniform_under_the_null():
         prefix, tokens = _run(0.7, n=120, watermark=False, seed=seed)
         ps.append(detect(tokens, KEY, DEPTH, H, prefix=prefix).p_value)
     assert np.mean(np.array(ps) < 0.05) < 0.15  # nominal 5%, small-sample slack
+
+
+# ------------------------------------------------------------ generated CSS
+
+def test_generated_gradients_are_valid_css():
+    """A single malformed layer silently voids the whole background-image list.
+
+    `circle` takes a length radius; a percentage is only legal on `ellipse`.
+    One `radial-gradient(circle 7% ...)` once discarded all 163 ageing layers
+    at a stroke, and nothing rendered -- no stains, no creases -- with no error
+    anywhere. Guard the shape of every generated gradient.
+    """
+    import re
+    import theme
+
+    for name, css in (("light", theme._AGING_LIGHT), ("dark", theme._AGING_DARK),
+                      ("crumple", theme._CRUMPLE_MASK)):
+        bad = re.findall(r"radial-gradient\(\s*circle\s+[\d.]+%", css)
+        assert not bad, f"{name}: percentage radius on circle is invalid CSS: {bad[:3]}"
+
+        opens = css.count("(")
+        closes = css.count(")")
+        assert opens == closes, f"{name}: unbalanced parentheses ({opens} vs {closes})"
+
+    # one background-size and one blend mode per layer, or the list silently
+    # repeats and every other layer is composited wrongly
+    n = theme._N_AGING
+    assert theme._AGING_SIZES.count(",") == n
+    assert theme._AGING_BLEND.count(",") == n

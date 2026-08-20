@@ -193,3 +193,11 @@ a[href^="#ref"]:hover { text-decoration: underline; }
   .wm-paper { transform: none; }
   .wm-sheet { padding: 38px 18px 46px; }
 }
+
+/* the asterisk repeated at its destination, so the eye lands on it */
+.wm-ast-here {
+  color: var(--wm-mark); font-size: .7em; vertical-align: super;
+  line-height: 0; margin-left: 3px;
+}
+#onthekey:target .wm-ast-here { animation: wm-ast-flash 1.4s ease-out 2; }
+@keyframes wm-ast-flash { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
