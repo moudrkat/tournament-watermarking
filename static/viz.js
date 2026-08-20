@@ -517,7 +517,7 @@ export function pressPlate(step, depth, width = 940) {
  * colours carry everywhere else on the page.
  */
 export class SparkChart {
-  constructor(el, series, { width = 320, height = 78, grow = 420 } = {}) {
+  constructor(el, series, { width = 330, height = 116, grow = 420 } = {}) {
     this.el = el;
     this.series = series.map((s) => ({ ...s, values: [] }));
     this.w = width; this.h = height; this.grow = grow;
@@ -533,8 +533,17 @@ export class SparkChart {
       + `<text class="pp-spark-lab" data-s="${i}" style="fill:${s.color}" opacity="0">${esc(s.label)}</text>`
     ).join("");
     return `<svg viewBox="0 0 ${this.w} ${this.h}" class="pp-spark" role="img"`
-      + ` aria-label="running evidence, keyed against unkeyed">`
-      + `<line class="pp-spark-zero"/><text class="pp-spark-zero-lab">0</text>${lines}</svg>`;
+      + ` aria-label="evidence in standard deviations against the number of words set">`
+      + `<line class="pp-spark-axis" data-a="y"/><line class="pp-spark-axis" data-a="x"/>`
+      + `<line class="pp-spark-zero"/>`
+      + `<text class="pp-spark-tick" data-t="ymax"></text>`
+      + `<text class="pp-spark-tick" data-t="yzero">0</text>`
+      + `<text class="pp-spark-tick" data-t="ymin"></text>`
+      + `<text class="pp-spark-tick" data-t="x0">0</text>`
+      + `<text class="pp-spark-tick" data-t="xmax"></text>`
+      + `<text class="pp-spark-title" data-a="y">z &mdash; sd from fair</text>`
+      + `<text class="pp-spark-title" data-a="x">words set</text>`
+      + `${lines}</svg>`;
   }
 
   /** Append one value per series and animate the line out to it. */
@@ -557,16 +566,34 @@ export class SparkChart {
     if (all.length < 2) return;
     const len = Math.max(...this.series.map((s) => s.values.length), 2);
     const hi = Math.max(3.4, ...all), lo = Math.min(-2.4, ...all);
-    const padR = 56;
-    const px = (i) => 2 + (i / Math.max(len - 1, 1)) * (this.w - 4 - padR);
-    const py = (v) => this.h - 10 - ((v - lo) / (hi - lo)) * (this.h - 22);
+    const padL = 26, padR = 58, padT = 22, padB = 26;
+    const px = (i) => padL + (i / Math.max(len - 1, 1)) * (this.w - padL - padR);
+    const py = (v) => this.h - padB - ((v - lo) / (hi - lo)) * (this.h - padT - padB);
     const zeroY = py(0);
+    const set = (sel, attrs, text) => {
+      const e = this.svg.querySelector(sel);
+      if (!e) return;
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+      if (text !== undefined) e.textContent = text;
+    };
 
+    set('.pp-spark-axis[data-a="y"]',
+        { x1: padL, x2: padL, y1: padT - 4, y2: this.h - padB });
+    set('.pp-spark-axis[data-a="x"]',
+        { x1: padL, x2: this.w - padR, y1: this.h - padB, y2: this.h - padB });
     const zl = this.svg.querySelector(".pp-spark-zero");
-    zl.setAttribute("x1", 2); zl.setAttribute("x2", this.w - padR);
+    zl.setAttribute("x1", padL); zl.setAttribute("x2", this.w - padR);
     zl.setAttribute("y1", zeroY.toFixed(1)); zl.setAttribute("y2", zeroY.toFixed(1));
-    const zlab = this.svg.querySelector(".pp-spark-zero-lab");
-    zlab.setAttribute("x", this.w - padR + 5); zlab.setAttribute("y", (zeroY + 3).toFixed(1));
+
+    set('[data-t="ymax"]', { x: padL - 5, y: (py(hi) + 4).toFixed(1) }, hi.toFixed(0));
+    set('[data-t="yzero"]', { x: padL - 5, y: (zeroY + 3.5).toFixed(1) }, "0");
+    set('[data-t="ymin"]', { x: padL - 5, y: (py(lo) + 1).toFixed(1) }, lo.toFixed(0));
+    set('[data-t="x0"]', { x: padL, y: this.h - padB + 12 }, "0");
+    set('[data-t="xmax"]', { x: this.w - padR, y: this.h - padB + 12 }, String(len));
+    // A rotated title does not fit a chart this short; set it as a standing
+    // head above the axis instead.
+    set('.pp-spark-title[data-a="y"]', { x: 1, y: 9, transform: "" });
+    set('.pp-spark-title[data-a="x"]', { x: this.w - padR, y: this.h - 3 });
 
     const tips = [];
     this.series.forEach((s, i) => {
