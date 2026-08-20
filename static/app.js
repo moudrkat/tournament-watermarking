@@ -399,6 +399,11 @@ function lampSpots(wrap) {
       const r = t.getBoundingClientRect();
       return {
         el: t, full: t.classList.contains("wm-g8"),
+        // Which text this word belongs to. The light is wider than a column,
+        // so it routinely straddles the gutter; pooling the two into one count
+        // would average a watermarked text with an unwatermarked one and report
+        // a number that describes neither.
+        side: t.closest("#printedPl") ? "pl" : "wm",
         x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top,
       };
     }),
@@ -408,26 +413,39 @@ function lampSpots(wrap) {
 function shine(lamp, geo, cx, cy) {
   lamp.style.setProperty("--lx", `${(cx / geo.box.width) * 100}%`);
   lamp.style.setProperty("--ly", `${(cy / geo.box.height) * 100}%`);
-  let under = 0, marked = 0;
+  const seen = { wm: { under: 0, marked: 0 }, pl: { under: 0, marked: 0 } };
   for (const s of geo.spots) {
     const dx = (s.x - cx) / geo.rx, dy = (s.y - cy) / geo.ry;
     const lit = dx * dx + dy * dy <= 1;
     s.el.classList.toggle("is-lit", lit);
-    if (lit) { under += 1; if (s.full) marked += 1; }
+    if (lit) { seen[s.side].under += 1; if (s.full) seen[s.side].marked += 1; }
   }
   // A watermark is not visible in one word; it is visible in how many. Counting
   // what is under the light, against what chance would put there, is the only
   // way to read it at a glance without overstating what the glow shows.
   const tally = $("lampTally");
   if (tally) {
-    if (under < 4) { tally.textContent = ""; return; }
     // Exact, not a rule of thumb: three g-values all landing on 1 has
     // probability one in eight, so what is under the light is a binomial tail.
-    const expect = under / 8;
-    const p = binomSf(marked, under, 1 / 8);
-    tally.innerHTML = `<b>${marked}</b> of <b>${under}</b> words here have all three
-      bits at 1. <span>Luck gives ${expect.toFixed(1)}. Odds of seeing this many by
-      luck: <b>${oddsShort(p)}</b>.</span>`;
+    // Same chip and same glyph the verdict badges and the chart use, so the
+    // reader does not have to learn a second vocabulary at the one moment they
+    // are being asked to read a number.
+    const row = (side, label, glyph) => {
+      const { under, marked } = seen[side];
+      if (under < 6) return "";
+      const p = binomSf(marked, under, 1 / 8);
+      return `<div class="wm-tally-row wm-tally-${side}">
+        <span class="wm-tally-key">${glyph} ${label}</span>
+        <span class="wm-tally-n"><b>${marked}</b> of ${under} words fully marked,
+          where chance gives ${(under / 8).toFixed(1)}</span>
+        <span class="wm-tally-p">${oddsShort(p)}</span></div>`;
+    };
+    const html = row("wm", "Left column", "\u25c9")
+               + row("pl", "Right column", "\u25cb");
+    tally.innerHTML = html
+      ? html + `<div class="wm-tally-foot">the last figure is how often chance
+          alone would mark that many</div>`
+      : "";
   }
 }
 
@@ -609,11 +627,15 @@ function robustness() {
 /** The same probability, short enough for a running head: 1 in 35 bn. */
 function oddsShort(prob) {
   if (!(prob > 0)) return "1 in \u221e";
-  if (prob > 0.2) return "even";
+  if (prob > 0.2) return "not surprising at all";
   const n = 1 / prob;
   const units = [[1e12, "tn"], [1e9, "bn"], [1e6, "M"], [1e3, "k"]];
   for (const [v, u] of units) {
-    if (n >= v) return `1 in ${(n / v).toFixed(n / v < 10 ? 1 : 0)} ${u}`;
+    if (n >= v) {
+      const q = n / v;
+      const digits = q < 10 && q % 1 >= 0.05 ? 1 : 0;
+      return `1 in ${q.toFixed(digits)}${u}`;
+    }
   }
   return `1 in ${Math.round(n)}`;
 }
@@ -634,9 +656,9 @@ function oddsInWords(prob) {
 // tournament sampling, mean score. Each is defined where it first appears.
 const STEPS = [
   ["The model proposes candidate tokens",
-   "A model rarely has one right next token. Asked how long the keeper had not spoken, it will accept any of these. They are the candidates."],
+   "A model writes one token at a time \u2014 a word, or a piece of one. It rarely has just one right next token: asked how long the keeper had not spoken, it will accept any of these. They are the candidates."],
   ["The key fixes a g-value for each{*}",
-   "A g-value is one bit, 0 or 1. The watermarking key and the preceding few tokens determine it. Without the key it cannot be predicted; with the key it can be recomputed from the finished text."],
+   "A g-value is one bit, 0 or 1. The watermarking key and the preceding few tokens determine it. Without the key there is no telling which it will be \u2014 it falls like the coin it is drawn as, and comes up 1 half the time. With the key it is not a gamble at all: it can be recomputed exactly, from the finished text alone."],
   ["Tournament sampling picks the winner",
    "The candidates are paired off. In each match the token whose g-value is 1 beats the token whose g-value is 0. Ties are settled at random, and ties are common: the eight draws often contain the same token twice, and two different tokens agree half the time anyway. So the winner need not carry a 1 at all \u2014 in this recording it does in the last round about three times in four."],
   ["The detector takes the mean score",

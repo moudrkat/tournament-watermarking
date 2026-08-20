@@ -32,6 +32,11 @@ LIGHT = {
     "mark": "#9b3328",
     "plain": "#1f5f9e",
     "entropy": "#1a7f5a",
+    # The same two meanings, stepped for the lamp plate, which is near-black
+    # rather than paper. Validated on that plate: adjacent CVD dE 21.6 (deutan),
+    # normal-vision 27.6, both >= 3:1 against it.
+    "mark_lit": "#cf5a48",
+    "plain_lit": "#4f97dd",
     "s1": "#1f5f9e",        # press blue
     "s2": "#b8482a",        # vermilion
     "s3": "#1a7f5a",        # ink green
@@ -390,13 +395,16 @@ body, gradio-app, .gradio-container {{
 /* The paper is drawn as a border-image so the torn edge never stretches.
    A sheet three times taller than the baked plate was smearing its side tears
    and flattening the bottom into a straight cut; with border-image the four
-   corners are placed unscaled, the edges repeat along their runs, and only the
-   middle is stretched -- which is stains and creases, and does not care.
+   corners are placed unscaled and everything else stretches along its own run.
+   Not `repeat`: with `fill` that tiles the middle too, and the plate reappearing
+   four times down a sheet twice its height drew a visible plaid. Stretching an
+   edge along its own length only lengthens the tear; stretching the middle moves
+   stains, which nobody can see.
    Authored as ~166 gradients in _aging_layers, baked by tools/bake_paper.py. */
 .wmv .wm-sheet::before, .wm-sheet::before {{
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   border: 96px solid transparent;
-  border-image: url("paper-aged.webp") 96 fill repeat;
+  border-image: url("paper-aged.webp") 96 fill stretch;
 }}
 .wm-sheet > * {{ position: relative; z-index: 1; }}
 

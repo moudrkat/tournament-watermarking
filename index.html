@@ -39,8 +39,19 @@
       <div>
         <h3>How the mark gets in</h3>
         <div id="primerPlate" style="margin-top:6px"></div>
+        <p class="wm-colour-rule">
+          <b>Two colours, one meaning each, everywhere on this page.</b>
+          <span class="wm-swatch wm-swatch-mark"></span>Red is the mark: a g-value
+          of 1, the run written under the key, evidence that the key was used.
+          <span class="wm-swatch wm-swatch-plain"></span>Blue is its absence: a
+          g-value of 0, the run written without the key, what chance does anyway.
+          Nothing else here means anything by colour, and no figure asks you to
+          read colour alone &mdash; every value is written out beside it.
+        </p>
       </div>
-      <div><ol class="wm-steps" id="primerSteps"></ol></div>
+      <div>
+        <ol class="wm-steps" id="primerSteps"></ol>
+      </div>
       <div id="equation"></div>
     </div>
   </section>
@@ -74,7 +85,7 @@
         <div id="sparkKey"></div>
         <div class="wm-axis-heads">
           <span>p-value &mdash; chance of this without the key</span>
-          <span>z-score</span>
+          <span>z-score &mdash; how far above fair</span>
         </div>
         <div id="spark"></div>
         <div class="wm-press-caption" id="sparkCaption">
@@ -269,6 +280,14 @@
   <div class="wm-modules">
     <section class="wm-module wm-module--wide">
       <h4>The Arithmetic</h4>
+      <p class="wm-letters"><b>The letters.</b>
+        <i>k</i> the key &middot;
+        <i>x<sub>t</sub></i> the token in position <i>t</i> &middot;
+        <i>H</i> how many earlier tokens are looked at (here 4) &middot;
+        <i>&#8467;</i> which g-value of the <i>m</i> a token gets &middot;
+        <i>m</i> g-values per token (here 3) &middot;
+        <i>N</i> tokens counted &middot;
+        <i>S</i> how many of those <i>Nm</i> g-values came out 1</p>
       <div class="wm-maths-grid">
         <div><p class="eqn"><i>g</i><sub>&#8467;</sub>(<i>x<sub>t</sub></i>) = <i>f</i>&#8202;(<i>k</i>,&nbsp;<i>x</i><sub><i>t&minus;H</i></sub>&hellip;<i>x</i><sub><i>t&minus;</i>1</sub>,&nbsp;<i>x<sub>t</sub></i>,&nbsp;&#8467;)</p>
           <p class="gl">One g-value: a single bit. Unpredictable without the key, recomputable with it.</p></div>

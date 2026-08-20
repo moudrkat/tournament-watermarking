@@ -1,14 +1,14 @@
 /* GENERATED from theme.py by tools/build_css.py -- do not edit. */
 
-:root, .wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#25231f;--wm-ink:#4a4235;--wm-ink2:#5a5245;--wm-muted:#6b6355;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(74,66,53,0.42);--wm-spot:#9b3328;--wm-spot2:#1f4f86;--wm-mark:#9b3328;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#9b3328;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22;
+:root, .wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#25231f;--wm-ink:#4a4235;--wm-ink2:#5a5245;--wm-muted:#6b6355;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(74,66,53,0.42);--wm-spot:#9b3328;--wm-spot2:#1f4f86;--wm-mark:#9b3328;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-mark_lit:#cf5a48;--wm-plain_lit:#4f97dd;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#9b3328;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22;
   --wm-serif: "Times New Roman",Tinos,"Liberation Serif","Nimbus Roman","Nimbus Roman No9 L","Thorndale AMT",Times,"DejaVu Serif",serif; --wm-sans: system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])),
-  :root:where(:not([data-theme="light"])) .wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#141310;--wm-ink:#4a4235;--wm-ink2:#5a5245;--wm-muted:#6b6355;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(74,66,53,0.42);--wm-spot:#9b3328;--wm-spot2:#1f4f86;--wm-mark:#9b3328;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#9b3328;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22; }
+  :root:where(:not([data-theme="light"])) .wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#141310;--wm-ink:#4a4235;--wm-ink2:#5a5245;--wm-muted:#6b6355;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(74,66,53,0.42);--wm-spot:#9b3328;--wm-spot2:#1f4f86;--wm-mark:#9b3328;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-mark_lit:#cf5a48;--wm-plain_lit:#4f97dd;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#9b3328;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22; }
 }
 :root[data-theme="dark"], :root[data-theme="dark"] .wmv,
-.dark, .dark .wmv, .dark.wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#141310;--wm-ink:#4a4235;--wm-ink2:#5a5245;--wm-muted:#6b6355;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(74,66,53,0.42);--wm-spot:#9b3328;--wm-spot2:#1f4f86;--wm-mark:#9b3328;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#9b3328;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22; }
+.dark, .dark .wmv, .dark.wmv { color-scheme: light only; --wm-surface:#d6c8b4;--wm-plane:#141310;--wm-ink:#4a4235;--wm-ink2:#5a5245;--wm-muted:#6b6355;--wm-grid:#bdae97;--wm-axis:#9a8b76;--wm-border:rgba(74,66,53,0.42);--wm-spot:#9b3328;--wm-spot2:#1f4f86;--wm-mark:#9b3328;--wm-plain:#1f5f9e;--wm-entropy:#1a7f5a;--wm-mark_lit:#cf5a48;--wm-plain_lit:#4f97dd;--wm-s1:#1f5f9e;--wm-s2:#b8482a;--wm-s3:#1a7f5a;--wm-div_lo:#1f5f9e;--wm-div_mid:#d6c8b4;--wm-div_hi:#9b3328;--wm-good:#2f6b3a;--wm-warning:#8a6a10;--wm-serious:#a85a24;--wm-critical:#a02c22; }
 
 /* --- the page is a sheet of stock ------------------------------------- */
 body, gradio-app, .gradio-container {
@@ -50,13 +50,16 @@ body, gradio-app, .gradio-container {
 /* The paper is drawn as a border-image so the torn edge never stretches.
    A sheet three times taller than the baked plate was smearing its side tears
    and flattening the bottom into a straight cut; with border-image the four
-   corners are placed unscaled, the edges repeat along their runs, and only the
-   middle is stretched -- which is stains and creases, and does not care.
+   corners are placed unscaled and everything else stretches along its own run.
+   Not `repeat`: with `fill` that tiles the middle too, and the plate reappearing
+   four times down a sheet twice its height drew a visible plaid. Stretching an
+   edge along its own length only lengthens the tear; stretching the middle moves
+   stains, which nobody can see.
    Authored as ~166 gradients in _aging_layers, baked by tools/bake_paper.py. */
 .wmv .wm-sheet::before, .wm-sheet::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   border: 96px solid transparent;
-  border-image: url("paper-aged.webp") 96 fill repeat;
+  border-image: url("paper-aged.webp") 96 fill stretch;
 }
 .wm-sheet > * { position: relative; z-index: 1; }
 
