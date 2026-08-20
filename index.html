@@ -9,6 +9,12 @@
 <link rel="stylesheet" href="static/controls.css">
 </head>
 <body class="wmv">
+<div class="wm-loading" id="loading" role="status" aria-live="polite">
+  <div class="wm-loading-inner">
+    <div class="wm-loading-coins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p>Setting the type&hellip;</p>
+  </div>
+</div>
 <div class="wm-paper">
 <div class="wm-sheet">
   <div class="wm-emblem" id="emblem"></div>
@@ -33,9 +39,9 @@
     <div class="wm-primer-grid">
       <div>
         <h3>How the mark gets in</h3>
-        <div id="primerPlate" style="margin-top:8px"></div>
-        <ol class="wm-steps" id="primerSteps"></ol>
+        <div id="primerPlate" style="margin-top:6px"></div>
       </div>
+      <div><ol class="wm-steps" id="primerSteps"></ol></div>
       <div id="equation"></div>
     </div>
   </section>
@@ -43,33 +49,52 @@
   <section class="wm-press">
     <div class="wm-press-bar">
       <h3 id="pressTitle">The press is running</h3>
-      <div class="wm-press-stat">word <b id="statWord">—</b></div>
-      <div class="wm-press-stat">mean g <b id="statG">—</b></div>
-      <div class="wm-press-stat">evidence <b id="statZ">—</b></div>
+      <div class="wm-press-stat">word <b id="statWord">&mdash;</b></div>
+      <div class="wm-press-stat">mean g <b id="statG">&mdash;</b></div>
+      <div class="wm-press-stat">evidence <b id="statZ">&mdash;</b></div>
     </div>
 
     <div class="wm-press-grid">
       <div>
         <div id="plate"></div>
         <div class="wm-press-caption" id="plateCaption">
-          Eight words the model would accept. A secret key flips a coin for each;
-          a 1 beats a 0; the survivor is printed.
+          Eight words the model would accept. The key flips a coin for each.
         </div>
       </div>
       <div>
-        <div class="wm-story wm-story--press">
-          <h3 id="printedHead">As printed</h3>
-          <div class="wm-storyline"><span id="printedLine">setting&hellip;</span></div>
-          <div class="wm-stream" id="printed"></div>
+        <div class="wm-eyebrow">Evidence, accumulating</div>
+        <div id="spark"></div>
+        <div class="wm-press-caption" id="sparkCaption">
+          Two runs of the same model on the same prompt. Only one was written
+          under the key &mdash; watch which line leaves the other behind.
         </div>
-        <div class="wm-spark-wrap">
-          <div class="wm-eyebrow" style="margin-top:14px">Evidence, accumulating</div>
-          <div id="spark"></div>
-          <div class="wm-press-caption" id="sparkCaption">
-            Two runs of the same model on the same prompt. Only one of them was
-            written under the key &mdash; watch which line leaves the other behind.
-          </div>
-        </div>
+      </div>
+    </div>
+
+    <div class="wm-press-texts">
+      <div class="wm-story">
+        <h3>Under the key</h3>
+        <div class="wm-storyline"><span id="printedLine">setting&hellip;</span></div>
+        <div class="wm-stream" id="printed"></div>
+      </div>
+      <div class="wm-story wm-story--control">
+        <h3>The same model, unkeyed</h3>
+        <div class="wm-storyline"><span id="printedLinePl">setting&hellip;</span></div>
+        <div class="wm-stream" id="printedPl"></div>
+      </div>
+    </div>
+    <div class="wm-legend-slot" id="streamLegend"></div>
+
+    <div class="wm-yours">
+      <label class="wm-field" for="yourText">
+        <span>Your own line &mdash; type a sentence and watch it join the chart</span>
+        <input type="text" id="yourText" placeholder="Paste or type anything you have written&hellip;">
+      </label>
+      <div class="wm-yours-row">
+        <button class="wm-btn wm-btn--ghost" id="scoreMine">Score it &middot; no download</button>
+        <button class="wm-btn wm-btn--ghost" id="writeMine">Let the press write it &middot; 85&nbsp;MB</button>
+        <span class="wm-press-note" id="yoursNote">Scoring needs only the tokeniser, a couple of
+          megabytes. Your line will land flat &mdash; unless you paste something this key wrote.</span>
       </div>
     </div>
 

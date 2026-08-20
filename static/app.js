@@ -61,8 +61,15 @@ function wireTabs() {
 
 /* -------------------------------------------------------------- model */
 
-async function getModel(name) {
+async function getModel(name, { tokenizerOnly = false } = {}) {
   if (cache.has(name)) return cache.get(name);
+  if (tokenizerOnly) {
+    if (cache.has(name + ":tok")) return cache.get(name + ":tok");
+    const tokenizer = await AutoTokenizer.from_pretrained(name);
+    const bundle = { tokenizer, model: null };
+    cache.set(name + ":tok", bundle);
+    return bundle;
+  }
   setStatus(`Fetching ${name.split("/")[1]} — 85 MB, once, then cached.`, 0.01);
   const progress = (p) => {
     if (p.status === "progress" && p.total) {
@@ -80,6 +87,7 @@ async function getModel(name) {
   });
   const bundle = { tokenizer, model };
   cache.set(name, bundle);
+  cache.set(name + ":tok", bundle);
   return bundle;
 }
 
@@ -290,8 +298,8 @@ async function generate() {
     const drawPlate = () => {
       $("evidence").innerHTML = `<figure class="wm-figure wm-figure--live">
         <div class="wm-figure-body">${viz.evidenceChart([
-          { label: "under the key", values: live.wm, color: "var(--wm-s1)" },
-          { label: "unmarked", values: live.pl, color: "var(--wm-s2)" }])}</div>
+          { label: "under the key", values: live.wm, color: "var(--wm-mark)" },
+          { label: "unmarked", values: live.pl, color: "var(--wm-plain)" }])}</div>
         <figcaption><b>Fig.&nbsp;2</b> &mdash; The evidence, as it accumulates. Every
         word nudges the running score. The marked line walks out of the band an
         unmarked text stays inside; the shaded band is where fair coins spend
@@ -481,17 +489,29 @@ function renderPrimer() {
 
 let press = null;
 
+let spark = null;
+
 async function startPress() {
   const rec = await loadRecording();
   state.recording = rec;
-  const printed = $("printed"), spark = $("spark");
-  printed.innerHTML = "";
-  const zs = [], zsPl = [];
-  const drawSpark = () => {
-    spark.innerHTML = viz.sparkline([
-      { values: zs, color: "var(--wm-s1)", label: "keyed" },
-      { values: zsPl, color: "var(--wm-s2)", label: "unkeyed", dash: true },
-    ]);
+  const printed = $("printed"), printedPl = $("printedPl");
+  printed.innerHTML = ""; printedPl.innerHTML = "";
+  $("streamLegend").innerHTML = viz.streamLegend();
+
+  spark = new viz.SparkChart($("spark"), [
+    { color: "var(--wm-mark)", label: "keyed" },
+    { color: "var(--wm-plain)", label: "unkeyed", dash: true },
+  ]);
+
+  const ink = (el, piece, gFrac, depth) => {
+    const span = document.createElement("span");
+    const g = gFrac == null ? 0.5 : gFrac;
+    span.className = `wm-tok wm-ink-in wm-g${viz.bucket(g)}`;
+    span.textContent = piece;
+    span.title = gFrac == null
+      ? "not scored: this context had already been seen"
+      : `g = ${Math.round(g * depth)}/${depth}`;
+    el.appendChild(span);
   };
 
   const ROUND = {
@@ -506,48 +526,91 @@ async function startPress() {
       if (el) el.textContent = ROUND[kind](layer);
     },
     onWord(i, step, gFrac, cumZ) {
-      const span = document.createElement("span");
-      const g = gFrac == null ? 0.5 : gFrac;
-      span.className = `wm-tok wm-ink-in wm-g${viz.bucket(g)}`;
-      span.textContent = step.piece;
-      span.title = gFrac == null
-        ? "not scored: this context had already been seen"
-        : `g = ${Math.round(g * rec.cfg.depth)}/${rec.cfg.depth}`;
-      printed.appendChild(span);
+      const d = rec.cfg.depth;
+      // both runs are set at once, word for word, from the same prompt
+      ink(printed, step.piece, gFrac, d);
+      ink(printedPl, rec.pl.pieces[i] ?? "", rec.pl.perToken[i], d);
 
-      zs.push(cumZ == null ? NaN : cumZ);
-      // the same word count from the unkeyed run, advancing alongside
-      const plZ = rec.pl.cumZ[i];
-      zsPl.push(plZ == null ? NaN : plZ);
-      drawSpark();
+      spark.push([cumZ == null ? NaN : cumZ,
+                  rec.pl.cumZ[i] == null ? NaN : rec.pl.cumZ[i]]);
+
       $("statWord").textContent = `${i + 1} / ${rec.steps.length}`;
-      const seen = zs.filter(Number.isFinite);
-      if (seen.length) {
-        $("statZ").textContent = seen[seen.length - 1].toFixed(2);
-        const scored = seen.length * rec.cfg.depth;
-        $("statG").textContent =
-          (0.5 + seen[seen.length - 1] / (2 * Math.sqrt(scored))).toFixed(3);
+      if (cumZ != null) {
+        $("statZ").textContent = cumZ.toFixed(2);
+        const scored = (i + 1) * d;
+        $("statG").textContent = (0.5 + cumZ / (2 * Math.sqrt(scored))).toFixed(3);
       }
-      $("printedLine").textContent =
-        `By ${rec.model} · key ${rec.cfg.key} · ${i + 1} words set`;
+      $("printedLine").textContent = `By ${rec.model} \u00b7 under key ${rec.cfg.key} \u00b7 ${i + 1} words`;
+      $("printedLinePl").textContent = `By ${rec.model} \u00b7 no key \u00b7 ${i + 1} words`;
     },
   });
 
-  drawSpark();
   await press.run($("plate"));
   if (!press.stopped) {
     $("pressTitle").textContent = "The edition is set";
     $("printedLine").textContent =
-      `By ${rec.model} · key ${rec.cfg.key} · mean g ${rec.wm.score.toFixed(3)}`
-      + ` · p = ${rec.wm.p.toExponential(1)}`;
+      `By ${rec.model} \u00b7 under key ${rec.cfg.key} \u00b7 mean g ${rec.wm.score.toFixed(3)}`;
+    $("printedLinePl").textContent =
+      `By ${rec.model} \u00b7 no key \u00b7 mean g ${rec.pl.score.toFixed(3)}`;
     $("sparkCaption").innerHTML = `Same model, same prompt, same number of words.
       The keyed run ends at <b>z = ${rec.wm.z.toFixed(2)}</b>; the unkeyed one at
       <b>${rec.pl.z.toFixed(2)}</b>, which is what chance looks like.`;
     $("plateCaption").innerHTML = `Every word above went through that bracket.
-      Averaged over ${rec.wm.nTokens} of them the coins came up heads
-      ${(rec.wm.score * 100).toFixed(1)}% of the time, where chance says 50% —
+      Over ${rec.wm.nTokens} of them the coins came up heads
+      ${(rec.wm.score * 100).toFixed(1)}% of the time, where chance says 50% \u2014
       odds of about ${rec.wm.p.toExponential(0)} against.`;
   }
+}
+
+/* --------------------------------------------------- the reader's line */
+
+async function scoreMine() {
+  const text = $("yourText").value.trim();
+  const note = $("yoursNote");
+  if (!text) { note.textContent = "Type or paste something first."; return; }
+  const btn = $("scoreMine");
+  btn.disabled = true;
+  try {
+    note.textContent = "Fetching the tokeniser \u2014 a couple of megabytes\u2026";
+    const { tokenizer } = await getModel($("model").value, { tokenizerOnly: true });
+    const rec = state.recording;
+    const ids = Array.from((await tokenizer(text)).input_ids.data, Number);
+    const r = detect(ids, rec.cfg.key, rec.cfg.depth, rec.cfg.contextWidth);
+
+    // Coloured by what it turns out to be, on the same axis as everything else.
+    const marked = r.pValue < 0.01;
+    spark.series = spark.series.filter((s) => s.label !== "yours");
+    spark.series.push({
+      color: marked ? "var(--wm-mark)" : "var(--wm-plain)",
+      label: "yours", dash: !marked,
+      values: Array.from(r.cumulativeZ, (v) => (v == null ? NaN : v)),
+    });
+    spark.el.innerHTML = spark.frame();
+    spark.svg = spark.el.firstElementChild;
+    spark.t = 1;
+    spark.draw();
+
+    note.innerHTML = r.nScored < 24
+      ? `Only ${r.nTokens} words could be scored \u2014 too few to say anything. Paste a paragraph.`
+      : `Your ${r.nTokens} words score <b>${r.score.toFixed(3)}</b>, z = <b>${r.z.toFixed(2)}</b>,
+         p = <b>${r.pValue < 1e-16 ? "&lt;1e-16" : r.pValue.toExponential(1)}</b> \u2014 ${
+           marked ? "this key wrote that." : "chance, exactly as expected for text this key never touched."}`;
+  } catch (e) {
+    console.error(e);
+    note.textContent = `Could not score that: ${e.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function writeMine() {
+  const text = $("yourText").value.trim();
+  if (text) $("prompt").value = text;
+  press?.stop();
+  document.querySelector('.wm-tabs button[data-tab="gen"]')?.click();
+  $("yoursNote").textContent = "Fetching an 85 MB model \u2014 this happens once, then it is cached.";
+  $("go").scrollIntoView({ behavior: "smooth", block: "center" });
+  generate();
 }
 
 async function boot() {
@@ -567,6 +630,9 @@ async function boot() {
     press.pace = next;
     $("pressFaster").textContent = next === 1 ? "Faster" : `${next}\u00d7`;
   });
+  $("scoreMine").addEventListener("click", scoreMine);
+  $("writeMine").addEventListener("click", writeMine);
+  $("yourText").addEventListener("keydown", (e) => { if (e.key === "Enter") scoreMine(); });
   $("goLive").addEventListener("click", () => {
     press?.stop();
     document.querySelector('.wm-tabs button[data-tab="gen"]')?.click();
@@ -602,6 +668,7 @@ async function boot() {
   });
 
   renderPrimer();
+  $("loading").classList.add("is-done");
   startPress().catch((e) => {
     console.error(e);
     $("plateCaption").textContent = `The recording could not be loaded: ${e.message}`;

@@ -209,8 +209,8 @@ export function entropyChart(entropy, width = 820, height = 170) {
     + ` L${xs[xs.length - 1].toFixed(1)} ${f.py(0).toFixed(1)} Z`;
   return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Model entropy per generated token">`
     + grid(f, ticks(0, hi, 3), ticks(0, entropy.length - 1), "token position", "bits")
-    + `<path d="${area}" fill="var(--wm-s3)" opacity="0.16"/>`
-    + `<path d="${path(xs, ys)}" fill="none" stroke="var(--wm-s3)" stroke-width="2"/></svg>`;
+    + `<path d="${area}" fill="var(--wm-entropy)" opacity="0.16"/>`
+    + `<path d="${path(xs, ys)}" fill="none" stroke="var(--wm-entropy)" stroke-width="2"/></svg>`;
 }
 
 export function lineBandChart(x, y, lo, hi, xlabel, ylabel, threshold = 3.09,
@@ -223,16 +223,16 @@ export function lineBandChart(x, y, lo, hi, xlabel, ylabel, threshold = 3.09,
         .map(([xv, l]) => `L${f.px(xv).toFixed(1)} ${f.py(l).toFixed(1)}`).join(" ") + " Z";
   let s = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(ylabel)} against ${esc(xlabel)}">`
     + grid(f, ticks(ymin, ymax), ticks(Math.min(...x), Math.max(...x), 6), xlabel, ylabel)
-    + `<path d="${band}" fill="var(--wm-s1)" opacity="0.15"/>`;
+    + `<path d="${band}" fill="var(--wm-mark)" opacity="0.15"/>`;
   if (threshold !== null && ymin < threshold && threshold < ymax) {
     const yt = f.py(threshold);
     s += `<line x1="${f.l}" y1="${yt.toFixed(1)}" x2="${f.w - f.r}" y2="${yt.toFixed(1)}" stroke="var(--wm-critical)" stroke-width="1" stroke-dasharray="3 4"/>`
       + `<text x="${f.l + 6}" y="${(yt - 5).toFixed(1)}" font-size="10.5" fill="var(--wm-critical)">${esc(thresholdLabel)}</text>`;
   }
   const xs = x.map((v) => f.px(v)), ys = y.map((v) => f.py(v));
-  s += `<path d="${path(xs, ys)}" fill="none" stroke="var(--wm-s1)" stroke-width="2" stroke-linejoin="round"/>`;
+  s += `<path d="${path(xs, ys)}" fill="none" stroke="var(--wm-mark)" stroke-width="2" stroke-linejoin="round"/>`;
   xs.forEach((xv, i) => {
-    s += `<circle cx="${xv.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="4" fill="var(--wm-s1)" stroke="var(--wm-surface)" stroke-width="2"/>`;
+    s += `<circle cx="${xv.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="4" fill="var(--wm-mark)" stroke="var(--wm-surface)" stroke-width="2"/>`;
   });
   return s + "</svg>";
 }
@@ -348,7 +348,7 @@ export function mechanismDiagram(width = 880) {
   const base = top + 132;
   bars.forEach((h, i) => {
     const bx = x1 + 22 + i * 22;
-    s += `<rect x="${bx.toFixed(1)}" y="${(base - h * 58).toFixed(1)}" width="15" height="${(h * 58).toFixed(1)}" rx="1" fill="var(--wm-s1)" opacity="${(0.32 + 0.5 * h).toFixed(2)}"/>`;
+    s += `<rect x="${bx.toFixed(1)}" y="${(base - h * 58).toFixed(1)}" width="15" height="${(h * 58).toFixed(1)}" rx="1" fill="var(--wm-ink2)" opacity="${(0.32 + 0.5 * h).toFixed(2)}"/>`;
   });
   s += line(x1 + 14, top + 158, "Draw 2ᴹ candidates from it —")
     + line(x1 + 14, top + 172, "every one already plausible.");
@@ -393,8 +393,8 @@ export function mechanismDiagram(width = 880) {
   const ly = sy + 50, lx0 = pad + 8, lx1 = width - pad - 8;
   s += `<line x1="${lx0}" y1="${ly}" x2="${lx1}" y2="${ly}" stroke="var(--wm-axis)" stroke-width="2" stroke-linecap="round"/>`;
   for (const [frac, label, color, sub] of [
-    [0.26, "0.500", "var(--wm-s1)", "any text written without the key"],
-    [0.76, "above 0.5", "var(--wm-div_hi)", "text this key generated"]]) {
+    [0.26, "0.500", "var(--wm-plain)", "any text written without the key"],
+    [0.76, "above 0.5", "var(--wm-mark)", "text this key generated"]]) {
     const mx = lx0 + frac * (lx1 - lx0);
     s += `<circle cx="${mx.toFixed(1)}" cy="${ly}" r="5.5" fill="${color}" stroke="var(--wm-surface)" stroke-width="2"/>`
       + `<text x="${mx.toFixed(1)}" y="${ly - 13}" text-anchor="middle" font-size="12" font-weight="700" fill="${color}">${esc(label)}</text>`
@@ -511,49 +511,105 @@ export function pressPlate(step, depth, width = 940) {
 }
 
 /**
- * The running-evidence trace for the press. Takes two series so the keyed and
- * unkeyed runs advance side by side: the point is not that one climbs, it is
- * that the other does not. The lines are direct-labelled and differ in dash as
- * well as hue, so they never rely on colour alone.
+ * The running-evidence trace. Mounted once and updated in place: each new value
+ * is drawn in over a few frames rather than appearing, so the line is seen to
+ * grow. Red is the keyed run, blue the unkeyed one -- the same meaning those
+ * colours carry everywhere else on the page.
  */
-export function sparkline(series, width = 320, height = 78) {
-  const all = series.flatMap((s) => s.values.filter(Number.isFinite));
-  if (all.length < 2) return `<svg viewBox="0 0 ${width} ${height}"></svg>`;
-  const len = Math.max(...series.map((s) => s.values.length), 2);
-  const hi = Math.max(3.4, ...all), lo = Math.min(-2.4, ...all);
-  const padR = 54;
-  const px = (i) => 2 + (i / Math.max(len - 1, 1)) * (width - 4 - padR);
-  const py = (v) => height - 10 - ((v - lo) / (hi - lo)) * (height - 22);
-  const zeroY = py(0);
-
-  let out = `<svg viewBox="0 0 ${width} ${height}" class="pp-spark" role="img" `
-    + `aria-label="running evidence for the keyed and unkeyed runs">`
-    + `<line class="pp-spark-zero" x1="2" y1="${zeroY.toFixed(1)}" `
-    + `x2="${(width - padR).toFixed(1)}" y2="${zeroY.toFixed(1)}"/>`
-    + `<text class="pp-spark-zero-lab" x="${(width - padR + 5).toFixed(1)}" `
-    + `y="${(zeroY + 3).toFixed(1)}">0</text>`;
-
-  for (const ser of series) {
-    const xs = ser.values.map((_, i) => px(i));
-    const ys = ser.values.map((v) => (Number.isFinite(v) ? py(v) : NaN));
-    out += `<path d="${path(xs, ys)}" style="stroke:${ser.color}" `
-      + `class="pp-spark-line${ser.dash ? " is-dashed" : ""}"/>`;
-    let last = -1;
-    for (let i = 0; i < ys.length; i++) if (Number.isFinite(ys[i])) last = i;
-    if (last >= 0) {
-      out += `<circle cx="${xs[last].toFixed(1)}" cy="${ys[last].toFixed(1)}" r="3" `
-        + `style="fill:${ser.color}"/>`
-        + `<text class="pp-spark-lab" x="${(xs[last] + 7).toFixed(1)}" `
-        + `y="${(ys[last] + 3.5).toFixed(1)}" style="fill:${ser.color}">${esc(ser.label)}</text>`;
-    }
+export class SparkChart {
+  constructor(el, series, { width = 320, height = 78, grow = 420 } = {}) {
+    this.el = el;
+    this.series = series.map((s) => ({ ...s, values: [] }));
+    this.w = width; this.h = height; this.grow = grow;
+    this.t = 1; this.raf = null;
+    this.el.innerHTML = this.frame();
+    this.svg = this.el.firstElementChild;
   }
-  return out + "</svg>";
+
+  frame() {
+    const lines = this.series.map((s, i) =>
+      `<path class="pp-spark-line${s.dash ? " is-dashed" : ""}" data-s="${i}" style="stroke:${s.color}"/>`
+      + `<circle data-s="${i}" r="3" style="fill:${s.color}" opacity="0"/>`
+      + `<text class="pp-spark-lab" data-s="${i}" style="fill:${s.color}" opacity="0">${esc(s.label)}</text>`
+    ).join("");
+    return `<svg viewBox="0 0 ${this.w} ${this.h}" class="pp-spark" role="img"`
+      + ` aria-label="running evidence, keyed against unkeyed">`
+      + `<line class="pp-spark-zero"/><text class="pp-spark-zero-lab">0</text>${lines}</svg>`;
+  }
+
+  /** Append one value per series and animate the line out to it. */
+  push(values) {
+    values.forEach((v, i) => this.series[i].values.push(v));
+    this.t = 0;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    const t0 = performance.now();
+    const tick = (now) => {
+      this.t = Math.min(1, (now - t0) / this.grow);
+      this.draw();
+      if (this.t < 1) this.raf = requestAnimationFrame(tick);
+      else this.raf = null;
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+
+  draw() {
+    const all = this.series.flatMap((s) => s.values.filter(Number.isFinite));
+    if (all.length < 2) return;
+    const len = Math.max(...this.series.map((s) => s.values.length), 2);
+    const hi = Math.max(3.4, ...all), lo = Math.min(-2.4, ...all);
+    const padR = 56;
+    const px = (i) => 2 + (i / Math.max(len - 1, 1)) * (this.w - 4 - padR);
+    const py = (v) => this.h - 10 - ((v - lo) / (hi - lo)) * (this.h - 22);
+    const zeroY = py(0);
+
+    const zl = this.svg.querySelector(".pp-spark-zero");
+    zl.setAttribute("x1", 2); zl.setAttribute("x2", this.w - padR);
+    zl.setAttribute("y1", zeroY.toFixed(1)); zl.setAttribute("y2", zeroY.toFixed(1));
+    const zlab = this.svg.querySelector(".pp-spark-zero-lab");
+    zlab.setAttribute("x", this.w - padR + 5); zlab.setAttribute("y", (zeroY + 3).toFixed(1));
+
+    this.series.forEach((s, i) => {
+      // the newest point eases out from the one before it
+      const vals = s.values.slice();
+      const n = vals.length;
+      let tipX = null, tipY = null;
+      const xs = [], ys = [];
+      for (let k = 0; k < n; k++) {
+        let x = px(k), v = vals[k];
+        if (k === n - 1 && n > 1 && this.t < 1) {
+          const prev = lastFinite(vals, n - 2);
+          if (Number.isFinite(v) && prev != null) {
+            x = px(n - 2) + (px(n - 1) - px(n - 2)) * this.t;
+            v = prev + (v - prev) * this.t;
+          }
+        }
+        xs.push(x);
+        ys.push(Number.isFinite(v) ? py(v) : NaN);
+        if (Number.isFinite(v)) { tipX = x; tipY = py(v); }
+      }
+      this.svg.querySelector(`path[data-s="${i}"]`).setAttribute("d", path(xs, ys));
+      const dot = this.svg.querySelector(`circle[data-s="${i}"]`);
+      const lab = this.svg.querySelector(`text[data-s="${i}"]`);
+      if (tipX != null) {
+        dot.setAttribute("cx", tipX.toFixed(1)); dot.setAttribute("cy", tipY.toFixed(1));
+        dot.setAttribute("opacity", 1);
+        lab.setAttribute("x", (tipX + 7).toFixed(1));
+        lab.setAttribute("y", (tipY + 3.5).toFixed(1));
+        lab.setAttribute("opacity", 1);
+      }
+    });
+  }
+}
+
+function lastFinite(vals, from) {
+  for (let k = from; k >= 0; k--) if (Number.isFinite(vals[k])) return vals[k];
+  return null;
 }
 
 /* ------------------------------------------------------------- primer */
 
-const PRIMER_WORDS = ["months", "years", "weeks", "days", "silence", "a while"];
-const PRIMER_BITS  = [1, 0, 1, 0, 0, 1];
+const PRIMER_WORDS = ["months", "years", "weeks", "days"];
+const PRIMER_BITS  = [1, 0, 0, 1];
 
 /**
  * The mechanism, stripped to six words and one round, drawn once. Everything

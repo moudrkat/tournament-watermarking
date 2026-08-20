@@ -75,10 +75,10 @@ def run_generation(
 
     chart = (
         '<div class="wm-card"><div class="wm-eyebrow">Evidence as the text grows</div>'
-        + viz.legend([("watermarked", "var(--wm-s1)"), ("control", "var(--wm-s2)")])
+        + viz.legend([("watermarked", "var(--wm-mark)"), ("control", "var(--wm-plain)")])
         + viz.evidence_chart([
-            {"label": "watermarked", "values": list(r_wm.cumulative_z), "color": "var(--wm-s1)"},
-            {"label": "control", "values": list(r_pl.cumulative_z), "color": "var(--wm-s2)"},
+            {"label": "watermarked", "values": list(r_wm.cumulative_z), "color": "var(--wm-mark)"},
+            {"label": "control", "values": list(r_pl.cumulative_z), "color": "var(--wm-plain)"},
         ])
         + '<div class="wm-note">The detector is not looking for a phrase, it is '
         "accumulating small biases. Each token nudges the running z-score; the "

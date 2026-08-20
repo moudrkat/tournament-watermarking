@@ -24,12 +24,20 @@ LIGHT = {
     "border": "rgba(20,18,12,0.34)",
     "spot": "#a8231b",      # the one spot colour a cheap press could afford
     "spot2": "#1f4f86",     # the second, for table rules
+    # --- the page's whole colour vocabulary ----------------------------
+    # Red means the mark: heads, g = 1, the keyed run, evidence for.
+    # Blue means its absence: tails, g = 0, the unkeyed run, chance.
+    # Green is a different axis entirely -- how much freedom the model had.
+    # Nothing else on the page carries meaning through colour.
+    "mark": "#a8231b",
+    "plain": "#1f5f9e",
+    "entropy": "#1a7f5a",
     "s1": "#1f5f9e",        # press blue
     "s2": "#b8482a",        # vermilion
     "s3": "#1a7f5a",        # ink green
-    "div_lo": "#1f5f9e",
+    "div_lo": "#1f5f9e",    # = plain
     "div_mid": "#e9d9ae",
-    "div_hi": "#a02c22",
+    "div_hi": "#a8231b",    # = mark
 }
 
 # The sheet is a physical object, so it does not invert. A dark-mode viewer gets
@@ -48,11 +56,14 @@ STATUS_LIGHT = {
 }
 STATUS_DARK = dict(STATUS_LIGHT)
 
+# The badge colours sit on the same red-to-blue axis as everything else: red is
+# the mark, blue its absence. Amber is reserved for "cannot tell", which is
+# neither. Every badge also carries a glyph and a word, so colour never decides.
 VERDICT_STYLE = {
-    "watermarked":        ("critical", "◉", "Watermark detected"),
-    "likely watermarked": ("serious",  "◑", "Watermark likely"),
-    "no evidence":        ("good",     "○", "No watermark evidence"),
-    "inconclusive":       ("warning",  "△", "Too little text to judge"),
+    "watermarked":        ("mark",    "◉", "Watermark detected"),
+    "likely watermarked": ("serious", "◑", "Watermark likely"),
+    "no evidence":        ("plain",   "○", "No watermark evidence"),
+    "inconclusive":       ("warning", "△", "Too little text to judge"),
 }
 
 SERIF = ('"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",'
@@ -357,13 +368,71 @@ body, gradio-app, .gradio-container {{
 .wmv .wm-figure--live {{ margin: 20px 0 24px; }}
 .wmv .wm-figure--live .wm-figure-body {{ transition: opacity .2s; }}
 
-/* --- the primer: the explanation, told by the animation --------------- */
-.wmv .wm-primer {{ border-top: 3px solid var(--wm-ink); padding-top: 12px; margin: 22px 0 6px; }}
-.wmv .wm-primer-grid {{
-  display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
-  gap: 26px; align-items: start;
+/* --- the loader: coins turning while the recording arrives ------------ */
+.wm-loading {{
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+  background: var(--wm-plane); transition: opacity .5s ease, visibility .5s;
 }}
-@media (max-width: 880px) {{ .wmv .wm-primer-grid {{ grid-template-columns: 1fr; }} }}
+.wm-loading.is-done {{ opacity: 0; visibility: hidden; }}
+.wm-loading-inner {{ text-align: center; }}
+.wm-loading p {{
+  font-family: var(--wm-sans); font-size: 10px; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--wm-surface); opacity: .65; margin: 16px 0 0;
+}}
+.wm-loading-coins {{ display: flex; gap: 9px; justify-content: center; }}
+.wm-loading-coins i {{
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 1.5px solid var(--wm-surface); opacity: .5;
+  animation: wm-toss 1.15s ease-in-out infinite;
+}}
+.wm-loading-coins i:nth-child(1) {{ animation-delay: 0ms; }}
+.wm-loading-coins i:nth-child(2) {{ animation-delay: 90ms; }}
+.wm-loading-coins i:nth-child(3) {{ animation-delay: 180ms; }}
+.wm-loading-coins i:nth-child(4) {{ animation-delay: 270ms; }}
+.wm-loading-coins i:nth-child(5) {{ animation-delay: 360ms; }}
+.wm-loading-coins i:nth-child(6) {{ animation-delay: 450ms; }}
+@keyframes wm-toss {{
+  0%, 100% {{ transform: rotateY(0deg) scale(1); background: transparent; }}
+  50%      {{ transform: rotateY(180deg) scale(1.12); background: var(--wm-mark); }}
+}}
+@media (prefers-reduced-motion: reduce) {{ .wm-loading-coins i {{ animation: none; }} }}
+
+/* --- the two runs, set side by side ----------------------------------- */
+.wmv .wm-press-texts {{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  border-top: 1px solid var(--wm-ink); margin-top: 16px; padding-top: 12px;
+}}
+@media (max-width: 820px) {{ .wmv .wm-press-texts {{ grid-template-columns: 1fr; }} }}
+.wmv .wm-press-texts .wm-stream {{
+  columns: 1; font-size: 14px; line-height: 1.55; min-height: 9em;
+  text-align: justify; hyphens: auto;
+}}
+.wmv .wm-press-texts .wm-story h3 {{ font-size: clamp(17px, 2vw, 21px); }}
+.wmv .wm-story--control {{ border-top-color: var(--wm-plain); }}
+.wmv .wm-story--control h3 {{ color: var(--wm-plain); }}
+.wmv .wm-press-texts .wm-story:first-child {{ border-top-color: var(--wm-mark); }}
+.wmv .wm-press-texts .wm-story:first-child h3 {{ color: var(--wm-mark); }}
+.wmv .wm-legend-slot {{ margin-top: 6px; }}
+
+/* --- the reader's own line -------------------------------------------- */
+.wmv .wm-yours {{
+  border-top: 1px solid var(--wm-ink); margin-top: 16px; padding-top: 12px;
+}}
+.wmv .wm-yours .wm-field {{ margin-bottom: 9px; }}
+.wmv .wm-yours-row {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
+.wmv .wm-yours-row .wm-btn {{ width: auto; }}
+
+/* --- the primer: the explanation, told by the animation --------------- */
+.wmv .wm-primer {{ border-top: 3px solid var(--wm-ink); padding-top: 9px; margin: 10px 0 4px; }}
+.wmv .wm-primer-grid {{
+  display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1fr);
+  gap: 22px; align-items: start;
+}}
+@media (max-width: 1040px) {{
+  .wmv .wm-primer-grid {{ grid-template-columns: minmax(0,1fr) minmax(0,1fr); }}
+  .wmv .wm-primer-grid > :nth-child(3) {{ grid-column: 1 / -1; }}
+}}
+@media (max-width: 700px) {{ .wmv .wm-primer-grid {{ grid-template-columns: 1fr; }} }}
 .wmv .wm-primer h3 {{
   font-family: var(--wm-serif); font-size: clamp(19px, 2.3vw, 26px); font-weight: 700;
   margin: 0 0 2px; letter-spacing: -.02em; color: var(--wm-ink);
@@ -430,25 +499,25 @@ body, gradio-app, .gradio-container {{
 
 /* the four steps, set as a numbered column */
 .wmv .wm-steps {{
-  list-style: none; margin: 14px 0 0; padding: 0;
+  list-style: none; margin: 0; padding: 0;
   border-top: 1px solid var(--wm-axis);
 }}
 .wmv .wm-steps li {{
-  display: block; padding: 7px 0; border-bottom: 1px solid var(--wm-grid);
+  display: block; padding: 5px 0; border-bottom: 1px solid var(--wm-grid);
 }}
 .wmv .wm-steps b {{
   display: block; font-family: var(--wm-serif); font-size: 14.5px; font-weight: 700;
   color: var(--wm-ink); margin-bottom: 1px;
 }}
 .wmv .wm-steps span {{
-  font-family: var(--wm-serif); font-size: 13px; line-height: 1.45; color: var(--wm-ink2);
+  font-family: var(--wm-serif); font-size: 12.3px; line-height: 1.38; color: var(--wm-ink2);
 }}
 
 /* --- the equation ------------------------------------------------------ */
-.wmv .wm-eq {{ border-top: 1px solid var(--wm-ink); padding-top: 12px; }}
+.wmv .wm-eq {{ border-top: 1px solid var(--wm-ink); padding-top: 9px; }}
 .wmv .wm-eq-line {{
-  display: flex; align-items: center; gap: 12px; justify-content: center;
-  font-family: var(--wm-serif); font-size: 26px; color: var(--wm-ink); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px; justify-content: center;
+  font-family: var(--wm-serif); font-size: 22px; color: var(--wm-ink); margin-bottom: 12px;
 }}
 .wmv .eq-t {{ opacity: 1; }}
 .wmv .eq-op {{ opacity: .5; }}
@@ -567,7 +636,7 @@ body, gradio-app, .gradio-container {{
 }}
 
 /* the press housing */
-.wmv .wm-press {{ border-top: 3px solid var(--wm-ink); padding-top: 10px; margin: 6px 0 4px; }}
+.wmv .wm-press {{ border-top: 3px solid var(--wm-ink); padding-top: 9px; margin: 12px 0 4px; }}
 .wmv .wm-press-bar {{
   display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
   border-bottom: 1px solid var(--wm-ink); padding-bottom: 7px; margin-bottom: 10px;
@@ -633,11 +702,11 @@ body, gradio-app, .gradio-container {{
 .wmv .wm-slug b {{ font-weight: 700; letter-spacing: .26em; }}
 
 /* --- nameplate, in the one colour the press could afford --------------- */
-.wmv .wm-masthead {{ margin: 0 0 4px; }}
+.wmv .wm-masthead {{ margin: 0 0 2px; }}
 .wmv .wm-masthead h1 {{
   position: relative; z-index: 1;
   font-family: var(--wm-serif); font-weight: 700; color: var(--wm-spot);
-  font-size: clamp(34px, 8.2vw, 92px); line-height: .88; margin: 0;
+  font-size: clamp(26px, 5.1vw, 54px); line-height: .9; margin: 0;
   letter-spacing: -0.035em; text-transform: uppercase; transform: scaleY(1.14);
   transform-origin: bottom left;
   text-shadow: 0.6px 0 0 rgba(168,35,27,.42), -0.5px 0.4px 0 rgba(120,20,14,.30),
@@ -646,7 +715,7 @@ body, gradio-app, .gradio-container {{
 .wmv .wm-dateline {{
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   border-top: 1px solid var(--wm-ink); border-bottom: 3px double var(--wm-ink);
-  padding: 5px 0; margin: 14px 0 20px;
+  padding: 4px 0; margin: 9px 0 12px;
   font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
   color: var(--wm-ink2); font-family: var(--wm-sans);
 }}
@@ -784,25 +853,25 @@ gradio-app, .gradio-container {
 
 CSS += """
 /* --- the article ------------------------------------------------------- */
-.wm-article { margin-top: 20px; }
+.wm-article { margin-top: 12px; }
 .wm-kicker {
   font-size: 10px; text-transform: uppercase; letter-spacing: .16em;
   color: var(--wm-s2); font-weight: 700; margin-bottom: 8px;
 }
 .wm-headline {
   font-family: var(--wm-serif); font-weight: 700; color: var(--wm-ink);
-  font-size: clamp(30px, 6.4vw, 68px); line-height: .96; letter-spacing: -0.032em;
-  margin: 0 0 12px; transform: scaleY(1.06); transform-origin: bottom left;
+  font-size: clamp(24px, 3.9vw, 42px); line-height: 1.0; letter-spacing: -0.028em;
+  margin: 0 0 8px; transform: scaleY(1.06); transform-origin: bottom left;
   text-shadow: 0.45px 0.3px 0 rgba(20,18,12,.45), -0.35px 0 0 rgba(20,18,12,.22);
 }
 .wm-deck {
-  font-family: var(--wm-serif); font-size: clamp(15.5px, 1.9vw, 19px); line-height: 1.42;
-  color: var(--wm-ink); margin: 0 0 14px; max-width: 68ch; font-style: italic;
+  font-family: var(--wm-serif); font-size: clamp(14px, 1.6vw, 16.5px); line-height: 1.4;
+  color: var(--wm-ink); margin: 0 0 9px; max-width: 68ch; font-style: italic;
   transform: skewX(-1.5deg); transform-origin: left;
 }
 .wm-byline {
   display: inline-block; border-top: 2px solid var(--wm-ink);
-  border-bottom: 1px solid var(--wm-ink); padding: 4px 22px 4px 0; margin-bottom: 16px;
+  border-bottom: 1px solid var(--wm-ink); padding: 3px 20px 3px 0; margin-bottom: 10px;
   font-size: 10.5px; text-transform: uppercase; letter-spacing: .15em; color: var(--wm-ink2);
   font-family: var(--wm-sans);
 }

@@ -309,8 +309,8 @@ def entropy_chart(entropy: np.ndarray, width: int = 820, height: int = 170) -> s
         f'<svg viewBox="0 0 {width} {height}" role="img" '
         f'aria-label="Model entropy per generated token">'
         + _grid(f, _ticks(0, hi, 3), _ticks(0, len(entropy) - 1), "token position", "bits")
-        + f'<path d="{area}" fill="var(--wm-s3)" opacity="0.16"/>'
-        + f'<path d="{_path(xs, ys)}" fill="none" stroke="var(--wm-s3)" stroke-width="2"/>'
+        + f'<path d="{area}" fill="var(--wm-entropy)" opacity="0.16"/>'
+        + f'<path d="{_path(xs, ys)}" fill="none" stroke="var(--wm-entropy)" stroke-width="2"/>'
         + "</svg>"
     )
 
@@ -340,7 +340,7 @@ def line_band_chart(
     parts = [
         f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="{esc(ylabel)} against {esc(xlabel)}">',
         _grid(f, _ticks(ymin, ymax), _ticks(min(x), max(x), 6), xlabel, ylabel),
-        f'<path d="{band}" fill="var(--wm-s1)" opacity="0.15"/>',
+        f'<path d="{band}" fill="var(--wm-mark)" opacity="0.15"/>',
     ]
     if threshold is not None and ymin < threshold < ymax:
         yt = f.py(threshold)
@@ -353,12 +353,12 @@ def line_band_chart(
     xs = [f.px(v) for v in x]
     ys = [f.py(v) for v in y]
     parts.append(
-        f'<path d="{_path(xs, ys)}" fill="none" stroke="var(--wm-s1)" stroke-width="2" '
+        f'<path d="{_path(xs, ys)}" fill="none" stroke="var(--wm-mark)" stroke-width="2" '
         f'stroke-linejoin="round"/>'
     )
     for xv, yv in zip(xs, ys):
         parts.append(
-            f'<circle cx="{xv:.1f}" cy="{yv:.1f}" r="4" fill="var(--wm-s1)" '
+            f'<circle cx="{xv:.1f}" cy="{yv:.1f}" r="4" fill="var(--wm-mark)" '
             f'stroke="var(--wm-surface)" stroke-width="2"/>'
         )
     parts.append("</svg>")
@@ -548,7 +548,7 @@ def mechanism_diagram(width: int = 880) -> str:
         bx = x1 + 22 + i * (bw + 7)
         p.append(
             f'<rect x="{bx:.1f}" y="{base - h * 58:.1f}" width="{bw}" height="{h * 58:.1f}" '
-            f'rx="1" fill="var(--wm-s1)" opacity="{0.32 + 0.5 * h:.2f}"/>'
+            f'rx="1" fill="var(--wm-ink2)" opacity="{0.32 + 0.5 * h:.2f}"/>'
         )
     p.append(line(x1 + 14, top + 158, "Draw 2\u1d39 candidates from it \u2014"))
     p.append(line(x1 + 14, top + 172, "every one already plausible."))
@@ -628,8 +628,8 @@ def mechanism_diagram(width: int = 880) -> str:
         f'stroke-width="2" stroke-linecap="round"/>'
     )
     for frac, label, color, sub in (
-        (0.26, "0.500", "var(--wm-s1)", "any text written without the key"),
-        (0.76, "above 0.5", "var(--wm-div_hi)", "text this key generated"),
+        (0.26, "0.500", "var(--wm-plain)", "any text written without the key"),
+        (0.76, "above 0.5", "var(--wm-mark)", "text this key generated"),
     ):
         mx = lx0 + frac * (lx1 - lx0)
         p.append(
