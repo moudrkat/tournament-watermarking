@@ -16,6 +16,10 @@ to watermark Claude's output, including Claude Code
 ([root.cz](https://www.root.cz/zpravicky/watermarking-u-claude-code-je-tu/)),
 presented as a newspaper that explains the mechanism and then lets you run it.
 
+**▶ [Open the live page](https://huggingface.co/spaces/Unt1l1f1nd/tournament-watermarking)** —
+two columns from the same model and the same prompt, one written under the key.
+Hold the torch to the page and find out which.
+
 The watermark is not metadata and not hidden Unicode. It lives in the statistical
 fingerprint of the token sequence itself. This Space implements the scheme end to
 end — and **a real language model runs in your browser**, so the brackets you see
@@ -108,7 +112,7 @@ sensitivity of the g-value hash, bracket invariants, detection power, the
 false-positive rate under the null, and the entropy/length/editing effects above:
 
 ```bash
-python -m pytest tests/ -q                              # 21 Python tests
+python -m pytest tests/ -q                              # 24 Python tests
 python tests/make_fixture.py && node tests/cross_check.mjs   # JS/Python agreement
 ```
 
