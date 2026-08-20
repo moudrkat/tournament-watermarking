@@ -251,10 +251,16 @@ a[href^="#ref"]:hover { text-decoration: underline; }
   position: absolute; inset: -16px; pointer-events: none; z-index: 3;
   opacity: 0; transition: opacity .3s ease;
   --lx: -20%; --ly: 50%;
+  /* These radii must match lampSpots() in app.js -- 30% and 72%. They did not,
+     and words were being counted as lit outside the pool you could see. */
+  /* The torch is behind the sheet. Newsprint is dense, so most of the beam is
+     stopped and the lit area goes down, not up -- which is what leaves anywhere
+     the paper is thinner somewhere to be brighter than. Painting the pool
+     bright instead gave the marks nothing to stand out against. */
   background:
-    radial-gradient(ellipse 17% 40% at var(--lx) var(--ly),
-      rgba(255,247,222,.62) 0%, rgba(255,243,212,.30) 44%,
-      transparent 60%, rgba(34,24,10,.32) 74%, rgba(30,21,8,.55) 100%);
+    radial-gradient(ellipse 30% 72% at var(--lx) var(--ly),
+      rgba(44,31,14,.05) 0%, rgba(44,31,14,.09) 46%, rgba(42,29,12,.20) 64%,
+      rgba(38,26,10,.50) 80%, rgba(24,17,6,.74) 100%);
 }
 .wm-lamp.is-on { opacity: 1; }
 
@@ -263,25 +269,28 @@ a[href^="#ref"]:hover { text-decoration: underline; }
    visibly mixed and a watermarked one comes up red. Two-of-three was lit here
    once and it was a mistake -- chance produces it in 37.5% of all words, so it
    lit up half of the innocent column and made it look marked. */
-.wm-tok.is-lit { color: rgba(20,18,12,.14); background: transparent !important; }
-/* A watermark is thinner paper: hold the sheet up and the light comes through
-   where the mark is. So the marked words are lit from behind, as soft blooms
-   with no edge -- not highlighted, which is ink laid on top and the opposite of
-   a watermark. All-0 words are the other way, paper too thick to pass light. */
-/* The bloom is wider than the word and bleeds past it, so neighbouring marks
-   run together into shapes rather than sitting in separate boxes -- which is how
-   a watermark reads: one form in the paper, not a row of stamps. The negative
-   margin keeps the line breaking exactly where it did unlit. */
+/* Nothing is taken away. The ink keeps its own colour and its own weight; what
+   the light adds is a glow behind the letters, the way a watermark shows when
+   you hold paper up -- light coming through from behind, with the printing
+   still sitting on top of it, entirely readable. An earlier version dimmed
+   every unmarked word instead, which made the text disappear and the mark show
+   by subtraction. That is backwards: a watermark is something extra in the
+   paper, not something missing from the page. */
+.wm-tok.is-lit { background: transparent !important; }
+/* Above .wm-lamp (z-index 3), or the shadow the beam casts falls over the marks
+   too and there is nothing left to see. This is the whole trick: the sheet dims
+   and the marked words do not, so the light appears to come through them. */
 .wm-tok.is-lit.wm-g8 {
-  color: rgba(58,34,18,.96) !important; background: none !important;
-  text-shadow: 0 0 3px rgba(255,250,238,1), 0 0 9px rgba(255,235,198,.98),
-               0 0 19px rgba(255,212,158,.85), 0 0 36px rgba(255,186,118,.6),
-               0 0 60px rgba(255,170,100,.35);
+  position: relative; z-index: 4;
+  text-shadow: 0 0 2px rgba(255,255,252,1), 0 0 5px rgba(255,252,236,1),
+               0 0 11px rgba(255,244,206,1), 0 0 22px rgba(255,226,166,1),
+               0 0 42px rgba(255,205,130,.9), 0 0 76px rgba(255,186,104,.6);
 }
 .wm-tok.is-lit.wm-g0 {
-  color: rgba(150,168,198,.30) !important; background: none !important;
-  text-shadow: 0 0 6px rgba(12,22,42,.9), 0 0 16px rgba(14,26,48,.7),
-               0 0 30px rgba(16,30,54,.45);
+  position: relative; z-index: 4;
+  text-shadow: 0 0 2px rgba(246,251,255,1), 0 0 6px rgba(214,234,254,1),
+               0 0 13px rgba(160,202,246,.95), 0 0 26px rgba(112,172,232,.8),
+               0 0 48px rgba(78,146,214,.5);
 }
 .wm-tok.is-lit.wm-skip { opacity: .06; }
 @media (prefers-reduced-motion: reduce) { .wm-lamp { transition: none; } }
@@ -376,3 +385,33 @@ a[href^="#ref"]:hover { text-decoration: underline; }
 }
 .wm-tally-p em { text-align: right; }
 .wm-tally-fig b { font-size: 13px; color: #ffd9a8; }
+
+/* Generation is one toggle and one button, folded away until wanted: the page
+   is for watching, and a reader who never opens this misses nothing. */
+.wm-yours { margin: 18px 0 0; border-top: 1px solid var(--wm-border); padding-top: 10px; }
+.wm-yours > summary {
+  cursor: pointer; list-style: none; font-family: var(--wm-sans); font-size: 10.5px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--wm-muted);
+  padding: 2px 0; user-select: none;
+}
+.wm-yours > summary::-webkit-details-marker { display: none; }
+.wm-yours > summary::before { content: "\002B\00a0\00a0"; opacity: .7; }
+.wm-yours[open] > summary::before { content: "\2212\00a0\00a0"; }
+.wm-yours > summary:hover { color: var(--wm-ink); }
+.wm-yours-body {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  margin-top: 10px;
+}
+.wm-yours-body input[type="text"] {
+  flex: 1 1 22rem; min-width: 0; font-family: var(--wm-serif); font-size: 14px;
+  padding: 7px 10px; color: var(--wm-ink); background: rgba(255,252,244,.5);
+  border: 1px solid var(--wm-border);
+}
+.wm-yours-body .wm-btn { flex: 0 0 auto; }
+.wm-yours-body .wm-press-note { flex: 1 0 100%; }
+.wm-yours-body .wm-status { flex: 1 0 100%; margin: 0; }
+
+/* No hard rectangle in the middle of a watermark. The hover outline is useful
+   when the tints are readable on the page; under the light it is the one edge
+   in a scene made entirely of soft ones. */
+.wm-press-texts.is-holding .wm-tok:hover { outline-color: transparent !important; }

@@ -19,7 +19,7 @@ const cache = new Map();
 /* ------------------------------------------------------------- chrome */
 
 function setStatus(msg, frac) {
-  $("status").firstChild.textContent = msg;
+  $("status").querySelector(".wm-status-msg").textContent = msg;
   $("status").querySelector("i").style.width =
     frac == null ? "0" : `${Math.round(frac * 100)}%`;
 }
@@ -28,15 +28,8 @@ function setStatus(msg, frac) {
 
 /* -------------------------------------------------------------- model */
 
-async function getModel(name, { tokenizerOnly = false } = {}) {
+async function getModel(name) {
   if (cache.has(name)) return cache.get(name);
-  if (tokenizerOnly) {
-    if (cache.has(name + ":tok")) return cache.get(name + ":tok");
-    const tokenizer = await AutoTokenizer.from_pretrained(name);
-    const bundle = { tokenizer, model: null };
-    cache.set(name + ":tok", bundle);
-    return bundle;
-  }
   setStatus(`Fetching ${name.split("/")[1]} — 85 MB, once, then cached.`, 0.01);
   const progress = (p) => {
     if (p.status === "progress" && p.total) {
@@ -54,7 +47,6 @@ async function getModel(name, { tokenizerOnly = false } = {}) {
   });
   const bundle = { tokenizer, model };
   cache.set(name, bundle);
-  cache.set(name + ":tok", bundle);
   return bundle;
 }
 
@@ -275,8 +267,8 @@ function lampSpots(wrap) {
   const box = wrap.getBoundingClientRect();
   return {
     box,
-    rx: box.width * 0.23,
-    ry: box.height * 0.55,
+    rx: box.width * 0.30,
+    ry: box.height * 0.72,
     spots: [...wrap.querySelectorAll(".wm-tok")].map((t) => {
       const r = t.getBoundingClientRect();
       return {
@@ -296,6 +288,11 @@ function lampSpots(wrap) {
 function shine(lamp, geo, cx, cy) {
   lamp.style.setProperty("--lx", `${(cx / geo.box.width) * 100}%`);
   lamp.style.setProperty("--ly", `${(cy / geo.box.height) * 100}%`);
+  // The light is wider than a column and always falls across both. Counting
+  // both would mix a watermarked text with an unwatermarked one; counting the
+  // half you are pointing at is one number about one text, which is the only
+  // thing a detector ever reports.
+  const side = cx < geo.box.width / 2 ? "wm" : "pl";
   const seen = { wm: { under: 0, marked: 0, bare: 0 },
                  pl: { under: 0, marked: 0, bare: 0 } };
   for (const s of geo.spots) {
@@ -335,8 +332,9 @@ function shine(lamp, geo, cx, cy) {
           <em>chance of ${marked} all&#8209;1 in ${under} words</em></span>
         </div>`;
     };
-    const html = row("wm", "Left column", "\u25c9")
-               + row("pl", "Right column", "\u25cb");
+    const html = side === "wm"
+      ? row("wm", "Left column", "\u25c9")
+      : row("pl", "Right column", "\u25cb");
     tally.innerHTML = html;
   }
 }
@@ -466,7 +464,7 @@ const STEPS = [
   ["The key fixes a g-value for each{*}",
    "A g-value is one bit, 0 or 1. The watermarking key and the preceding few tokens determine it. Without the key there is no telling which it will be \u2014 it falls like the coin it is drawn as, and comes up 1 half the time. With the key it is not a gamble at all: it can be recomputed exactly, from the finished text alone."],
   ["Tournament sampling picks the winner",
-   "The candidates are paired off. In each match the token whose g-value is 1 beats the token whose g-value is 0. Ties are settled at random, and ties are common: the eight draws often contain the same token twice, and two different tokens agree half the time anyway. So the winner need not carry a 1 at all \u2014 in this recording it does in the last round about three times in four."],
+   "The candidates are paired off. In each match the token whose g-value is 1 beats the token whose g-value is 0. Ties are settled at random, and ties are common: the eight candidates often contain the same token twice, and two different tokens agree half the time anyway. So the winner need not carry a 1 at all \u2014 in this recording it does in the last round about three times in four."],
   ["The detector takes the mean score",
    "The mean score is the average of every g-value in the text. Without the key it comes to 0.5. Watermarked text comes to more."],
 ];
@@ -580,45 +578,6 @@ async function startPress(rec) {
 
 /* --------------------------------------------------- the reader's line */
 
-async function scoreMine() {
-  const text = $("yourText").value.trim();
-  const note = $("yoursNote");
-  if (!text) { note.textContent = "Type or paste something first."; return; }
-  const btn = $("scoreMine");
-  btn.disabled = true;
-  try {
-    note.textContent = "Fetching the tokeniser \u2014 a couple of megabytes\u2026";
-    const { tokenizer } = await getModel(MODEL, { tokenizerOnly: true });
-    const rec = state.recording;
-    const ids = Array.from((await tokenizer(text)).input_ids.data, Number);
-    const r = detect(ids, rec.cfg.key, rec.cfg.depth, rec.cfg.contextWidth);
-
-    // Coloured by what it turns out to be, on the same axis as everything else.
-    const marked = r.pValue < 0.01;
-    spark.series = spark.series.filter((s) => s.label !== "yours");
-    spark.series.push({
-      color: marked ? "var(--wm-mark)" : "var(--wm-plain)",
-      label: "yours", dash: !marked,
-      values: Array.from(r.cumulativeZ, (v) => (v == null ? NaN : v)),
-    });
-    spark.el.innerHTML = spark.frame();
-    spark.svg = spark.el.firstElementChild;
-    spark.t = 1;
-    spark.draw();
-
-    note.innerHTML = r.nScored < 24
-      ? `Only ${r.nTokens} words could be scored \u2014 too few to say anything. Paste a paragraph.`
-      : `Across your ${r.nTokens} tokens the mean score is
-         <b>${r.score.toFixed(3)}</b>, against 0.5 for text written without this key.
-         The chance of that on its own: <b>${oddsInWords(r.pValue)}</b> \u2014 ${
-           marked ? "this key wrote that." : "nothing unusual, exactly as expected for text this key never touched."}`;
-  } catch (e) {
-    console.error(e);
-    note.textContent = `Could not score that: ${e.message}`;
-  } finally {
-    btn.disabled = false;
-  }
-}
 
 
 async function boot() {
@@ -636,9 +595,8 @@ async function boot() {
     press.pace = next;
     $("pressFaster").textContent = next === 1 ? "Faster" : `${next}\u00d7`;
   });
-  $("scoreMine").addEventListener("click", scoreMine);
   $("writeMine").addEventListener("click", generate);
-  $("yourText").addEventListener("keydown", (e) => { if (e.key === "Enter") scoreMine(); });
+  $("yourText").addEventListener("keydown", (e) => { if (e.key === "Enter") generate(); });
 
   $("emblem").innerHTML = viz.watermarkEmblem();
   $("lampBtn").addEventListener("click", sweepLight);

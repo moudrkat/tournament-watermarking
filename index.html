@@ -29,7 +29,7 @@
   <div class="wm-dateline">
     <span>An independent simulation of SynthID-Text</span>
     <span>Printed in your browser &middot; no server</span>
-    <span>Price: one g-value</span>
+    <span>Price: one coin toss</span>
   </div>
 
   <div id="article"></div>
@@ -42,9 +42,9 @@
         <p class="wm-colour-rule">
           <b>Two colours, one meaning each, everywhere on this page.</b>
           <span class="wm-swatch wm-swatch-mark"></span>Red is the mark: a g-value
-          of 1, the run written under the key, evidence that the key was used.
+          of 1, the watermarked run, evidence the key was used.
           <span class="wm-swatch wm-swatch-plain"></span>Blue is its absence: a
-          g-value of 0, the run written without the key, what chance does anyway.
+          g-value of 0, the unwatermarked run, what chance does anyway.
         </p>
       </div>
       <div>
@@ -70,12 +70,13 @@
         </div>
         <div class="wm-press-caption wm-depth-note">
           <b>A deliberately shallow bracket.</b> Three rounds, eight candidates, three
-          g-values per token &mdash; small enough to draw and to count by eye. The reference
-          implementation ships nine layers <a href="#ref4">[4]</a> and the published
-          evaluations run to thirty <a href="#ref5">[5]</a>. Depth is a parameter of the
-          same algorithm, so nothing here is different in kind; it just means this page
-          needs roughly three times as much text as a nine-layer setup to reach the same
-          certainty. Anthropic discloses no depth at all <a href="#ref2">[2]</a>.
+          g-values per word &mdash; small enough to draw and to count by eye. That
+          number of g-values per word is called the <em>depth</em>. The reference
+          implementation uses nine <a href="#ref4">[4]</a> and the published
+          evaluations go to thirty <a href="#ref5">[5]</a>; the method is the same at
+          any depth, and a shallower one only means more words are needed to be as
+          sure &mdash; this page needs about three times as many as a depth of nine
+          would. Anthropic has not said what depth it uses <a href="#ref2">[2]</a>.
         </div>
       </div>
       <div>
@@ -88,7 +89,7 @@
         <div id="spark"></div>
         <div class="wm-press-caption" id="sparkCaption">
           Two runs of the same model on the same prompt. Only one was written
-          under the key &mdash; watch which line leaves the other behind.
+          watermarked &mdash; watch which line leaves the other behind.
         </div>
       </div>
     </div>
@@ -128,26 +129,22 @@
       keeps the 1s, so the key tips that balance. Under the light only those two
       extremes show &mdash; <b class="wm-lit-red">every bit 1</b> and
       <b class="wm-lit-blue">every bit 0</b>. Text written without the key comes up
-      mixed. Text written under it comes up red. Take the light and find out which
+      mixed. Watermarked text comes up red. Take the light and find out which
       column is which.
     </div>
 
-    <div class="wm-yours">
-      <label class="wm-field" for="yourText">
-        <span>Your own line &mdash; type a sentence and watch it join the chart</span>
-        <input type="text" id="yourText" placeholder="Paste or type anything you have written&hellip;">
-      </label>
-      <div class="wm-yours-row">
-        <button class="wm-btn wm-btn--ghost" id="scoreMine">Score it &middot; no download</button>
-        <button class="wm-btn wm-btn--ghost" id="writeMine">Set it in type &middot; 85&nbsp;MB</button>
-        <span class="wm-press-note" id="yoursNote">Scoring puts your line straight onto
-          the chart and needs only the tokeniser, a couple of megabytes. Setting it in
-          type fetches an 85&nbsp;MB model once and then runs the press above on your
-          own words &mdash; every bracket, every g-value, and a light to hold over the
-          result. Your own writing will land flat either way, and so will real Claude
-          output, because this scores against <em>our</em> key, not Anthropic&rsquo;s.</span>
+    <details class="wm-yours">
+      <summary>Run it on a sentence of your own</summary>
+      <div class="wm-yours-body">
+        <input type="text" id="yourText" placeholder="The harbour master kept a second ledger, and in it&hellip;">
+        <button class="wm-btn wm-btn--ghost" id="writeMine">Write it &middot; 85&nbsp;MB</button>
+        <span class="wm-press-note">Fetches an 85&nbsp;MB model once and then runs the
+          press above on your words instead of ours &mdash; every candidate, every
+          g-value, and the same light to hold over the result. It runs in this
+          browser; nothing you type is sent anywhere.</span>
+        <div class="wm-status" id="status"><span class="wm-status-msg"></span><span class="wm-bar"><i></i></span></div>
       </div>
-      <div class="wm-status" id="status">Both buttons run in your browser. Nothing you type is sent anywhere.<span class="wm-bar"><i></i></span></div>
+    </details>
     </div>
 
     <div class="wm-press-controls">
@@ -182,7 +179,8 @@
         <div><p class="eqn">E[<i>ḡ</i>] = &#189;</p>
           <p class="gl">What text written without the key comes to.</p></div>
         <div><p class="eqn"><i>z</i> = (<i>S</i> &minus; <i>Nm</i>&frasl;2) &#8725; &radic;(<i>Nm</i>&frasl;4)</p>
-          <p class="gl">How far from fair, in standard deviations. The climbing line.</p></div>
+          <p class="gl">How far above fair, measured against how far chance alone
+          strays. The climbing line.</p></div>
         <div><p class="eqn"><i>p</i> = P[&#8202;Binom(<i>Nm</i>,&nbsp;&#189;) &#8805; <i>S</i>&#8202;]</p>
           <p class="gl">The chance fairness did this. Computed exactly.</p></div>
         <div><p class="eqn"><i>z</i> &prop; &radic;(<i>Nm</i>)</p>

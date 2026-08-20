@@ -170,7 +170,7 @@ export function pressPlate(step, depth, width = 940) {
   }
   const pos = (col, i) => [20 + col * colW, top + (i + 0.5) * (n * rowH) / cols[col].length];
 
-  const heads = ["the draws", ...Array.from({ length: depth }, (_, i) => `g-value ${i + 1}`)];
+  const heads = ["the candidates", ...Array.from({ length: depth }, (_, i) => `g-value ${i + 1}`)];
   let s = `<svg viewBox="0 0 ${width} ${height}" class="pp" role="img" `
     + `aria-label="The knockout bracket that chose this word">`;
 
@@ -247,7 +247,7 @@ export class SparkChart {
       + `<circle data-s="${i}" r="3.2" style="fill:${s.color}" opacity="0"/>`
     ).join("");
     return `<svg viewBox="0 0 ${this.w} ${this.h}" class="pp-spark" role="img"`
-      + ` aria-label="evidence in standard deviations against the number of words set">`
+      + ` aria-label="how far the running score has drifted from fair, against the number of words set">`
       + `<rect class="pp-spark-frame"/>`
       + `<g class="pp-spark-rules"></g>`
       + `<text class="pp-spark-tick" data-t="x0">0</text>`
