@@ -774,14 +774,6 @@ async function boot() {
   $("scoreMine").addEventListener("click", scoreMine);
   $("writeMine").addEventListener("click", writeMine);
   $("yourText").addEventListener("keydown", (e) => { if (e.key === "Enter") scoreMine(); });
-  $("goLive").addEventListener("click", () => {
-    press?.stop();
-    document.querySelector('.wm-tabs button[data-tab="gen"]')?.click();
-    $("liveNote").textContent =
-      "Fetching an 85 MB model — this happens once, then it is cached.";
-    $("go").scrollIntoView({ behavior: "smooth", block: "center" });
-    generate();
-  });
   $("scoreGo").addEventListener("click", scoreText);
   $("robustGo").addEventListener("click", robustness);
   $("stepIdx").addEventListener("input", showBracket);
