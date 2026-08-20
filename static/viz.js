@@ -444,3 +444,87 @@ export function watermarkEmblem(size = 520) {
     + ` letter-spacing="6" fill="currentColor" font-family="var(--wm-sans)">G = 1 BEATS G = 0</text>`;
   return s + "</svg>";
 }
+
+/* --------------------------------------------------------- press plate */
+
+/**
+ * The bracket for one token, built once and then driven by class changes so
+ * CSS can transition between phases instead of re-rendering.
+ *
+ * Nodes carry data-col/data-slot; the controller adds is-live / is-out /
+ * is-winner as each layer is refereed.
+ */
+export function pressPlate(step, depth, width = 940) {
+  const n = step.cands.length;
+  const rowH = 42, top = 58;
+  const height = top + n * rowH + 18;
+  const colW = (width - 40) / (depth + 1);
+  const nodeW = Math.min(colW - 30, 168);
+
+  const cols = [Array.from({ length: n }, (_, i) => i)];
+  for (let layer = 0; layer < depth; layer++) {
+    cols.push(step.m.filter((m) => m[0] === layer).map((m) => m[3]));
+  }
+  const pos = (col, i) => [20 + col * colW, top + (i + 0.5) * (n * rowH) / cols[col].length];
+
+  const heads = ["the draws", ...Array.from({ length: depth }, (_, i) => `coin ${i + 1}`)];
+  let s = `<svg viewBox="0 0 ${width} ${height}" class="pp" role="img" `
+    + `aria-label="The knockout bracket that chose this word">`;
+
+  heads.forEach((h, c) => {
+    const [x] = pos(c, 0);
+    s += `<text x="${x.toFixed(1)}" y="26" class="pp-head">${esc(h)}</text>`;
+  });
+  s += `<text x="${(20 + depth * colW).toFixed(1)}" y="42" class="pp-sub">winner is printed</text>`;
+
+  // connectors
+  for (const [layer, left, right, winner] of step.m) {
+    const child = cols[layer + 1].indexOf(winner);
+    for (const slot of [left, right]) {
+      const [x0, y0] = pos(layer, cols[layer].indexOf(slot));
+      const [x1, y1] = pos(layer + 1, child < 0 ? 0 : child);
+      const mid = x0 + nodeW + (x1 - x0 - nodeW) / 2;
+      s += `<path class="pp-edge" data-col="${layer}" data-slot="${slot}"`
+        + ` d="M${(x0 + nodeW).toFixed(1)} ${y0.toFixed(1)} H${mid.toFixed(1)}`
+        + ` V${y1.toFixed(1)} H${x1.toFixed(1)}"/>`;
+    }
+  }
+
+  // nodes
+  for (let c = 0; c <= depth; c++) {
+    cols[c].forEach((slot, i) => {
+      const [x, y] = pos(c, i);
+      const bit = c < depth ? step.g[slot][c] : null;
+      const word = tokenLabel(step.cands[slot], 12);
+      s += `<g class="pp-node" data-col="${c}" data-slot="${slot}">`
+        + `<rect x="${x.toFixed(1)}" y="${(y - 15.5).toFixed(1)}" width="${nodeW.toFixed(1)}" height="31" rx="1"/>`
+        + `<text class="pp-word" x="${(x + 8).toFixed(1)}" y="${(y + 4).toFixed(1)}">${esc(word)}</text>`;
+      if (bit !== null) {
+        s += `<g class="pp-coin" data-bit="${bit}">`
+          + `<circle cx="${(x + nodeW - 13).toFixed(1)}" cy="${y.toFixed(1)}" r="10"/>`
+          + `<text x="${(x + nodeW - 13).toFixed(1)}" y="${(y + 3.5).toFixed(1)}">${bit}</text></g>`;
+      }
+      s += `</g>`;
+    });
+  }
+  return s + "</svg>";
+}
+
+/** A compact running-evidence trace for the press header. */
+export function sparkline(values, width = 300, height = 46) {
+  const finite = values.filter(Number.isFinite);
+  if (finite.length < 2) return `<svg viewBox="0 0 ${width} ${height}"></svg>`;
+  const hi = Math.max(3.2, ...finite), lo = Math.min(-2.2, ...finite);
+  const px = (i) => 2 + (i / Math.max(values.length - 1, 1)) * (width - 4);
+  const py = (v) => height - 4 - ((v - lo) / (hi - lo)) * (height - 8);
+  const xs = values.map((_, i) => px(i));
+  const ys = values.map((v) => (Number.isFinite(v) ? py(v) : NaN));
+  const zeroY = py(0);
+  let last = -1;
+  for (let i = 0; i < ys.length; i++) if (Number.isFinite(ys[i])) last = i;
+  return `<svg viewBox="0 0 ${width} ${height}" class="pp-spark" role="img" aria-label="running evidence">`
+    + `<line x1="2" y1="${zeroY.toFixed(1)}" x2="${width - 2}" y2="${zeroY.toFixed(1)}"/>`
+    + `<path d="${path(xs, ys)}"/>`
+    + (last >= 0 ? `<circle cx="${xs[last].toFixed(1)}" cy="${ys[last].toFixed(1)}" r="3"/>` : "")
+    + `</svg>`;
+}

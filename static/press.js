@@ -1,0 +1,88 @@
+/* The press: replays a real run, one word at a time, and shows the mechanism
+ * that chose each word while it does it.
+ *
+ * The data in pregenerated.json is a recording of an actual generation -- every
+ * candidate draw, every g-value, every match. Playback is therefore a replay,
+ * not an illustration. Loading the real model is opt-in; this runs immediately.
+ */
+
+import * as viz from "./viz.js";
+
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export class Press {
+  constructor(data, opts = {}) {
+    this.data = data;
+    this.depth = data.cfg.depth;
+    this.pace = opts.pace ?? 1;
+    this.onWord = opts.onWord ?? (() => {});
+    this.stopped = false;
+    this.i = 0;
+  }
+
+  stop() { this.stopped = true; }
+
+  /** Reveal one bracket, layer by layer, then print the word it produced. */
+  async playStep(step, plateEl) {
+    const d = this.depth;
+    plateEl.innerHTML = viz.pressPlate(step, d);
+    const svg = plateEl.firstElementChild;
+    const nodes = (col) => svg.querySelectorAll(`.pp-node[data-col="${col}"]`);
+    const edges = (col) => svg.querySelectorAll(`.pp-edge[data-col="${col}"]`);
+    const T = (ms) => sleep(ms / this.pace);
+
+    // the draws arrive
+    const first = nodes(0);
+    first.forEach((el, k) => setTimeout(() => el.classList.add("is-in"), k * 22 / this.pace));
+    await T(60 + first.length * 22);
+    if (this.stopped) return;
+
+    for (let layer = 0; layer < d; layer++) {
+      // the coins for this round are flipped
+      nodes(layer).forEach((el) => {
+        el.classList.add("is-flipping");
+        el.classList.add("is-called");
+      });
+      await T(300);
+      if (this.stopped) return;
+
+      // the round is decided
+      const winners = new Set(step.m.filter((m) => m[0] === layer).map((m) => m[3]));
+      nodes(layer).forEach((el) => {
+        const slot = +el.dataset.slot;
+        el.classList.remove("is-flipping");
+        el.classList.add(winners.has(slot) ? "is-live" : "is-out");
+      });
+      edges(layer).forEach((el) => {
+        el.classList.add(winners.has(+el.dataset.slot) ? "is-won" : "is-live");
+      });
+      nodes(layer + 1).forEach((el) => el.classList.add("is-in"));
+      await T(215);
+      if (this.stopped) return;
+    }
+
+    svg.querySelectorAll(`.pp-node[data-col="${d}"]`).forEach((el) =>
+      el.classList.add("is-winner", "is-in"));
+    await T(210);
+  }
+
+  /** Play the whole recording. Resolves when it reaches the end or is stopped. */
+  async run(plateEl) {
+    const { steps, wm } = this.data;
+    for (; this.i < steps.length; this.i++) {
+      if (this.stopped) return;
+      const step = steps[this.i];
+      await this.playStep(step, plateEl);
+      if (this.stopped) return;
+      this.onWord(this.i, step, wm.perToken[this.i], wm.cumZ[this.i]);
+      await sleep(80 / this.pace);
+    }
+  }
+}
+
+export async function loadRecording(url = "static/pregenerated.json") {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`could not load the recording (${res.status})`);
+  return res.json();
+}

@@ -325,8 +325,10 @@ def front_page() -> str:
     """Masthead, article, and the diagram plated into the article's figure."""
     return viz.wrap(
         MASTHEAD
-        + _ARTICLE.replace('<div class="wm-figure-body" id="diagram"></div>',
-                           f'<div class="wm-figure-body">{viz.mechanism_diagram()}</div>')
+        + _ARTICLE
+        + f'<figure class="wm-figure"><div class="wm-figure-body">'
+          f'{viz.mechanism_diagram()}</div><figcaption><b>Fig.&nbsp;1</b> &mdash; '
+          f'One word, start to finish.</figcaption></figure>' 
         + '<div class="wm-section-rule">The experiment &mdash; run it yourself</div>'
     )
 

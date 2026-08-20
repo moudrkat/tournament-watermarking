@@ -8,6 +8,7 @@ import {
 
 import { tournamentStep, plainStep, detect, rng, contextHash, gValues } from "./synthid.js";
 import * as viz from "./viz.js";
+import { Press, loadRecording } from "./press.js";
 
 const $ = (id) => document.getElementById(id);
 const EXAMPLES = [
@@ -62,7 +63,7 @@ function wireTabs() {
 
 async function getModel(name) {
   if (cache.has(name)) return cache.get(name);
-  setStatus(`Downloading ${name.split("/")[1]} — this happens once, then it is cached.`, 0.01);
+  setStatus(`Fetching ${name.split("/")[1]} — 85 MB, once, then cached.`, 0.01);
   const progress = (p) => {
     if (p.status === "progress" && p.total) {
       setStatus(`Downloading ${p.file} — ${(p.loaded / 1e6).toFixed(1)} of ${(p.total / 1e6).toFixed(1)} MB`,
@@ -70,7 +71,11 @@ async function getModel(name) {
     }
   };
   const tokenizer = await AutoTokenizer.from_pretrained(name, { progress_callback: progress });
+  // The default merged export is a 237 MB download; the legacy
+  // decoder-with-past export of the same weights is 85 MB and generates
+  // identically. Worth 150 MB of someone's connection.
   const model = await AutoModelForCausalLM.from_pretrained(name, {
+    model_file_name: "decoder_model_merged",
     dtype: "q8", device: "wasm", progress_callback: progress,
   });
   const bundle = { tokenizer, model };
@@ -450,11 +455,81 @@ function robustness() {
 
 /* --------------------------------------------------------------- boot */
 
+/* ------------------------------------------------------------- the press */
+
+let press = null;
+
+async function startPress() {
+  const rec = await loadRecording();
+  state.recording = rec;
+  const printed = $("printed"), spark = $("spark");
+  printed.innerHTML = "";
+  const zs = [];
+
+  press = new Press(rec, {
+    onWord(i, step, gFrac, cumZ) {
+      const span = document.createElement("span");
+      const g = gFrac == null ? 0.5 : gFrac;
+      span.className = `wm-tok wm-ink-in wm-g${viz.bucket(g)}`;
+      span.textContent = step.piece;
+      span.title = gFrac == null
+        ? "not scored: this context had already been seen"
+        : `g = ${Math.round(g * rec.cfg.depth)}/${rec.cfg.depth}`;
+      printed.appendChild(span);
+
+      zs.push(cumZ == null ? NaN : cumZ);
+      spark.innerHTML = viz.sparkline(zs);
+      $("statWord").textContent = `${i + 1} / ${rec.steps.length}`;
+      const seen = zs.filter(Number.isFinite);
+      if (seen.length) {
+        $("statZ").textContent = seen[seen.length - 1].toFixed(2);
+        const scored = seen.length * rec.cfg.depth;
+        $("statG").textContent =
+          (0.5 + seen[seen.length - 1] / (2 * Math.sqrt(scored))).toFixed(3);
+      }
+      $("printedLine").textContent =
+        `By ${rec.model} · key ${rec.cfg.key} · ${i + 1} words set`;
+    },
+  });
+
+  await press.run($("plate"));
+  if (!press.stopped) {
+    $("pressTitle").textContent = "The edition is set";
+    $("printedLine").textContent =
+      `By ${rec.model} · key ${rec.cfg.key} · mean g ${rec.wm.score.toFixed(3)}`
+      + ` · p = ${rec.wm.p.toExponential(1)}`;
+    $("plateCaption").innerHTML = `Every word above went through that bracket.
+      Averaged over ${rec.wm.nTokens} of them the coins came up heads
+      ${(rec.wm.score * 100).toFixed(1)}% of the time, where chance says 50% —
+      odds of about ${rec.wm.p.toExponential(0)} against.`;
+  }
+}
+
 async function boot() {
   // Listeners first: the fetches below are slow enough that an eager click
   // would otherwise land on a button nothing is listening to.
   wireTabs(); wireRanges(); showBracket();
   $("go").addEventListener("click", generate);
+  $("pressPause").addEventListener("click", () => {
+    if (!press) return;
+    const btn = $("pressPause");
+    if (press.stopped) { press.stopped = false; btn.textContent = "Pause"; press.run($("plate")); }
+    else { press.stop(); btn.textContent = "Resume"; }
+  });
+  $("pressFaster").addEventListener("click", () => {
+    if (!press) return;
+    const next = { 1: 2, 2: 4, 4: 1 }[press.pace] ?? 1;
+    press.pace = next;
+    $("pressFaster").textContent = next === 1 ? "Faster" : `${next}\u00d7`;
+  });
+  $("goLive").addEventListener("click", () => {
+    press?.stop();
+    document.querySelector('.wm-tabs button[data-tab="gen"]')?.click();
+    $("liveNote").textContent =
+      "Fetching an 85 MB model — this happens once, then it is cached.";
+    $("go").scrollIntoView({ behavior: "smooth", block: "center" });
+    generate();
+  });
   $("scoreGo").addEventListener("click", scoreText);
   $("robustGo").addEventListener("click", robustness);
   $("stepIdx").addEventListener("input", showBracket);
@@ -466,15 +541,24 @@ async function boot() {
   });
 
   $("article").innerHTML = await (await fetch("static/article.html")).text();
-  $("diagram").innerHTML = viz.mechanismDiagram();
-  document.querySelector('[data-panel="about"]').innerHTML =
-    await (await fetch("static/about.html")).text();
+  // The still diagram is gone from the front page -- the press plate below
+  // animates the same mechanism. It survives in the explainer tab.
+  const about = document.querySelector('[data-panel="about"]');
+  about.innerHTML = await (await fetch("static/about.html")).text();
+  about.insertAdjacentHTML("afterbegin",
+    `<figure class="wm-figure"><div class="wm-figure-body">${viz.mechanismDiagram()}</div>`
+    + `<figcaption><b>Fig.&nbsp;1</b> &mdash; One word, start to finish.</figcaption></figure>`);
 
   $("examples").innerHTML = EXAMPLES.map((e, i) =>
     `<button class="wm-chip" data-ex="${i}">${viz.esc(chipLabel(e))}</button>`).join("");
   $("examples").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-ex]");
     if (b) $("prompt").value = EXAMPLES[+b.dataset.ex];
+  });
+
+  startPress().catch((e) => {
+    console.error(e);
+    $("plateCaption").textContent = `The recording could not be loaded: ${e.message}`;
   });
 
 }

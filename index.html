@@ -29,6 +29,49 @@
 
   <div id="article"></div>
 
+  <section class="wm-press">
+    <div class="wm-press-bar">
+      <h3 id="pressTitle">The press is running</h3>
+      <div class="wm-press-stat">word <b id="statWord">—</b></div>
+      <div class="wm-press-stat">mean g <b id="statG">—</b></div>
+      <div class="wm-press-stat">evidence <b id="statZ">—</b></div>
+    </div>
+
+    <div class="wm-press-grid">
+      <div>
+        <div id="plate"></div>
+        <div class="wm-press-caption" id="plateCaption">
+          Eight words the model would accept. A secret key flips a coin for each;
+          a 1 beats a 0; the survivor is printed.
+        </div>
+      </div>
+      <div>
+        <div class="wm-story wm-story--press">
+          <h3 id="printedHead">As printed</h3>
+          <div class="wm-storyline"><span id="printedLine">setting&hellip;</span></div>
+          <div class="wm-stream" id="printed"></div>
+        </div>
+        <div class="wm-spark-wrap">
+          <div class="wm-eyebrow" style="margin-top:14px">Evidence, accumulating</div>
+          <div id="spark"></div>
+          <div class="wm-press-caption">
+            Unmarked text hovers at nothing. The marked line climbs, and never
+            comes back down.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wm-press-controls">
+      <button class="wm-btn wm-btn--ghost" id="pressPause">Pause</button>
+      <button class="wm-btn wm-btn--ghost" id="pressFaster">Faster</button>
+      <button class="wm-btn" id="goLive">Run it live with a real model</button>
+      <span class="wm-press-note" id="liveNote">Nothing has been downloaded yet &mdash;
+        this is a recording of a real run. Going live fetches an 85&nbsp;MB model,
+        once, and then runs entirely on your machine.</span>
+    </div>
+  </section>
+
   <div class="wm-orn">&#8258;</div>
   <div class="wm-section-rule">The experiment &mdash; run it yourself</div>
 

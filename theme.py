@@ -116,7 +116,7 @@ def _aging_layers(mode: str = "light") -> str:
         x = rnd.choice([rnd.uniform(-4, 26), rnd.uniform(74, 104)])
         y = rnd.uniform(-4, 104)
         w, h = rnd.uniform(16, 46), rnd.uniform(10, 30)
-        a = rnd.uniform(0.08, 0.20) * (1.0 if mode == "light" else 0.55)
+        a = rnd.uniform(0.045, 0.11) * (1.0 if mode == "light" else 0.55)
         layers.append(
             f"radial-gradient(ellipse {w:.0f}% {h:.0f}% at {x:.0f}% {y:.0f}%, "
             f"rgba({warm[0]},{warm[1]},{warm[2]},{a:.3f}) 0%, "
@@ -128,7 +128,7 @@ def _aging_layers(mode: str = "light") -> str:
     for _ in range(5):
         x, y = rnd.uniform(20, 80), rnd.uniform(8, 96)
         w, h = rnd.uniform(10, 26), rnd.uniform(6, 16)
-        a = rnd.uniform(0.04, 0.10) * (1.0 if mode == "light" else 0.5)
+        a = rnd.uniform(0.02, 0.055) * (1.0 if mode == "light" else 0.5)
         layers.append(
             f"radial-gradient(ellipse {w:.0f}% {h:.0f}% at {x:.0f}% {y:.0f}%, "
             f"rgba({warm[0]},{warm[1]},{warm[2]},{a:.3f}), transparent 70%)"
@@ -175,7 +175,7 @@ def _aging_layers(mode: str = "light") -> str:
     # edges darken with age
     layers.append(
         "radial-gradient(ellipse 86% 90% at 50% 48%, transparent 48%, "
-        f"rgba(96,64,18,{0.22 if mode == 'light' else 0.34:.2f}) 100%)"
+        f"rgba(96,64,18,{0.13 if mode == 'light' else 0.34:.2f}) 100%)"
     )
     return ",\n    ".join(layers)
 
@@ -273,10 +273,23 @@ body, gradio-app, .gradio-container {{
 }}
 :root[data-theme="dark"] .wm-sheet, .dark .wm-sheet {{ background-image: {_AGING_DARK}; }}
 
+/* Real paper, taken from a photograph of a 2007 newspaper: the low-frequency
+   tone only -- damp blooms, creases, the shadow of a fold. Two copies at
+   different scales and mirrored, so the sheet never visibly repeats. */
+.wmv .wm-sheet::after, .wm-sheet::after {{
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  opacity: .62; mix-blend-mode: multiply;
+  background-image: url("paper-tone.jpg"), url("paper-tone.jpg");
+  background-size: 100% 62%, 100% 100%;
+  background-position: 0 0, 0 100%;
+  background-repeat: no-repeat, no-repeat;
+  transform: scaleX(-1);
+}}
+
 /* press grain, multiplied over everything */
 .wmv .wm-sheet::before, .wm-sheet::before {{
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-  opacity: .34; mix-blend-mode: multiply;
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  opacity: .30; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
 }}
 .wm-sheet > * {{ position: relative; z-index: 1; }}
@@ -307,7 +320,7 @@ body, gradio-app, .gradio-container {{
 .wmv .wm-emblem {{
   position: absolute; left: 50%; top: 46%; width: min(64vw, 560px);
   transform: translate(-50%, -50%) rotate(-7deg); pointer-events: none; z-index: 0;
-  color: rgba(96,66,20,.055); transition: color .55s ease, transform .55s ease;
+  color: rgba(96,66,20,.042); transition: color .55s ease, transform .55s ease;
 }}
 .wmv .wm-emblem svg {{ width: 100%; height: auto; }}
 
@@ -343,6 +356,122 @@ body, gradio-app, .gradio-container {{
 /* the live plate: a picture that develops while the press runs */
 .wmv .wm-figure--live {{ margin: 20px 0 24px; }}
 .wmv .wm-figure--live .wm-figure-body {{ transition: opacity .2s; }}
+
+/* --- the press plate: the mechanism, animated ------------------------- */
+.wmv .pp {{ display: block; width: 100%; height: auto; }}
+.wmv .pp-head {{
+  font-family: var(--wm-sans); font-size: 11.5px; font-weight: 700;
+  letter-spacing: .17em; text-transform: uppercase; fill: var(--wm-muted);
+}}
+.wmv .pp-sub {{
+  font-family: var(--wm-sans); font-size: 8.5px; letter-spacing: .1em;
+  text-transform: uppercase; fill: var(--wm-muted); opacity: .8;
+}}
+.wmv .pp-edge {{
+  fill: none; stroke: var(--wm-axis); stroke-width: 1; opacity: 0;
+  transition: opacity .45s ease, stroke-width .45s ease;
+}}
+.wmv .pp-edge.is-live {{ opacity: .30; }}
+.wmv .pp-edge.is-won  {{ opacity: .95; stroke-width: 2; stroke: var(--wm-ink); }}
+
+.wmv .pp-node rect {{
+  fill: none; stroke: var(--wm-axis); stroke-width: 1;
+  transition: stroke .5s ease, stroke-width .5s ease, fill .5s ease;
+}}
+.wmv .pp-node .pp-word {{
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px;
+  fill: var(--wm-ink); transition: fill .5s ease;
+}}
+.wmv .pp-node {{ opacity: 0; transition: opacity .45s ease, transform .55s cubic-bezier(.2,.7,.3,1); }}
+.wmv .pp-node.is-in   {{ opacity: 1; }}
+.wmv .pp-node.is-out  {{ opacity: .30; }}
+.wmv .pp-node.is-live rect {{ stroke: var(--wm-ink); stroke-width: 1.4; }}
+.wmv .pp-node.is-winner rect {{
+  stroke: var(--wm-spot); stroke-width: 2.4;
+  fill: color-mix(in srgb, var(--wm-spot) 12%, transparent);
+}}
+.wmv .pp-node.is-winner .pp-word {{ font-weight: 700; }}
+
+.wmv .pp-coin circle {{
+  fill: none; stroke: var(--wm-axis); stroke-width: 1.2;
+  transition: fill .45s ease, stroke .45s ease;
+}}
+.wmv .pp-coin text {{
+  font-family: var(--wm-sans); font-size: 11.5px; font-weight: 700;
+  text-anchor: middle; fill: var(--wm-muted); transition: fill .45s ease;
+}}
+.wmv .pp-coin {{ opacity: 0; transform-box: fill-box; transform-origin: center; }}
+.wmv .is-flipping .pp-coin {{ animation: pp-flip .34s ease-out both; }}
+.wmv .pp-node.is-called .pp-coin {{ opacity: 1; }}
+.wmv .pp-node.is-called .pp-coin[data-bit="1"] circle {{
+  fill: var(--wm-div_hi); stroke: var(--wm-div_hi);
+}}
+.wmv .pp-node.is-called .pp-coin[data-bit="1"] text {{ fill: var(--wm-surface); }}
+.wmv .pp-node.is-called .pp-coin[data-bit="0"] circle {{ stroke: var(--wm-div_lo); }}
+.wmv .pp-node.is-called .pp-coin[data-bit="0"] text {{ fill: var(--wm-div_lo); }}
+@keyframes pp-flip {{
+  0%   {{ opacity: 0; transform: rotateY(0deg) scale(.6); }}
+  40%  {{ opacity: 1; transform: rotateY(540deg) scale(1.25); }}
+  100% {{ opacity: 1; transform: rotateY(720deg) scale(1); }}
+}}
+@media (prefers-reduced-motion: reduce) {{
+  .wmv .is-flipping .pp-coin {{ animation: none; }}
+  .wmv .pp-node, .wmv .pp-edge {{ transition: none; }}
+}}
+
+.wmv .pp-spark line {{ stroke: var(--wm-axis); stroke-width: 1; stroke-dasharray: 2 3; }}
+.wmv .pp-spark path {{ fill: none; stroke: var(--wm-s1); stroke-width: 2; }}
+.wmv .pp-spark circle {{ fill: var(--wm-s1); }}
+
+/* the press housing */
+.wmv .wm-press {{ border-top: 3px solid var(--wm-ink); padding-top: 10px; margin: 6px 0 4px; }}
+.wmv .wm-press-bar {{
+  display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--wm-ink); padding-bottom: 7px; margin-bottom: 10px;
+}}
+.wmv .wm-press-bar h3 {{
+  font-family: var(--wm-serif); font-size: clamp(20px, 2.6vw, 30px); font-weight: 700;
+  margin: 0; letter-spacing: -.02em; color: var(--wm-ink); flex: 1 1 auto;
+}}
+.wmv .wm-press-stat {{
+  font-family: var(--wm-sans); font-size: 9.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--wm-muted);
+}}
+.wmv .wm-press-stat b {{
+  display: block; font-family: var(--wm-serif); font-size: 21px; font-weight: 700;
+  letter-spacing: -.01em; color: var(--wm-ink); text-transform: none;
+}}
+.wmv .wm-press-grid {{
+  display: grid; grid-template-columns: minmax(0,1.85fr) minmax(0,1fr);
+  gap: 22px; align-items: start;
+}}
+@media (max-width: 860px) {{ .wmv .wm-press-grid {{ grid-template-columns: 1fr; }} }}
+.wmv .wm-press-caption {{
+  font-family: var(--wm-serif); font-size: 12.5px; font-style: italic;
+  color: var(--wm-ink2); border-top: 1px solid var(--wm-axis);
+  margin-top: 8px; padding-top: 6px;
+}}
+
+.wmv .wm-press-controls {{
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border-top: 1px solid var(--wm-axis); margin-top: 16px; padding-top: 12px;
+}}
+.wmv .wm-press-controls .wm-btn {{ width: auto; }}
+.wmv .wm-btn--ghost {{
+  background: transparent; color: var(--wm-ink); border: 1px solid var(--wm-ink);
+}}
+.wmv .wm-btn--ghost:hover {{ background: var(--wm-ink); color: var(--wm-surface); }}
+.wmv .wm-press-note {{
+  font-family: var(--wm-serif); font-size: 12.5px; font-style: italic;
+  color: var(--wm-ink2); flex: 1 1 220px;
+}}
+.wmv .wm-story--press {{ border-top: 2px solid var(--wm-ink); }}
+.wmv .wm-story--press .wm-stream {{
+  columns: 1; font-size: 14.5px; line-height: 1.62; min-height: 11em;
+  text-align: justify; hyphens: auto;
+}}
+.wmv .wm-story--press h3 {{ font-size: clamp(18px, 2.1vw, 23px); }}
+.wmv .wm-spark-wrap {{ margin-top: 6px; }}
 
 /* printer's ornament */
 .wmv .wm-orn {{
