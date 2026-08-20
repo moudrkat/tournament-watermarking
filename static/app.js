@@ -234,6 +234,11 @@ async function generate() {
       + `Chance of that: ${oddsInWords(rWm.pValue)}.`, 1);
     press?.stop();
     putItDown();
+    // The caption described the shipped recording, which this is not. Set it
+    // before the replay, not after: it is true for the whole of it.
+    $("liveNote").innerHTML = `Your own line, set by ${viz.esc(MODEL.split("/")[1])} `
+      + `in this browser &mdash; every candidate and every g-value below came from `
+      + `that run, not from the recording the page ships with.`;
     await startPress(rec);
     $("pressTitle").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
@@ -485,6 +490,11 @@ let spark = null;
 
 async function startPress(rec) {
   state.recording = rec;
+  // Clear the last run's conclusions before replaying the next one; otherwise a
+  // finished edition's headline sits over a press that has just started again.
+  $("pressTitle").textContent = "The press is running";
+  $("printedLine").textContent = "setting\u2026";
+  $("printedLinePl").textContent = "setting\u2026";
   const printed = $("printed"), printedPl = $("printedPl");
   // The words it was handed, before the words it chose. Set in grey so the
   // reader can see where the prompt stops and the machine starts.
